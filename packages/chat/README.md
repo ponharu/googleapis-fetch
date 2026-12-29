@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-chat
 
 Standalone Fetch client for Chat v1 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-chat`.
+Install with `npm install @ponharu/googleapis-fetch-chat`.
 
 ```ts
 import { auth, chat } from "@ponharu/googleapis-fetch-chat";

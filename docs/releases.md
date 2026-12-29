@@ -6,9 +6,10 @@ synthetic workspaces and no publishing plugins. It checks first versions, a no-o
 a service fix, a partial release, a shared feature and a breaking change.
 It cannot check npm ownership or GitHub permissions.
 
-## First stable publication
+## Release baseline
 
-Keep the release workflow unmerged until the owner completes these steps.
+All 12 public packages started at [1.0.0](https://github.com/ponharu/googleapis-fetch/tree/googleapis-fetch@1.0.0).
+The following steps document how to establish the initial tags and recover missing releases.
 
 1. Pick one reviewed commit on main. In a disposable checkout of that commit, run
    `bun install --frozen-lockfile`, `bun run verify` and `bun run release:rehearse`.
@@ -36,8 +37,8 @@ Keep the release workflow unmerged until the owner completes these steps.
    automated publication. An unvalidated configuration expires after two days.
    Recreate expired configurations before running a release.
 
-   No npm token is required. Review commits since the initial tags before
-   merging the workflow, since that merge triggers a release check.
+   No npm token is required. Review commits since the latest tags before
+   merging to main, since each push triggers a release check.
 
 ## Version decisions
 

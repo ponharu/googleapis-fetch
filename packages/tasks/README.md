@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-tasks
 
 Standalone Fetch client for Tasks v1 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-tasks`.
+Install with `npm install @ponharu/googleapis-fetch-tasks`.
 
 ```ts
 import { auth, tasks } from "@ponharu/googleapis-fetch-tasks";

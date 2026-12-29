@@ -2,7 +2,7 @@
 
 The [shared client](calendar.ts) checks the request method, path and page size, then supplies a
 synthetic response through the client's Fetch option. No Google account or credentials are needed.
-The examples import the workspace source so you can run them before the first release.
+The examples import the workspace source directly. No npm package installation is required for the clients.
 
 From the repository root, install dependencies and bundle both entry points as ES modules.
 

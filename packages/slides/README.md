@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-slides
 
 Standalone Fetch client for Slides v1 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-slides`.
+Install with `npm install @ponharu/googleapis-fetch-slides`.
 
 ```ts
 import { auth, slides } from "@ponharu/googleapis-fetch-slides";
