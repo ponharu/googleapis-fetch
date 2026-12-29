@@ -31,6 +31,8 @@ export { people_v1 };
 export { sheets_v4 };
 export { slides_v1 };
 export { tasks_v1 };
+export type * from "../../core/src/common.js";
+export type * as Common from "../../core/src/common.js";
 export { auth };
 export class GoogleApis {
   readonly auth = auth;
