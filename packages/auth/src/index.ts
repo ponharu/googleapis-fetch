@@ -1,0 +1,112 @@
+import { JWT, type JWTOptions } from "./jwt.js";
+import { OAuth2Client } from "./oauth2.js";
+export { JWT, type JWTOptions } from "./jwt.js";
+export {
+  OAuth2Client,
+  OAuth2Client as OAuth2,
+  OAuth2Error,
+  CodeChallengeMethod,
+  type Credentials,
+  type GenerateAuthUrlOpts,
+  type GetTokenOptions,
+  type OAuth2ClientOptions,
+} from "./oauth2.js";
+
+export interface JWTInput {
+  type?: string;
+  private_key?: string;
+  private_key_id?: string;
+  client_email?: string;
+  client_id?: string;
+  client_secret?: string;
+  refresh_token?: string;
+  project_id?: string;
+}
+
+export interface GoogleAuthOptions {
+  credentials?: JWTInput;
+  authClient?: OAuth2Client;
+  apiKey?: string;
+  clientOptions?: JWTOptions;
+  scopes?: string | string[];
+  projectId?: string;
+  keyFile?: string;
+  keyFilename?: string;
+}
+
+class ApiKeyClient extends OAuth2Client {
+  constructor(private readonly apiKey: string) {
+    super();
+  }
+  override async getRequestHeaders() {
+    return new Headers({ "x-goog-api-key": this.apiKey });
+  }
+  override async getAccessToken(): Promise<never> {
+    throw new Error("API keys cannot issue access tokens");
+  }
+}
+
+export class GoogleAuth {
+  private client?: OAuth2Client;
+
+  constructor(private readonly options: GoogleAuthOptions = {}) {}
+
+  async getRequestHeaders(url?: string | URL) {
+    return (await this.getClient()).getRequestHeaders(url);
+  }
+
+  async getAccessToken() {
+    return (await (await this.getClient()).getAccessToken()).token;
+  }
+
+  async getProjectId() {
+    const id = this.options.projectId ?? this.options.credentials?.project_id;
+    if (!id) throw new Error("No project ID provided");
+    return id;
+  }
+
+  async getClient(): Promise<OAuth2Client> {
+    if (this.client) return this.client;
+    const { authClient, credentials, apiKey, keyFile, keyFilename } = this.options;
+    if (keyFile || keyFilename)
+      throw new Error("File credentials are unsupported. Pass credentials directly.");
+    if ([authClient, credentials, apiKey].filter(Boolean).length !== 1)
+      throw new Error(
+        "Supply exactly one of credentials, authClient or apiKey. Automatic credential discovery is unsupported.",
+      );
+    if (authClient) this.client = authClient;
+    else if (apiKey) this.client = new ApiKeyClient(apiKey);
+    else if (credentials) this.client = this.fromJSON(credentials);
+    else throw new Error("Missing credentials");
+    return this.client;
+  }
+
+  fromJSON(json: JWTInput): OAuth2Client {
+    const { scopes, clientOptions } = this.options;
+    if (json.type === "authorized_user") {
+      const { client_id, client_secret, refresh_token } = json;
+      if (!client_id || !client_secret || !refresh_token)
+        throw new Error("Incomplete authorized_user credentials");
+      const client = new OAuth2Client({
+        ...clientOptions,
+        clientId: client_id,
+        clientSecret: client_secret,
+      });
+      client.setCredentials({ refresh_token });
+      return client;
+    }
+    if (json.type && json.type !== "service_account")
+      throw new Error("Unsupported credential type: " + json.type);
+    if (!json.client_email || !json.private_key)
+      throw new Error("Missing service account client_email or private_key");
+    return new JWT({
+      ...clientOptions,
+      email: json.client_email,
+      key: json.private_key,
+      keyId: json.private_key_id,
+      scopes: scopes ?? clientOptions?.scopes,
+    });
+  }
+}
+
+export const auth = { OAuth2: OAuth2Client, OAuth2Client, JWT, GoogleAuth };

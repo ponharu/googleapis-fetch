@@ -1,0 +1,60 @@
+# Authentication
+
+Pass an `auth` option to a service or an individual request. A string is an API key sent in the
+`key` query parameter. To use a header instead, pass `new google.auth.GoogleAuth({ apiKey })`.
+Custom clients can implement `getRequestHeaders(url)` and return a promise of Fetch `Headers`.
+
+## User consent
+
+Create a separate client for each user. Save the verifier and a fresh random state in the user's
+session before redirecting to the consent page.
+
+```ts
+const client = new google.auth.OAuth2(clientId, clientSecret, redirectUri);
+const { codeVerifier, codeChallenge } = await client.generateCodeVerifierAsync();
+const url = client.generateAuthUrl({
+  scope: ["https://www.googleapis.com/auth/drive.readonly"],
+  access_type: "offline",
+  state,
+  code_challenge: codeChallenge,
+  code_challenge_method: "S256",
+});
+```
+
+On the callback, verify the returned state against the session before exchanging the code.
+Restore the original verifier from that session.
+
+```ts
+const { tokens } = await client.getToken({ code, codeVerifier });
+client.setCredentials(tokens);
+const drive = google.drive({ version: "v3", auth: client });
+```
+
+Persist the refresh token securely. Google may omit it on subsequent exchanges. On a later
+request, restore the user's credentials with `client.setCredentials({ refresh_token })`.
+The client refreshes tokens within five minutes of expiry by default and shares concurrent
+refreshes. Set `eagerRefreshThresholdMillis` in the object form of the constructor to change
+the interval. An access token without `expiry_date` (Unix milliseconds) is used until replaced.
+
+## Explicit credentials
+
+`GoogleAuth` accepts one of `authClient`, `apiKey`, or an in-memory `credentials` object.
+Only use credentials from a trusted source.
+
+- For `authorized_user`, provide `type`, `client_id`, `client_secret`, and `refresh_token`.
+- For `service_account`, provide `client_email` and a PKCS#8 PEM `private_key`. You can also set
+  `private_key_id`. Supply the API scopes separately.
+
+```ts
+const auth = new google.auth.GoogleAuth({
+  credentials,
+  scopes: ["https://www.googleapis.com/auth/drive.readonly"],
+});
+const drive = google.drive({ version: "v3", auth });
+```
+
+For domain-wide delegation, set `clientOptions: { subject }` to an authorized user's email.
+Alternatively use `new google.auth.JWT({ email, key, scopes, subject })`. The runtime needs
+Web Crypto for signing and Fetch for the token exchange. Keep private keys on the server.
+
+File paths, environment or metadata discovery, and external account credentials are unsupported.

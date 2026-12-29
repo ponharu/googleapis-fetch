@@ -1,0 +1,217 @@
+export interface Credentials {
+  access_token?: string | null;
+  refresh_token?: string | null;
+  expiry_date?: number | null;
+  token_type?: string | null;
+  scope?: string;
+  id_token?: string | null;
+}
+
+export interface OAuth2ClientOptions {
+  clientId?: string;
+  clientSecret?: string;
+  redirectUri?: string;
+  eagerRefreshThresholdMillis?: number;
+  fetch?: typeof globalThis.fetch;
+}
+
+export interface GenerateAuthUrlOpts {
+  scope?: string | string[];
+  state?: string;
+  access_type?: "online" | "offline";
+  prompt?: string;
+  login_hint?: string;
+  include_granted_scopes?: boolean;
+  redirect_uri?: string;
+  code_challenge?: string;
+  code_challenge_method?: "plain" | "S256";
+  hd?: string;
+  [key: string]: string | string[] | boolean | undefined;
+}
+
+export interface GetTokenOptions {
+  code: string;
+  codeVerifier?: string;
+  redirect_uri?: string;
+  client_id?: string;
+}
+
+export const CodeChallengeMethod = { Plain: "plain", S256: "S256" } as const;
+export type CodeChallengeMethod = (typeof CodeChallengeMethod)[keyof typeof CodeChallengeMethod];
+
+export class OAuth2Error extends Error {
+  constructor(
+    readonly error: string,
+    readonly status: number,
+    readonly error_description?: string,
+  ) {
+    super(error_description ? error + ": " + error_description : error);
+    this.name = "OAuth2Error";
+  }
+}
+
+export const tokenEndpoint = "https://oauth2.googleapis.com/token";
+
+export class OAuth2Client {
+  credentials: Credentials = {};
+  private readonly options: OAuth2ClientOptions;
+  private pending?: Promise<{ credentials: Credentials; res: Response }>;
+  private readonly listeners = new Set<(tokens: Credentials) => void>();
+
+  constructor(options?: OAuth2ClientOptions | string, clientSecret?: string, redirectUri?: string) {
+    this.options =
+      typeof options === "object" ? options : { clientId: options, clientSecret, redirectUri };
+  }
+
+  setCredentials(credentials: Credentials) {
+    this.credentials = credentials;
+    this.pending = undefined;
+  }
+
+  on(event: "tokens", listener: (tokens: Credentials) => void) {
+    if (event === "tokens") this.listeners.add(listener);
+    return this;
+  }
+
+  off(event: "tokens", listener: (tokens: Credentials) => void) {
+    if (event === "tokens") this.listeners.delete(listener);
+    return this;
+  }
+
+  generateAuthUrl(options: GenerateAuthUrlOpts = {}) {
+    if (options.code_challenge_method && !options.code_challenge)
+      throw new Error("code_challenge is required");
+    const params = form({
+      response_type: "code",
+      client_id: this.options.clientId,
+      redirect_uri: this.options.redirectUri,
+      ...options,
+      code_challenge_method:
+        options.code_challenge_method ?? (options.code_challenge ? "S256" : undefined),
+    });
+    return "https://accounts.google.com/o/oauth2/v2/auth?" + params;
+  }
+
+  async generateCodeVerifierAsync() {
+    const codeVerifier = base64url(crypto.getRandomValues(new Uint8Array(96)));
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(codeVerifier));
+    return { codeVerifier, codeChallenge: base64url(new Uint8Array(digest)) };
+  }
+
+  async getToken(input: string | GetTokenOptions) {
+    const opts = typeof input === "string" ? { code: input } : input;
+    const result = await this.exchange(
+      form({
+        client_id: opts.client_id ?? this.options.clientId,
+        client_secret: this.options.clientSecret,
+        redirect_uri: opts.redirect_uri ?? this.options.redirectUri,
+        code: opts.code,
+        code_verifier: opts.codeVerifier,
+        grant_type: "authorization_code",
+      }),
+    );
+    this.notify(result.tokens);
+    return result;
+  }
+
+  async getRequestHeaders(_url?: string | URL): Promise<Headers> {
+    const { token } = await this.getAccessToken();
+    return new Headers({ authorization: (this.credentials.token_type || "Bearer") + " " + token });
+  }
+
+  async getAccessToken(): Promise<{ token: string; res?: Response }> {
+    const { access_token, expiry_date } = this.credentials;
+    if (
+      access_token &&
+      (expiry_date == null ||
+        expiry_date > Date.now() + (this.options.eagerRefreshThresholdMillis ?? 300000))
+    ) {
+      return { token: access_token };
+    }
+    const { credentials, res } = await this.refreshAccessToken();
+    if (!credentials.access_token) throw new Error("Missing access token");
+    return { token: credentials.access_token, res };
+  }
+
+  refreshAccessToken() {
+    if (this.pending) return this.pending;
+    const operation = this.requestRefresh()
+      .then(({ tokens, res }) => {
+        if (this.pending !== operation) throw new Error("Credentials changed during token refresh");
+        this.credentials = {
+          ...tokens,
+          refresh_token: tokens.refresh_token ?? this.credentials.refresh_token,
+        };
+        const credentials = this.credentials;
+        this.notify(credentials);
+        return { credentials, res };
+      })
+      .finally(() => {
+        if (this.pending === operation) this.pending = undefined;
+      });
+    this.pending = operation;
+    return operation;
+  }
+
+  private notify(tokens: Credentials) {
+    for (const listener of this.listeners) {
+      try {
+        listener({ ...tokens });
+      } catch {
+        console.error("OAuth2 tokens listener failed");
+      }
+    }
+  }
+
+  protected async requestRefresh() {
+    const refresh_token = this.credentials.refresh_token;
+    if (!refresh_token) throw new Error("No refresh token available");
+    return this.exchange(
+      form({
+        client_id: this.options.clientId,
+        client_secret: this.options.clientSecret,
+        grant_type: "refresh_token",
+        refresh_token,
+      }),
+    );
+  }
+
+  protected async exchange(body: URLSearchParams): Promise<{ tokens: Credentials; res: Response }> {
+    const fetcher = this.options.fetch ?? globalThis.fetch;
+    const res = await fetcher(tokenEndpoint, { method: "POST", body, redirect: "error" });
+    const data = await res
+      .clone()
+      .json()
+      .catch(() => null);
+    if (!res.ok || data?.error || typeof data?.access_token !== "string" || !data.access_token) {
+      throw new OAuth2Error(
+        data?.error ?? "invalid_token_response",
+        res.status,
+        data?.error_description,
+      );
+    }
+    const { expires_in, ...tokens } = data;
+    if (expires_in != null) {
+      if (!Number.isFinite(expires_in) || expires_in <= 0)
+        throw new OAuth2Error("invalid_token_response", res.status);
+      tokens.expiry_date = Date.now() + expires_in * 1000;
+    }
+    return { tokens, res };
+  }
+}
+
+function form(options: GenerateAuthUrlOpts) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(options)) {
+    if (value !== undefined)
+      params.set(key, Array.isArray(value) ? value.join(" ") : String(value));
+  }
+  return params;
+}
+
+export function base64url(bytes: Uint8Array) {
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
