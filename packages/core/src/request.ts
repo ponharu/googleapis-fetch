@@ -15,20 +15,22 @@ export async function request(
   method: MethodConfig,
   defaults: ClientOptions,
   input: Params,
-  options: RequestOptions,
+  options?: RequestOptions,
 ) {
-  const settings: RequestOptions = {
-    ...defaults,
-    ...definedOptions(options),
-  };
+  const settings: RequestOptions = options
+    ? {
+        ...defaults,
+        ...definedOptions(options),
+      }
+    : defaults;
   const signal = requestSignal(settings);
   signal?.throwIfAborted();
-  const {
-    requestBody: body,
-    media,
-    auth = settings.auth,
-    ...params
-  } = mergeParams(defaults.params, options.params, input) as Params;
+  const params = mergeParams(defaults.params, options?.params, input) as Params;
+  const { requestBody: body, media, auth = settings.auth } = params;
+  // Only remove request control fields from our private copy.
+  delete params.requestBody;
+  delete params.media;
+  delete params.auth;
   let requestBody = body;
   if (
     body === undefined &&
@@ -46,7 +48,8 @@ export async function request(
   const template = media ? method.mediaUpload : method.path;
   if (template === undefined) throw new TypeError("Method does not support media uploads");
   const headers = toHeaders(defaults.headers);
-  toHeaders(options.headers).forEach((value, name) => headers.set(name, value));
+  if (options?.headers)
+    toHeaders(options.headers).forEach((value, name) => headers.set(name, value));
   if (isHeaderBag(params.headers) && !method.required?.includes("headers")) {
     toHeaders(params.headers).forEach((value, name) => headers.set(name, value));
     delete params.headers;

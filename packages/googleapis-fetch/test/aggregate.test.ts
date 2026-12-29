@@ -86,3 +86,31 @@ test("exports the shared auth constructors and structured token failures", async
   });
   expect(error.error).toBe("invalid_grant");
 });
+
+test("isolates client defaults across requests with and without overrides", async () => {
+  const { fetch, calls } = recordRequests();
+  const params = Object.freeze({
+    fields: "items",
+    headers: Object.freeze({ "X-Query": "default" }),
+  });
+  const headers = new Headers({ "X-Client": "initial" });
+  const api = new GoogleApis({ fetch });
+  const calendar = api.calendar({ version: "v3", params, headers });
+  const input = Object.freeze({ calendarId: "primary" });
+  await calendar.events.list(input);
+  headers.set("X-Client", "next");
+  api.options({ fetch, headers: { "X-Global": "added" }, params: { maxResults: 5 } });
+  await calendar.events.list(input, {
+    headers: { "X-Client": "once" },
+    params: { fields: "summary" },
+  });
+  await calendar.events.list(input);
+  expect(calls.map((c) => c.headers.get("X-Client"))).toEqual(["initial", "once", "next"]);
+  expect(calls.map((c) => c.headers.get("X-Global"))).toEqual([null, "added", "added"]);
+  expect(calls.map((c) => c.url.searchParams.get("fields"))).toEqual(["items", "summary", "items"]);
+  expect(calls.map((c) => c.url.searchParams.get("maxResults"))).toEqual([null, "5", "5"]);
+  for (const call of calls) {
+    expect(call.headers.get("X-Query")).toBe("default");
+    expect(call.url.searchParams.has("headers")).toBe(false);
+  }
+});

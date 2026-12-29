@@ -342,9 +342,15 @@ export class GoogleApis {
     const local = typeof input === "string" ? { version: input } : input;
     if (local.version !== version) throw new Error("Expected " + version);
     return () => {
-      const headers = toHeaders(this.defaults.headers);
-      toHeaders(local.headers).forEach((value, key) => headers.set(key, value));
-      return { ...this.defaults, ...definedOptions(local), headers, params: mergeParams(this.defaults.params, local.params) };
+      const defaults = this.defaults;
+      const settings = { ...defaults, ...definedOptions(local) };
+      if (defaults.headers && local.headers) {
+        const headers = toHeaders(defaults.headers);
+        toHeaders(local.headers).forEach((value, key) => headers.set(key, value));
+        settings.headers = headers;
+      }
+      if (defaults.params && local.params) settings.params = mergeParams(defaults.params, local.params);
+      return settings;
     };
   }
 

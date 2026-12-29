@@ -1,7 +1,9 @@
 export function mergeParams(...layers: (Record<string, unknown> | undefined)[]) {
   const params: Record<string, unknown> = Object.create(null);
   for (const layer of layers) {
-    for (const [name, value] of Object.entries(layer ?? {})) {
+    if (!layer) continue;
+    for (const name of Object.keys(layer)) {
+      const value = layer[name];
       if (value === undefined) continue;
       if (name === "headers" && isHeaderBag(value) && isHeaderBag(params.headers)) {
         const headers = toHeaders(params.headers);
@@ -32,7 +34,9 @@ export function toHeaders(input?: HeadersInit): Headers {
 }
 
 export function definedOptions<T extends object>(options: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(options).filter(([, value]) => value !== undefined),
-  ) as Partial<T>;
+  const copy = { ...options };
+  for (const name of Object.keys(copy) as (keyof T)[]) {
+    if (copy[name] === undefined) delete copy[name];
+  }
+  return copy;
 }
