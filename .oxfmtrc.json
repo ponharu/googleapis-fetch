@@ -1,0 +1,24 @@
+{
+  "printWidth": 100,
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/generated/**",
+    "**/*.generated.ts",
+    "**/snapshots/**",
+    "coverage/**",
+    "discovery/*.json",
+    "docs/coverage.md",
+    "packages/calendar/src/index.ts",
+    "packages/chat/src/index.ts",
+    "packages/docs/src/index.ts",
+    "packages/drive/src/index.ts",
+    "packages/forms/src/index.ts",
+    "packages/gmail/src/index.ts",
+    "packages/meet/src/index.ts",
+    "packages/people/src/index.ts",
+    "packages/sheets/src/index.ts",
+    "packages/slides/src/index.ts",
+    "packages/tasks/src/index.ts",
+    "packages/googleapis-fetch/src/index.ts"
+  ]
+}
