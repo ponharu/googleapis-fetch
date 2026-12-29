@@ -57,3 +57,79 @@ it("uses an explicitly supplied token without expiry until credentials are repla
   expect(await auth.getProjectId()).toBe("demo");
   expect(exchange).not.toHaveBeenCalled();
 });
+
+it.each(["fetch", "body"])("bounds a shared stalled %s and ignores late results", async (stage) => {
+  vi.useFakeTimers();
+  try {
+    let finish!: () => void;
+    const stalled = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const exchange = vi
+      .fn<typeof fetch>()
+      .mockImplementationOnce(async () => {
+        if (stage === "fetch") await stalled;
+        return new Response(
+          new ReadableStream({
+            async start(controller) {
+              await stalled;
+              controller.enqueue(new TextEncoder().encode('{"access_token":"late"}'));
+              controller.close();
+            },
+          }),
+        );
+      })
+      .mockResolvedValueOnce(Response.json({ access_token: "fresh" }));
+    const client = new OAuth2Client({ fetch: exchange, tokenTimeoutMillis: 100 });
+    const listener = vi.fn();
+    client.on("tokens", listener);
+    client.setCredentials({ refresh_token: "refresh" });
+    const results = Promise.allSettled([client.getAccessToken(), client.getRequestHeaders()]);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(await results).toMatchObject(
+      Array(2).fill({ status: "rejected", reason: { name: "TimeoutError" } }),
+    );
+    expect(exchange).toHaveBeenCalledOnce();
+    expect(exchange.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(client.credentials).toEqual({ refresh_token: "refresh" });
+    await client.getAccessToken();
+    finish();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(client.credentials.access_token).toBe("fresh");
+    expect(listener).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("shares recovery for concurrent and late rejections but isolates replaced credentials", async () => {
+  const exchange = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ access_token: "fresh", expires_in: 3600 }));
+  const authClient = new OAuth2Client({ fetch: exchange });
+  const auth = new GoogleAuth({ authClient });
+  authClient.setCredentials({ access_token: "old", refresh_token: "refresh" });
+  const url = new URL("https://example.org");
+  const headers = await Promise.all(Array.from({ length: 4 }, () => auth.getRequestHeaders(url)));
+  const retry = (previous: Headers) => auth.getRequestHeadersForRetry(url, previous);
+  const concurrent = await Promise.all(headers.slice(0, 2).map(retry));
+  for (const result of [...concurrent, await retry(headers[2])])
+    expect(result?.get("authorization")).toBe("Bearer fresh");
+  expect(await retry(await auth.getRequestHeaders(url))).toBeUndefined();
+  authClient.setCredentials({ access_token: "old", refresh_token: "another" });
+  expect(await retry(headers[3])).toBeUndefined();
+  expect(exchange).toHaveBeenCalledOnce();
+});
+
+it("drops a retry if credentials are replaced during recovery", async () => {
+  const client = new OAuth2Client({
+    fetch: vi.fn<typeof fetch>().mockResolvedValue(Response.json({ access_token: "late" })),
+  });
+  client.setCredentials({ access_token: "old", refresh_token: "refresh" });
+  const sent = await client.getRequestHeaders();
+  const pending = client.getRequestHeadersForRetry(new URL("https://example.org"), sent);
+  client.credentials = { access_token: "replacement" };
+  await expect(pending).rejects.toThrow("Credentials changed");
+  expect(client.credentials.access_token).toBe("replacement");
+});
