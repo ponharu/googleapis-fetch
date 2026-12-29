@@ -5,7 +5,11 @@ export async function exercise(rootUrl: string) {
   const auth = new google.auth.OAuth2();
   auth.setCredentials({ access_token: "synthetic" });
   const options = { rootUrl, auth };
-  const api = google.calendar({ version: "v3", ...options });
+  const api = google.calendar({
+    version: "v3",
+    ...options,
+    params: { fields: "items", maxResults: 1, prettyPrint: false },
+  });
   const request: calendar_v3.Params$Resource$Events$List = {
     calendarId: "work@example.org",
     q: "late lunch",
@@ -19,7 +23,7 @@ export async function exercise(rootUrl: string) {
     end: { date: "2026-03-02" },
   };
   const results = [
-    await api.events.list(request),
+    await api.events.list(request, { params: { fields: "items(id)", maxResults: 2 } }),
     await standalone.events.insert({ calendarId: "primary", requestBody: event }),
     await google
       .gmail({ version: "v1", ...options })
