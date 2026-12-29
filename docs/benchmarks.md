@@ -2,6 +2,23 @@
 
 CI compares the main commit at the time of the pull request event with the proposed merge of that commit and the PR head. This keeps unrelated changes on main in both builds. The job summary and a single updated PR comment show the exact base and head commits, size deltas and timing deltas. The report is skipped if either commit has changed by the time it is ready. The existing bundle budgets still apply.
 
+## Choose a bundle
+
+For a single service with a standalone package, start there. The Calendar consumer imports
+only the Calendar client. The same code using `google.calendar` retains the other service
+factories on the shared `google` object. In the [14-client comparison](https://github.com/ponharu/googleapis-fetch/pull/67#issuecomment-8187551385),
+the standalone Calendar example was about 3.6 kB compressed with either bundler. The aggregate
+example was about 11.1 kB. These are measurements of that revision.
+
+The choice of entry point mattered more for size than the difference between esbuild and Bun.
+Neither bundler consistently delivered the lowest latency across both entry points. If you use
+several services, measure your own application with both import styles. Adding the sizes of
+standalone bundles can count shared code more than once.
+
+The comparison below includes client construction. Reuse a service instance for repeated
+requests with the same configuration. Keep per-user credentials isolated and avoid changing
+global defaults in a shared Worker.
+
 ## Compare two revisions
 
 Use two trusted checkouts on the same machine. To reproduce CI, use the main commit and the proposed merge shown in the comment. Set `BASE` and `HEAD` to their absolute paths. Use Node 24 and the Bun version in the head checkout's `packageManager` for both builds.

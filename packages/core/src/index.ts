@@ -21,15 +21,17 @@ export function createService<T>(
 }
 
 function resource(config: ResourceConfig, defaults: () => ClientOptions) {
+  const { resources = {}, methods = {} } = config;
   const client: Record<string, unknown> = {};
-  for (const [name, child] of Object.entries(config.resources ?? {})) {
-    client[name] = resource(child, defaults);
+  for (const name of Object.keys(resources)) {
+    client[name] = resource(resources[name], defaults);
   }
-  for (const [name, method] of Object.entries(config.methods ?? {})) {
+  for (const name of Object.keys(methods)) {
+    const method = methods[name];
     type Callback = BodyResponseCallback<unknown>;
     client[name] = (
       params: Record<string, unknown> | Callback = {},
-      options: RequestOptions | Callback = {},
+      options?: RequestOptions | Callback,
       callback?: Callback,
     ) => {
       const done =
@@ -38,7 +40,7 @@ function resource(config: ResourceConfig, defaults: () => ClientOptions) {
         method,
         defaults(),
         typeof params === "function" ? {} : params,
-        typeof options === "function" ? {} : options,
+        typeof options === "function" ? undefined : options,
       );
       if (!done) return result;
       void result.then(
