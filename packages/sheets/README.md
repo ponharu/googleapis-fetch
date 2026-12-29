@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-sheets
 
 Standalone Fetch client for Sheets v4 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-sheets`.
+Install with `npm install @ponharu/googleapis-fetch-sheets`.
 
 ```ts
 import { auth, sheets } from "@ponharu/googleapis-fetch-sheets";

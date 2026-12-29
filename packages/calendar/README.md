@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-calendar
 
 Standalone Fetch client for Calendar v3 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-calendar`.
+Install with `npm install @ponharu/googleapis-fetch-calendar`.
 
 ```ts
 import { auth, calendar } from "@ponharu/googleapis-fetch-calendar";

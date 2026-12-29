@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-drive
 
 Standalone Fetch client for Drive v3 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-drive`.
+Install with `npm install @ponharu/googleapis-fetch-drive`.
 
 ```ts
 import { auth, drive } from "@ponharu/googleapis-fetch-drive";
