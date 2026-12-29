@@ -2,7 +2,11 @@
 
 Pass an `auth` option to a service or an individual request. A string is an API key sent in the
 `key` query parameter. To use a header instead, pass `new google.auth.GoogleAuth({ apiKey })`.
-Custom clients can implement `getRequestHeaders(url)` and return a promise of Fetch `Headers`.
+Custom clients can implement `getRequestHeaders(url)` and return a promise of Fetch `Headers`
+or a plain `Record<string, string>`. Credentials override matching request headers without
+changing the original objects. The optional `getRequestHeadersForRetry(url, previous)` hook
+receives the original `Headers` instance or a `Headers` snapshot of the record. It can return
+fresh credentials in the same format or `undefined` to skip recovery.
 
 Token requests never follow redirects, so credentials stay at the token endpoint. Non-2xx
 responses raise `OAuth2Error` with the status and any OAuth error details exposed by Fetch.

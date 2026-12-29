@@ -32,7 +32,7 @@ if (runtime === "workers") {
   });
   try {
     const response = await mf.dispatchFetch("https://example.org/");
-    assert.equal(response.status, 200);
+    if (!response.ok) throw Error(await response.text());
     assert.equal(await response.text(), "ok");
     assert.deepEqual(requests, Array(2).fill("https://oauth2.googleapis.com/token"));
   } finally {

@@ -3,9 +3,9 @@ export async function check() {
   let timer;
   try {
     await Promise.race([
-      checkSharedRefresh(),
+      Promise.all([checkSharedRefresh(), checkBufferedRead()]),
       new Promise((_, reject) => {
-        timer = setTimeout(() => reject(Error("Shared refresh stalled")), 5000);
+        timer = setTimeout(() => reject(Error("Request checks stalled")), 5000);
       }),
     ]);
   } finally {
@@ -26,7 +26,7 @@ export async function check() {
       return Response.json({ items: [{ id: "one" }] });
     },
   });
-  const { data } = await client.events.list({ calendarId: "primary" });
+  const { data } = await client.events.list({ calendarId: "primary" }, { timeout: 5000 });
   if (calls !== 1 || data.items?.[0]?.id !== "one") throw Error("Unexpected events response");
   return "ok";
 }
@@ -177,4 +177,51 @@ function deferred() {
     resolve = done;
   });
   return { promise, resolve };
+}
+
+async function checkBufferedRead() {
+  let calls = 0;
+  const client = google.drive({
+    version: "v3",
+    retryConfig: { retry: 1, retryDelay: 0 },
+    fetch: async () => {
+      if (++calls === 1)
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.error(new TypeError("connection interrupted"));
+            },
+          }),
+        );
+      return Response.json({ files: [] });
+    },
+  });
+  const { data } = await client.files.list();
+  if (calls !== 2 || !Array.isArray(data.files)) throw Error("Buffered read did not recover");
+  const controller = new AbortController();
+  const cancelled = deferred();
+  const pending = client.files.list(
+    {},
+    {
+      signal: controller.signal,
+      fetch: async () =>
+        new Response(
+          new ReadableStream({
+            pull() {
+              setTimeout(() => controller.abort(), 5);
+            },
+            cancel() {
+              cancelled.resolve();
+            },
+          }),
+        ),
+    },
+  );
+  try {
+    await pending;
+  } catch (error) {
+    if (error === controller.signal.reason) return cancelled.promise;
+    throw error;
+  }
+  throw Error("Expected a cancelled read");
 }
