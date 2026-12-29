@@ -6,8 +6,16 @@ export function upload(
   url: URL,
   headers: Headers,
 ): BodyInit {
+  if (media.body == null) throw new TypeError("Missing media body");
+  const metadataType =
+    metadata && typeof metadata === "object" && "mimeType" in metadata
+      ? metadata.mimeType
+      : undefined;
   const mime =
-    media.mimeType || (media.body instanceof Blob && media.body.type) || "application/octet-stream";
+    media.mimeType ||
+    (media.body instanceof Blob && media.body.type) ||
+    (typeof metadataType === "string" && metadataType) ||
+    (typeof media.body === "string" ? "text/plain" : "application/octet-stream");
   if (/[\r\n]/.test(mime)) throw new TypeError("Invalid media MIME type");
   const body = normalizeBody(media.body);
   if (metadata === undefined) {

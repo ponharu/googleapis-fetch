@@ -18,7 +18,11 @@ test("aggregate factories keep their own defaults and accept local overrides", a
     fields: "items",
   };
   await first
-    .calendar({ version: "v3", params: { fields: "summary" }, headers: { "X-Test": "local" } })
+    .calendar({
+      version: "v3",
+      params: { fields: "summary", quotaUser: undefined },
+      headers: { "X-Test": "local" },
+    })
     .events.list(params);
   await second.calendar("v3").events.list({ calendarId: "primary" });
   await existing.events.list({ calendarId: "primary" });
@@ -28,4 +32,18 @@ test("aggregate factories keep their own defaults and accept local overrides", a
   expect(calls[0].headers.get("X-Test")).toBe("local");
   expect(calls[1].url.search).toBe("");
   expect(calls[1].headers.has("X-Test")).toBe(false);
+});
+
+test("preserves iterable headers from JavaScript callers at each request layer", async () => {
+  const { fetch, calls } = recordRequests();
+  const iterable = (key: string) => new Map([[key, "kept"]]) as unknown as HeadersInit;
+  const client = new GoogleApis({ fetch, headers: iterable("X-Global") });
+  const calendar = client.calendar({ version: "v3", headers: iterable("X-Local") });
+  await calendar.events.list(
+    { calendarId: "primary", headers: iterable("If-Match") },
+    { headers: iterable("X-Option") },
+  );
+  for (const name of ["X-Global", "X-Local", "If-Match", "X-Option"]) {
+    expect(calls[0].headers.get(name)).toBe("kept");
+  }
 });
