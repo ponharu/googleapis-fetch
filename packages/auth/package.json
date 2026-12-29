@@ -1,0 +1,30 @@
+{
+  "name": "@ponharu/googleapis-fetch-auth",
+  "version": "0.0.0-semantic-release",
+  "private": true,
+  "description": "Google auth client for Fetch runtimes",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ponharu/googleapis-fetch.git",
+    "directory": "packages/auth"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/auth/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/auth/src/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  }
+}
