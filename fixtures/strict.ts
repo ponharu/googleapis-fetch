@@ -40,3 +40,10 @@ export async function checkStrictClients() {
   // @ts-expect-error Incorrect parameter type
   void standalone.files.get({ fileId: 1 });
 }
+
+// Applications may forward untyped options from JavaScript.
+export async function checkLooseOptions(options: any) {
+  const calendar = google.calendar("v3");
+  const response = await calendar.events.get({ calendarId: "primary", eventId: "event" }, options);
+  return response.data;
+}

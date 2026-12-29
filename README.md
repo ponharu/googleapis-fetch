@@ -113,7 +113,8 @@ await api.files.list();
 ```
 
 This annotation has no runtime cost. It checks the first argument even if you supply defaults
-through `params`. Keep the default client type when relying on those defaults. At runtime the
+through `params`. Use the original client for calls that rely on those defaults and for helpers
+that expect the default service type. At runtime the
 client still checks for missing or null parameters after merging defaults. Validate dynamic
 input and request bodies separately. Google enforces service-specific constraints.
 

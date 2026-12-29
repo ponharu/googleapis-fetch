@@ -88,16 +88,20 @@ export type StrictClient<T> = {
 };
 
 export interface Method<P, T, Keys extends keyof P = never> extends Calls<P, T> {
-  readonly [strictMethod]?: Calls<P & Required<Pick<P, Keys>>, T>;
+  readonly [strictMethod]?: StrictCalls<P & Required<Pick<P, Keys>>, T>;
 }
 
+// Give inline callbacks a contextual type without changing the default overload order.
+type StrictCalls<P, T> = ((params: MethodParams<P>, callback: BodyResponseCallback<T>) => void) &
+  Calls<P, T>;
+
 interface Calls<P, T> {
-  (params: MethodParams<P>, callback: BodyResponseCallback<T>): void;
   <R extends RequestOptions["responseType"] = "json">(
     params: MethodParams<P>,
     options?: RequestOptions & { responseType?: R },
   ): Promise<ApiResponse<Result<T, R>>>;
   (...args: {} extends P ? [] : never): Promise<ApiResponse<T>>;
+  (params: MethodParams<P>, callback: BodyResponseCallback<T>): void;
   <R extends RequestOptions["responseType"] = "json">(
     params: MethodParams<P>,
     options: RequestOptions & { responseType?: R },
