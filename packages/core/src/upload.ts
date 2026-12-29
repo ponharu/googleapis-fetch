@@ -18,6 +18,7 @@ export function upload(
     (typeof media.body === "string" ? "text/plain" : "application/octet-stream");
   if (/[\r\n]/.test(mime)) throw new TypeError("Invalid media MIME type");
   const body = normalizeBody(media.body);
+  if (body instanceof ReadableStream && body.locked) throw new TypeError("Media stream is locked");
   if (metadata === undefined) {
     headers.set("content-type", mime);
     url.searchParams.set("uploadType", "media");
@@ -40,23 +41,41 @@ export function upload(
   if (!(body instanceof ReadableStream)) {
     return new Blob([prefix, body, suffix]);
   }
-  const reader = body.getReader();
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let cancelled = false;
+  let finished = false;
   const encoder = new TextEncoder();
   return new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(encoder.encode(prefix));
     },
     async pull(controller) {
-      const chunk = await reader.read();
-      if (chunk.done) {
-        controller.enqueue(encoder.encode(suffix));
-        controller.close();
-      } else {
-        controller.enqueue(chunk.value);
+      reader ??= body.getReader();
+      try {
+        const chunk = await reader.read();
+        if (cancelled) return;
+        if (chunk.done) {
+          finished = true;
+          reader.releaseLock();
+          controller.enqueue(encoder.encode(suffix));
+          controller.close();
+        } else {
+          controller.enqueue(chunk.value);
+        }
+      } catch (error) {
+        reader.releaseLock();
+        throw error;
       }
     },
-    cancel(reason) {
-      return reader.cancel(reason);
+    async cancel(reason) {
+      if (finished) return;
+      cancelled = true;
+      if (!reader) return body.cancel(reason);
+      try {
+        await reader.cancel(reason);
+      } finally {
+        reader.releaseLock();
+      }
     },
   });
 }

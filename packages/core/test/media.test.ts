@@ -165,3 +165,72 @@ it("rejects missing bodies and unsafe metadata before sending", async () => {
   ).rejects.toThrow("Invalid media MIME type");
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("releases the multipart source after EOF or a read error", async () => {
+  const client = files(async (_, init) => {
+    await new Response(init.body).arrayBuffer();
+    return Response.json({});
+  });
+  const source = new ReadableStream<Uint8Array>({
+    start(c) {
+      c.enqueue(bytes);
+      c.close();
+    },
+  });
+  await client.create({ requestBody: { name: "test" }, media: { body: source } });
+  expect(source.locked).toBe(false);
+  const failed = new ReadableStream<Uint8Array>({
+    pull() {
+      throw new Error("source failed");
+    },
+  });
+  await expect(
+    client.create({ requestBody: { name: "test" }, media: { body: failed } }),
+  ).rejects.toThrow("source failed");
+  expect(failed.locked).toBe(false);
+});
+
+it("forwards multipart cancellation and releases the source during a pending read", async () => {
+  const cancel = vi.fn();
+  const source = new ReadableStream<Uint8Array>({ cancel });
+  const client = files(async (_, init) => {
+    const reader = (init.body as ReadableStream).getReader();
+    await reader.read();
+    expect(source.locked).toBe(true);
+    await reader.cancel("stop");
+    return Response.json({});
+  });
+  await client.create({ requestBody: { name: "test" }, media: { body: source } });
+  expect(cancel).toHaveBeenCalledWith("stop");
+  expect(source.locked).toBe(false);
+});
+
+it("rejects locked upload streams before sending metadata", async () => {
+  const fetcher = vi.fn();
+  const body = new ReadableStream<Uint8Array>();
+  const reader = body.getReader();
+  try {
+    await expect(
+      files(fetcher).create({ requestBody: { name: "test" }, media: { body } }),
+    ).rejects.toThrow("locked");
+    expect(fetcher).not.toHaveBeenCalled();
+  } finally {
+    reader.releaseLock();
+  }
+});
+
+it("allows cancellation while the final multipart boundary is queued", async () => {
+  const source = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.close();
+    },
+  });
+  const client = files(async (_, init) => {
+    const reader = (init.body as ReadableStream).getReader();
+    await reader.read();
+    await vi.waitFor(() => expect(source.locked).toBe(false));
+    await reader.cancel();
+    return Response.json({});
+  });
+  await client.create({ requestBody: { name: "test" }, media: { body: source } });
+});

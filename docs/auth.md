@@ -4,6 +4,21 @@ Pass an `auth` option to a service or an individual request. A string is an API 
 `key` query parameter. To use a header instead, pass `new google.auth.GoogleAuth({ apiKey })`.
 Custom clients can implement `getRequestHeaders(url)` and return a promise of Fetch `Headers`.
 
+Token requests never follow redirects, so credentials stay at the token endpoint. Non-2xx
+responses raise `OAuth2Error` with the status and any OAuth error details exposed by Fetch.
+
+The aggregate package also exports `Auth`. For example, `import { Auth } from "googleapis-fetch"`
+lets you use `new Auth.OAuth2Client()`, `Auth.JWT`, `Auth.GoogleAuth` and the `Auth.Credentials` type.
+This namespace covers the SDK's supported clients, not every class in google-auth-library.
+
+To detect a revoked grant, check `error instanceof Auth.OAuth2Error` and
+`error.response.data.error === "invalid_grant"`. The response includes the status and OAuth
+error fields only. The same values are available directly on the error.
+
+`OAuth2Client.getToken`, `refreshAccessToken`, `getAccessToken` and `JWT.authorize` accept an
+error-first callback as the last argument. Omit the callback to receive a promise. A token
+exchange returns a Fetch `Response` on success. On failure, read OAuth details from the error.
+
 ## User consent
 
 Create a separate client for each user. Save the verifier and a fresh random state in the user's

@@ -3,7 +3,9 @@
 Import helpers from the service package's `/helpers` entry point. The main
 entry point stays independent. Each of the six modules below exports
 `paginate`, a lazy iterator over response bodies. Always include
-`nextPageToken` when selecting response fields.
+`nextPageToken` when selecting response fields. For conditional reads, resolve a 304
+response to a cached page before returning it to `paginate`. The iterator rejects
+a 304 because it has no page data or continuation token.
 
 ```ts
 import { gmail } from "@ponharu/googleapis-fetch-gmail";

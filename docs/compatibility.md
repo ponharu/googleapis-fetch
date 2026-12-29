@@ -14,13 +14,17 @@ Run `bun run test:coverage` for statements, branches, functions and lines in pac
 
 ## Request defaults and media
 
-A parameter set to `undefined` inherits the configured value. Explicit values such as `false`, `0` and `""` override defaults. An explicit `key` takes precedence over a string API key supplied through `auth`.
+Service options set to `undefined` inherit the current `google.options()` defaults. A parameter set to `undefined` inherits the configured value. Explicit values such as `false`, `0` and `""` override defaults. An explicit `key` takes precedence over a string API key supplied through `auth`.
 
 Pass conditional headers such as `If-Match` in the first argument's `headers` object or in the second argument. Parameter headers take precedence over option headers. Credentials from an authentication client are applied last.
 
 Uploads use `media.mimeType` first, then a typed Blob's content type, then `requestBody.mimeType`. With none of these, strings use `text/plain` and other bodies use `application/octet-stream`. Specify `media.mimeType` when converting a file to a different format.
 
-After building, run `node scripts/compare-core.mjs` to compare Drive request defaults, headers, keys and upload types with the pinned Node.js client.
+For conditional reads, pass `If-None-Match` and check `response.status` before using `response.data`. A 304 response resolves with the server headers and an empty string in default or JSON mode. Reuse your cached data in this case. The SDK does not cache resources for you.
+
+JavaScript callers can pass `Date` objects as query values. The client converts them to ISO strings. For typed date-time parameters, pass an ISO string directly.
+
+After building, run `node scripts/compare-core.mjs` to compare Drive uploads and Calendar requests, including conditional reads, with the pinned Node.js client.
 
 ## Shared tests
 

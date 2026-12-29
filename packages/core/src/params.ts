@@ -30,3 +30,9 @@ export function toHeaders(input?: HeadersInit): Headers {
     Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined)),
   );
 }
+
+export function definedOptions<T extends object>(options: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(options).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+}

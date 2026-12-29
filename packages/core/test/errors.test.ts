@@ -119,3 +119,18 @@ it("retries even if the failed response cannot be drained", async () => {
     service({ fetch: fetcher, retryConfig: { retryDelay: 0 } }).get(),
   ).resolves.toMatchObject({ data: { ok: true } });
 });
+
+it("resolves conditional reads without retrying and preserves the cache validator", async () => {
+  const fetcher = vi.fn(async () => new Response(null, { status: 304, headers: { etag: '"v1"' } }));
+  const client = service({ fetch: fetcher });
+  const res = await client.get({ headers: { "If-None-Match": '"v1"' } });
+  expect(res.status).toBe(304);
+  expect(res.data).toBe("");
+  expect(res.headers.get("etag")).toBe('"v1"');
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect((await client.get({}, { responseType: "arraybuffer" })).data.byteLength).toBe(0);
+  expect((await client.get({}, { responseType: "stream" })).data).toBeNull();
+  await expect(
+    service({ fetch: async () => new Response(null, { status: 302 }) }).get(),
+  ).rejects.toMatchObject({ status: 302 });
+});

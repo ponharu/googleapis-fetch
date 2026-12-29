@@ -56,7 +56,7 @@ export async function send(
     const data = await read(response, options.responseType);
     const { headers, status, statusText } = response;
     const result = { data, headers, status, statusText, config };
-    if (!response.ok) throw new ApiError(result);
+    if (!response.ok && status !== 304) throw new ApiError(result);
     return result;
   }
 }
@@ -90,7 +90,8 @@ function delay(ms: number, signal?: AbortSignal | null) {
 }
 
 async function read(response: Response, type: RequestOptions["responseType"]): Promise<unknown> {
-  if (response.ok) {
+  if (response.ok || response.status === 304) {
+    if (response.status === 304 && (!type || type === "json")) return "";
     switch (type) {
       case undefined: {
         if (response.body === null) return undefined;

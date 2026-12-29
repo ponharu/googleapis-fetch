@@ -67,6 +67,24 @@ it("shares refresh in flight, caches to the threshold, and retains the refresh t
   });
 });
 
+it("rejects token endpoint redirects even when the body contains a token", async () => {
+  const fetcher = mockExchange().mockResolvedValueOnce(
+    Response.json(
+      { access_token: "unexpected" },
+      {
+        status: 307,
+        headers: { location: "https://example.org/redirect" },
+      },
+    ),
+  );
+  await expect(new OAuth2Client().getToken("code")).rejects.toMatchObject({
+    name: "OAuth2Error",
+    error: "invalid_token_response",
+    status: 307,
+  });
+  expect(fetcher.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
+});
+
 it("propagates OAuth errors and releases failed refreshes", async () => {
   mockExchange()
     .mockResolvedValueOnce(
