@@ -37,8 +37,10 @@ npm install @ponharu/googleapis-fetch-calendar
  const { data } = await client.events.list({ calendarId: "primary" });
 ```
 
-Both examples assume you already have a compatible `auth` client. For another supported service,
-replace `calendar` in the package names with the service name, such as `drive`.
+Both examples assume you already have a compatible [auth client](#3-check-authentication-and-transport).
+For other services, use the [package list](../README.md#choose-a-client) to find the matching
+package and API version. For example, a Drive app can import `drive` from
+`@ponharu/googleapis-fetch-drive` and keep calling `drive({ version: "v3", auth }).files.list()`.
 
 ## 2. Update imports in the files you want to migrate
 
@@ -58,13 +60,20 @@ const calendar = fetchGoogle.calendar("v3");
 const youtube = google.youtube("v3");
 ```
 
+The two clients have separate defaults. Calling `google.options({ auth })` configures only the
+Google client in this example. Pass `auth` to `fetchGoogle.calendar({ version: "v3", auth })`
+or configure `fetchGoogle.options({ auth })` separately.
+
 When moving a handler to Cloudflare Workers, keep Node-only dependencies out of the Worker's
 import graph. You can leave the YouTube code in a separate Node.js entry point.
 
 ## 3. Check authentication and transport
 
-If your Node.js app discovers credentials automatically, supply them explicitly in the new
-runtime. Here is a complete Calendar request using an existing OAuth access token.
+The Fetch client does not discover credentials automatically, even in Node.js. Pass credentials
+explicitly. To reuse an existing auth client, check that `getRequestHeaders(url)` returns a
+promise that resolves to a Fetch `Headers` instance. A plain object of header values won't work.
+
+Here is a complete Calendar request using an existing OAuth access token.
 
 ```ts
 import { google } from "googleapis-fetch";

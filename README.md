@@ -38,8 +38,9 @@ npm install @ponharu/googleapis-fetch-calendar
  const client = calendar({ version: "v3" });
 ```
 
-You can migrate one file at a time. Check the [migration guide](docs/migration.md) if you
-use automatic credentials, Node.js streams or other Node-specific features.
+You can migrate one file at a time. Check [compatibility](docs/compatibility.md) before
+switching. The [migration guide](docs/migration.md) covers credentials, streams and how
+to use both clients side by side.
 
 ## Read a calendar
 
