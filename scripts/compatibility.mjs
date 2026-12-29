@@ -40,6 +40,10 @@ try {
     "@googleapis/calendar": "packages/calendar",
   });
   assert.equal(reference.requests.length, 13);
+  const query = Object.fromEntries(actual.requests[0].query);
+  assert.equal(query.fields, "items(id)");
+  assert.equal(query.maxResults, "3");
+  assert.equal(query.prettyPrint, "false");
   assert.equal(actual.payload.failure.status, 404);
   assert.deepEqual(actual, reference);
   console.log(
@@ -52,9 +56,10 @@ try {
 async function run(name, aliases) {
   const dir = resolve(root, name);
   mkdirSync(dir, { recursive: true });
-  copyFileSync("fixtures/consumer.ts", dir + "/consumer.ts");
+  const files = ["consumer.ts", "types.ts"];
+  for (const file of files) copyFileSync("fixtures/" + file, dir + "/" + file);
   const paths = Object.fromEntries(
-    Object.entries(aliases).map(([key, path]) => [key, [resolve(path + "/src/index.ts")]]),
+    Object.entries(aliases).map(([key, path]) => [key, [resolve(path)]]),
   );
   writeFileSync(
     dir + "/tsconfig.json",
@@ -68,7 +73,7 @@ async function run(name, aliases) {
         skipLibCheck: true,
         paths,
       },
-      files: ["consumer.ts"],
+      files,
     }),
   );
   execFileSync("node_modules/.bin/tsc", ["-p", dir], { stdio: "inherit" });
