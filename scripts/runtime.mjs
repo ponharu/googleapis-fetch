@@ -1,0 +1,61 @@
+import { build } from "esbuild";
+import { strict as assert } from "node:assert";
+import { Miniflare } from "miniflare";
+import { execFileSync } from "node:child_process";
+import { gzipSync } from "node:zlib";
+import { readFileSync } from "node:fs";
+const runtime = process.argv[2] ?? "workers";
+if (runtime === "workers") {
+  const result = await build({
+    entryPoints: ["fixtures/runtime.mjs"],
+    write: false,
+    bundle: true,
+    platform: "browser",
+    target: "es2022",
+    format: "esm",
+    minify: true,
+  });
+  const mf = new Miniflare({
+    modules: true,
+    script: result.outputFiles[0].text,
+    compatibilityDate: "2026-06-01",
+    compatibilityFlags: [],
+  });
+  try {
+    const response = await mf.dispatchFetch("https://example.org/");
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), "ok");
+  } finally {
+    await mf.dispose();
+  }
+} else if (runtime === "bundle") {
+  for (const name of ["calendar", "googleapis-fetch"]) {
+    const entry = "packages/" + name + "/dist/index.js";
+    const out = await build({
+      entryPoints: [entry],
+      write: false,
+      platform: "browser",
+      bundle: true,
+      minify: true,
+      format: "esm",
+      target: "es2022",
+    });
+    const size = gzipSync(out.outputFiles[0].contents).length;
+    console.log(name, size, "gzip bytes");
+    assert.ok(size < (name === "calendar" ? 30 : 100) * 1024);
+    assert.doesNotMatch(
+      readFileSync(entry, "utf8"),
+      /\b(?:require\(|import\s*\(|node:|paginate\()/,
+    );
+  }
+} else if (["bun", "deno", "node"].includes(runtime)) {
+  const code = 'import {check} from "./fixtures/runtime.mjs"; await check()';
+  execFileSync(
+    runtime,
+    runtime === "deno"
+      ? ["eval", "--no-config", "--node-modules-dir=manual", code]
+      : ["--input-type=module", "-e", code],
+    { stdio: "inherit" },
+  );
+} else throw Error("Unknown runtime");
+console.log(runtime + " passed");

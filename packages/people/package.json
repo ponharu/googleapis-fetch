@@ -24,6 +24,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./helpers": {
+      "types": "./dist/types/people/src/helpers.d.ts",
+      "import": "./dist/helpers.js",
+      "require": "./dist/helpers.cjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
