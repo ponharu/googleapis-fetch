@@ -1,4 +1,4 @@
-import { isHeaderBag, mergeParams } from "./params.js";
+import { isHeaderBag, mergeParams, toHeaders } from "./params.js";
 import { upload } from "./upload.js";
 import { send } from "./response.js";
 import type {
@@ -45,10 +45,10 @@ export async function request(
   }
   const template = media ? method.mediaUpload : method.path;
   if (template === undefined) throw new TypeError("Method does not support media uploads");
-  const headers = new Headers(defaults.headers);
-  new Headers(options.headers).forEach((value, name) => headers.set(name, value));
+  const headers = toHeaders(defaults.headers);
+  toHeaders(options.headers).forEach((value, name) => headers.set(name, value));
   if (isHeaderBag(params.headers) && !method.required?.includes("headers")) {
-    new Headers(params.headers).forEach((value, name) => headers.set(name, value));
+    toHeaders(params.headers).forEach((value, name) => headers.set(name, value));
     delete params.headers;
   }
   const url = buildUrl(settings.rootUrl!, template, params);

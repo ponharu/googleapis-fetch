@@ -231,3 +231,20 @@ it("only skips undefined parameters and uses the string auth key as a fallback",
     "default",
   );
 });
+
+it("ignores undefined header entries passed by JavaScript callers", async () => {
+  const optional = { "If-Match": undefined, "X-Absent": undefined } as unknown as HeadersInit;
+  const client = service({
+    headers: { "If-Match": "fallback" },
+    fetch: async (_, init) => {
+      const headers = new Headers(init.headers);
+      expect(headers.get("If-Match")).toBe("fallback");
+      expect(headers.has("X-Absent")).toBe(false);
+      return Response.json({});
+    },
+  });
+  await client.items.list(
+    { headers: optional },
+    { headers: optional, params: { headers: optional } },
+  );
+});

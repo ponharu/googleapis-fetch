@@ -20,6 +20,7 @@ const server = createServer(async (request, response) => {
       path: url.pathname,
       query: [...url.searchParams].sort(([a], [b]) => a.localeCompare(b)),
       ifMatch: request.headers["if-match"],
+      optional: request.headers["x-optional"],
       contentType: type?.split(";")[0],
       mediaType: media?.[1],
       body: multipart ? media?.[2] : body,
@@ -47,7 +48,7 @@ async function exercise(google) {
   const results = [];
   const list = await drive.files.list(
     {
-      headers: { "If-Match": "input" },
+      headers: { "If-Match": "input", "X-Optional": undefined },
       key: "caller",
       fields: undefined,
       pageSize: 0,
