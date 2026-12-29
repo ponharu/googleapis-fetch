@@ -7,7 +7,20 @@ export interface Credentials {
   id_token?: string | null;
 }
 
+export interface TokenInfo {
+  aud: string;
+  user_id?: string;
+  scopes: string[];
+  expiry_date: number;
+  sub?: string;
+  azp?: string;
+  access_type?: string;
+  email?: string;
+  email_verified?: boolean;
+}
+
 export interface OAuth2ClientOptions {
+  tokenTimeoutMillis?: number;
   clientId?: string;
   clientSecret?: string;
   redirectUri?: string;
@@ -36,6 +49,8 @@ export interface GetTokenOptions {
   client_id?: string;
 }
 
+type RevokeCallback = (err: Error | null, res?: Response) => void;
+
 type TokenCallback<T> = (err: Error | null, token?: T | null, res?: Response | null) => void;
 
 export const CodeChallengeMethod = { Plain: "plain", S256: "S256" } as const;
@@ -58,19 +73,43 @@ export class OAuth2Error extends Error {
 export const tokenEndpoint = "https://oauth2.googleapis.com/token";
 
 export class OAuth2Client {
-  credentials: Credentials = {};
+  private current: Credentials = {};
+  private snapshot: Credentials = {};
   private readonly options: OAuth2ClientOptions;
   private pending?: Promise<{ credentials: Credentials; res: Response }>;
+  private readonly timeout: number;
+  private retryable = new WeakMap<Headers, Credentials>();
   private readonly listeners = new Set<(tokens: Credentials) => void>();
 
   constructor(options?: OAuth2ClientOptions | string, clientSecret?: string, redirectUri?: string) {
     this.options =
       typeof options === "object" ? options : { clientId: options, clientSecret, redirectUri };
+    this.timeout = this.options.tokenTimeoutMillis ?? 30000;
+    if (!Number.isInteger(this.timeout) || this.timeout <= 0 || this.timeout > 2147483647)
+      throw new RangeError("tokenTimeoutMillis must be an integer from 1 to 2147483647");
+  }
+
+  get credentials(): Credentials {
+    return this.current;
+  }
+
+  set credentials(credentials: Credentials) {
+    this.setCredentials(credentials);
   }
 
   setCredentials(credentials: Credentials) {
-    this.credentials = credentials;
+    this.retryable = new WeakMap();
+    this.current = credentials;
+    this.snapshot = { ...credentials };
     this.pending = undefined;
+  }
+
+  private syncCredentials() {
+    if (
+      this.snapshot.access_token !== this.current.access_token ||
+      this.snapshot.refresh_token !== this.current.refresh_token
+    )
+      this.setCredentials(this.current);
   }
 
   on(event: "tokens", listener: (tokens: Credentials) => void) {
@@ -132,7 +171,26 @@ export class OAuth2Client {
   }
 
   async getRequestHeaders(_url?: string | URL): Promise<Headers> {
+    this.syncCredentials();
     const { token } = await this.getAccessToken();
+    const headers = this.authorization(token);
+    const { access_token, refresh_token, expiry_date } = this.credentials;
+    if (access_token === token && refresh_token && expiry_date == null)
+      this.retryable.set(headers, this.credentials);
+    return headers;
+  }
+
+  async getRequestHeadersForRetry(_url: URL, previous: Headers): Promise<Headers | undefined> {
+    this.syncCredentials();
+    const sent = this.retryable.get(previous);
+    if (!sent) return;
+    if (this.credentials === sent) await this.refreshAccessToken();
+    this.syncCredentials();
+    if (!this.retryable.has(previous) || !this.credentials.access_token) return;
+    return this.authorization(this.credentials.access_token);
+  }
+
+  private authorization(token: string) {
     return new Headers({ authorization: (this.credentials.token_type || "Bearer") + " " + token });
   }
 
@@ -167,14 +225,17 @@ export class OAuth2Client {
   }
 
   private refreshAccessTokenAsync() {
+    this.syncCredentials();
     if (this.pending) return this.pending;
     const operation = this.requestRefresh()
       .then(({ tokens, res }) => {
+        this.syncCredentials();
         if (this.pending !== operation) throw new Error("Credentials changed during token refresh");
-        this.credentials = {
+        this.current = {
           ...tokens,
           refresh_token: tokens.refresh_token ?? this.credentials.refresh_token,
         };
+        this.snapshot = { ...this.current };
         const credentials = this.credentials;
         this.notify(credentials);
         return { credentials, res };
@@ -209,20 +270,57 @@ export class OAuth2Client {
     );
   }
 
+  async getTokenInfo(accessToken: string): Promise<TokenInfo> {
+    const { data, res } = await this.post("https://oauth2.googleapis.com/tokeninfo", {
+      headers: {
+        authorization: "Bearer " + accessToken,
+        "content-type": "application/x-www-form-urlencoded;charset=UTF-8",
+      },
+    });
+    const { scope, expires_in, email_verified, ...info } = data ?? {};
+    if (typeof scope !== "string" || !Number.isFinite(Number(expires_in)) || !(expires_in > 0))
+      throw new OAuth2Error("invalid_token_response", res.status);
+    return {
+      ...info,
+      ...(email_verified == null
+        ? {}
+        : { email_verified: email_verified === true || email_verified === "true" }),
+      scopes: scope.split(" ").filter(Boolean),
+      expiry_date: Date.now() + expires_in * 1000,
+    };
+  }
+
+  revokeToken(token: string, callback: RevokeCallback): void;
+  revokeToken(token: string): Promise<Response>;
+  revokeToken(token: string, callback?: RevokeCallback) {
+    const result = this.revoke(token);
+    if (!callback) return result;
+    void result.then((res) => callback(null, res), callback);
+  }
+
+  revokeCredentials(callback: RevokeCallback): void;
+  revokeCredentials(): Promise<Response>;
+  revokeCredentials(callback?: RevokeCallback) {
+    const token = this.credentials.access_token;
+    this.setCredentials({});
+    const result = token
+      ? this.revokeToken(token)
+      : Promise.reject(new Error("No access token to revoke."));
+    if (!callback) return result;
+    void result.then((res) => callback(null, res), callback);
+  }
+
+  private async revoke(token: string) {
+    const { res } = await this.post("https://oauth2.googleapis.com/revoke", {
+      body: new URLSearchParams({ token }),
+    });
+    return res;
+  }
+
   protected async exchange(body: URLSearchParams): Promise<{ tokens: Credentials; res: Response }> {
-    const fetcher = this.options.fetch ?? globalThis.fetch;
-    const res = await fetcher(tokenEndpoint, { method: "POST", body, redirect: "manual" });
-    const data = await res
-      .clone()
-      .json()
-      .catch(() => null);
-    if (!res.ok || data?.error || typeof data?.access_token !== "string" || !data.access_token) {
-      throw new OAuth2Error(
-        typeof data?.error === "string" && data.error ? data.error : "invalid_token_response",
-        res.status,
-        typeof data?.error_description === "string" ? data.error_description : undefined,
-      );
-    }
+    const { data, res } = await this.post(tokenEndpoint, { body });
+    if (typeof data?.access_token !== "string" || !data.access_token)
+      throw new OAuth2Error("invalid_token_response", res.status);
     const { expires_in, ...tokens } = data;
     if (expires_in != null) {
       if (!Number.isFinite(expires_in) || expires_in <= 0)
@@ -230,6 +328,40 @@ export class OAuth2Client {
       tokens.expiry_date = Date.now() + expires_in * 1000;
     }
     return { tokens, res };
+  }
+
+  private async post(url: string, init: RequestInit) {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        const error = new DOMException("Token request timed out", "TimeoutError");
+        reject(error);
+        controller.abort(error);
+      }, this.timeout);
+    });
+    try {
+      return await Promise.race([this.send(url, init, controller.signal), deadline]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async send(url: string, init: RequestInit, signal: AbortSignal) {
+    const fetcher = this.options.fetch ?? globalThis.fetch;
+    const res = await fetcher(url, { ...init, method: "POST", redirect: "manual", signal });
+    const data = await res
+      .clone()
+      .json()
+      .catch(() => null);
+    if (!res.ok || data?.error) {
+      throw new OAuth2Error(
+        typeof data?.error === "string" && data.error ? data.error : "invalid_token_response",
+        res.status,
+        typeof data?.error_description === "string" ? data.error_description : undefined,
+      );
+    }
+    return { res, data };
   }
 }
 

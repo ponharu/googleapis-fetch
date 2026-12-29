@@ -5,7 +5,10 @@ export class ApiError extends Error {
   readonly status: number;
   readonly errors?: unknown[];
 
-  constructor(readonly response: ApiResponse<unknown>) {
+  constructor(
+    readonly response: ApiResponse<unknown>,
+    options?: ErrorOptions,
+  ) {
     const data = response.data as {
       error?: { message?: string; errors?: unknown[] };
       message?: string;
@@ -16,6 +19,7 @@ export class ApiError extends Error {
         (typeof data === "string" && data) ||
         response.statusText ||
         "HTTP " + response.status,
+      options,
     );
     this.name = "ApiError";
     this.code = this.status = response.status;
@@ -27,13 +31,14 @@ export async function send(
   url: URL,
   init: RequestInit,
   options: RequestOptions,
+  recover?: () => Promise<Headers | undefined>,
 ): Promise<ApiResponse<unknown>> {
   const config = { url, method: init.method! };
   const fetcher = options.fetch ?? fetch;
-  const safe = ["GET", "HEAD"].includes(config.method) && !init.body;
+  const safe = ["GET", "HEAD"].includes(config.method) && init.body == null;
   const retries = safe && options.retry !== false ? (options.retryConfig?.retry ?? 3) : 0;
   if (!Number.isSafeInteger(retries) || retries < 0) throw new RangeError("Invalid retry count");
-  for (let attempt = 0; ; attempt++) {
+  for (let attempt = 0; ;) {
     const signal = init.signal;
     signal?.throwIfAborted();
     let response: Response;
@@ -43,21 +48,57 @@ export async function send(
       signal?.throwIfAborted();
       if (attempt >= retries || !(error instanceof TypeError)) throw error;
       await delay(backoff(attempt, options), signal);
+      attempt++;
       continue;
     }
-    if (attempt < retries && [408, 429, 500, 502, 503, 504].includes(response.status)) {
+    signal?.throwIfAborted();
+    const { headers, status, statusText } = response;
+    let accepted: boolean;
+    try {
+      accepted = options.validateStatus
+        ? options.validateStatus(status)
+        : response.ok || status === 304;
+      signal?.throwIfAborted();
+    } catch (cause) {
+      void response.body?.cancel().catch(() => undefined);
+      throw cause;
+    }
+    if (accepted) {
+      const data = await read(response, options.responseType);
+      return { data, headers, status, statusText, config };
+    }
+    if (attempt < retries && [408, 429, 500, 502, 503, 504].includes(status)) {
       const wait = retryAfter(response.headers) ?? backoff(attempt, options);
       if (wait <= 60_000) {
-        await response.body?.cancel().catch(() => undefined);
+        void response.body?.cancel().catch(() => undefined);
+        attempt++;
         await delay(wait, signal);
         continue;
       }
     }
-    const data = await read(response, options.responseType);
-    const { headers, status, statusText } = response;
-    const result = { data, headers, status, statusText, config };
-    if (!response.ok && status !== 304) throw new ApiError(result);
-    return result;
+    let failure: ErrorOptions | undefined;
+    if (safe && recover && (status === 401 || status === 403)) {
+      let refreshed: Headers | undefined;
+      try {
+        refreshed = await recover();
+      } catch (cause) {
+        signal?.throwIfAborted();
+        if (status === 401) {
+          void response.body?.cancel().catch(() => undefined);
+          throw cause;
+        }
+        failure = { cause };
+      }
+      signal?.throwIfAborted();
+      if (refreshed) {
+        recover = undefined;
+        init = { ...init, headers: refreshed };
+        void response.body?.cancel().catch(() => undefined);
+        continue;
+      }
+    }
+    const data = await readPayload(response);
+    throw new ApiError({ data, headers, status, statusText, config }, failure);
   }
 }
 
@@ -90,26 +131,28 @@ function delay(ms: number, signal?: AbortSignal | null) {
 }
 
 async function read(response: Response, type: RequestOptions["responseType"]): Promise<unknown> {
-  if (response.ok || response.status === 304) {
-    if (response.status === 304 && (!type || type === "json")) return "";
-    switch (type) {
-      case undefined: {
-        if (response.body === null) return undefined;
-        const mime = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-        if (!mime || mime.startsWith("text/")) return response.text();
-        if (mime !== "application/json" && !mime.endsWith("+json")) return response.blob();
-        break;
-      }
-      case "stream":
-        return response.body;
-      case "text":
-        return response.text();
-      case "arraybuffer":
-        return response.arrayBuffer();
-      case "blob":
-        return response.blob();
+  if (response.status === 304 && (!type || type === "json")) return "";
+  switch (type) {
+    case undefined: {
+      if (response.body === null) return undefined;
+      const mime = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+      if (!mime || mime.startsWith("text/")) return response.text();
+      if (mime !== "application/json" && !mime.endsWith("+json")) return response.blob();
+      break;
     }
+    case "stream":
+      return response.body;
+    case "text":
+      return response.text();
+    case "arraybuffer":
+      return response.arrayBuffer();
+    case "blob":
+      return response.blob();
   }
+  return readPayload(response);
+}
+
+async function readPayload(response: Response): Promise<unknown> {
   const text = await response.text();
   if (!text) return undefined;
   try {

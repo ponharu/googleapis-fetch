@@ -91,6 +91,27 @@ The aggregate package includes every client below. Install `googleapis-fetch` fo
 Compare generated requests in the [route matrix](docs/matrix.md). The [compatibility guide](docs/compatibility.md)
 explains which behaviors have been compared with the Google Node.js clients.
 
+## TypeScript options and callbacks
+
+The aggregate and standalone packages export `GlobalOptions` for client defaults,
+`MethodOptions` for individual calls, `StreamMethodOptions` for streaming responses
+and `BodyResponseCallback<T>` for callbacks. Import them directly or through the
+type-only `Common` namespace. These types describe the supported Fetch options.
+Response headers use `Headers` and streams use Web Streams.
+
+```ts
+import type { Common, StreamMethodOptions } from "googleapis-fetch";
+
+const options: StreamMethodOptions = { responseType: "stream" };
+const callback: Common.BodyResponseCallback<ReadableStream<Uint8Array> | null> = (
+  error,
+  response,
+) => {
+  if (error) return console.error(error);
+  const reader = response?.data?.getReader();
+};
+```
+
 ## Check required parameters in TypeScript
 
 Import `StrictClient` from the same package as your service. Annotate the service instance
@@ -115,7 +136,19 @@ import { drive, type StrictClient } from "@ponharu/googleapis-fetch-drive";
 const client = drive("v3");
 const api: StrictClient<typeof client> = client;
 await api.files.list();
+const file = await api.files.get({ fileId: "item" });
+const bytes = await api.files.get(
+  { fileId: "item", alt: "media" },
+  { responseType: "arraybuffer" },
+);
 ```
+
+For methods that support downloads, `StrictClient` infers the metadata schema when
+the first argument omits `alt` or specifies `"json"`. With `alt: "media"` or a general
+string, the content is `unknown` unless you request `"arraybuffer"`, `"blob"`, `"stream"`
+or `"text"` as the response type. This also applies to media-only methods such as
+`files.export`. Pass `alt` directly for downloads because the type checker cannot see
+values supplied through `params` defaults.
 
 This annotation has no runtime cost. It checks the first argument even if you supply defaults
 through `params`. Use the original client for calls that rely on those defaults and for helpers

@@ -49,12 +49,31 @@ Persist the refresh token securely. Google may omit it on subsequent exchanges. 
 request, restore the user's credentials with `client.setCredentials({ refresh_token })`.
 The client refreshes tokens within five minutes of expiry by default and shares concurrent
 refreshes. Set `eagerRefreshThresholdMillis` in the object form of the constructor to change
-the interval. An access token without `expiry_date` (Unix milliseconds) is used until replaced.
+the interval. An access token without `expiry_date` (Unix milliseconds) is used as supplied.
+If a bodyless GET or HEAD using that token fails with 401 or 403 and a refresh token is available,
+the client can refresh and replay the request once. Concurrent failures share the refresh.
+Explicit authorization headers and responses accepted by `validateStatus` bypass recovery.
+
+Token requests have their own 30-second deadline, including reading the response body.
+Set `tokenTimeoutMillis` on an OAuth2 or JWT client, or under `GoogleAuth.clientOptions`,
+to change it. Cancelling one API request stops that caller waiting for a shared refresh.
+If the exchange times out, callers receive a `TimeoutError` and a later request can try again.
+
+## Inspect and revoke tokens
+
+`await client.getTokenInfo(accessToken)` returns the granted `scopes` and an `expiry_date`
+in Unix milliseconds. `revokeToken(token)` posts the token in a form body and leaves local
+credentials intact. `revokeCredentials()` clears the client's credentials first and revokes
+the current access token. Credentials stay cleared even if the request fails or no access
+token was available. Both revocation methods return a promise of a Fetch `Response` or
+accept an error-first callback with the response as its second argument.
 
 ## Explicit credentials
 
 `GoogleAuth` accepts one of `authClient`, `apiKey`, or an in-memory `credentials` object.
-Only use credentials from a trusted source.
+Only use credentials from a trusted source. `await google.auth.getClient(options)` accepts
+the same options. Each call requires explicit credentials to avoid sharing a
+client across requests. Reuse the returned client for calls on behalf of the same user.
 
 - For `authorized_user`, provide `type`, `client_id`, `client_secret`, and `refresh_token`.
 - For `service_account`, provide `client_email` and a PKCS#8 PEM `private_key`. You can also set

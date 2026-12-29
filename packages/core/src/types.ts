@@ -2,6 +2,7 @@ export type ClientAuth =
   | string
   | {
       getRequestHeaders(url?: URL | string): Promise<Headers>;
+      getRequestHeadersForRetry?(url: URL, previous: Headers): Promise<Headers | undefined>;
     };
 
 export interface StandardParameters {
@@ -51,6 +52,7 @@ export interface ClientOptions {
   signal?: AbortSignal;
   /** Overall deadline in milliseconds. Zero disables the deadline. */
   timeout?: number;
+  validateStatus?: (status: number) => boolean;
   retry?: boolean;
   retryConfig?: { retry?: number; retryDelay?: number };
 }
@@ -87,8 +89,34 @@ export type StrictClient<T> = {
   [K in keyof T]: T[K] extends { readonly [strictMethod]?: infer M } ? M : StrictClient<T[K]>;
 };
 
-export interface Method<P, T, Keys extends keyof P = never> extends Calls<P, T> {
-  readonly [strictMethod]?: StrictCalls<P & Required<Pick<P, Keys>>, T>;
+export interface Method<
+  P,
+  T,
+  Keys extends keyof P = never,
+  Download extends boolean = false,
+> extends Calls<P, T> {
+  readonly [strictMethod]?: Download extends true
+    ? DownloadCalls<P & Required<Pick<P, Keys>>, T>
+    : StrictCalls<P & Required<Pick<P, Keys>>, T>;
+}
+
+// Only calls that rule out alt=media can assume the Discovery metadata schema.
+type DownloadCalls<P, T> = (unknown extends T ? unknown : StrictCalls<P & { alt?: "json" }, T>) &
+  MediaCalls<P>;
+
+type MediaResult<O> = O extends { responseType: infer R } ? Result<unknown, R> : unknown;
+
+interface MediaCalls<P> {
+  (params: MethodParams<P>, callback: BodyResponseCallback<unknown>): void;
+  <O extends RequestOptions | undefined = undefined>(
+    params: MethodParams<P>,
+    options?: O,
+  ): Promise<ApiResponse<MediaResult<O>>>;
+  <O extends RequestOptions>(
+    params: MethodParams<P>,
+    options: O,
+    callback: BodyResponseCallback<MediaResult<O>>,
+  ): void;
 }
 
 // Give inline callbacks a contextual type without changing the default overload order.

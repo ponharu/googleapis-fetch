@@ -7,6 +7,7 @@ export {
   OAuth2Error,
   CodeChallengeMethod,
   type Credentials,
+  type TokenInfo,
   type GenerateAuthUrlOpts,
   type GetTokenOptions,
   type OAuth2ClientOptions,
@@ -53,6 +54,10 @@ export class GoogleAuth {
 
   async getRequestHeaders(url?: string | URL) {
     return (await this.getClient()).getRequestHeaders(url);
+  }
+
+  async getRequestHeadersForRetry(url: URL, previous: Headers) {
+    return (await this.getClient()).getRequestHeadersForRetry(url, previous);
   }
 
   async getAccessToken() {
@@ -109,4 +114,12 @@ export class GoogleAuth {
   }
 }
 
-export const auth = { OAuth2: OAuth2Client, OAuth2Client, JWT, GoogleAuth };
+export const auth = {
+  OAuth2: OAuth2Client,
+  OAuth2Client,
+  JWT,
+  GoogleAuth,
+  getClient(options?: GoogleAuthOptions) {
+    return new GoogleAuth(options).getClient();
+  },
+};
