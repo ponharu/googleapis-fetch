@@ -59,14 +59,18 @@ export async function request(
   if (typeof auth === "string") {
     if (!url.searchParams.has("key")) url.searchParams.set("key", auth);
   } else if (auth) {
-    const credentials = await withSignal(auth.getRequestHeaders(url), signal);
+    const supplied = await withSignal<HeadersInit>(auth.getRequestHeaders(url), signal);
     signal?.throwIfAborted();
+    const credentials = supplied instanceof Headers ? supplied : toHeaders(supplied);
     if (auth.getRequestHeadersForRetry && !headers.has("authorization")) {
       const original = new Headers(headers);
       recover = async () => {
-        const renewed = await withSignal(auth.getRequestHeadersForRetry!(url, credentials), signal);
+        const renewed = await withSignal<HeadersInit | undefined>(
+          auth.getRequestHeadersForRetry!(url, credentials),
+          signal,
+        );
         if (!renewed) return;
-        renewed.forEach((value, name) => original.set(name, value));
+        toHeaders(renewed).forEach((value, name) => original.set(name, value));
         return original;
       };
     }

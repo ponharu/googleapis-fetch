@@ -1,13 +1,15 @@
-export type ClientAuth =
-  | string
-  | {
-      getRequestHeaders(url?: URL | string): Promise<Headers>;
-      getRequestHeadersForRetry?(url: URL, previous: Headers): Promise<Headers | undefined>;
-    };
+export type ClientAuth = string | HeaderAuth<Headers>;
+
+interface HeaderAuth<T> {
+  getRequestHeaders(url?: URL | string): Promise<T>;
+  getRequestHeadersForRetry?(url: URL, previous: Headers): Promise<T | undefined>;
+}
+
+type RecordAuth = HeaderAuth<Record<string, string>>;
 
 export interface StandardParameters {
   headers?: HeadersInit;
-  auth?: ClientAuth;
+  auth?: ClientAuth | RecordAuth;
   access_token?: string;
   alt?: string;
   callback?: string;
@@ -44,7 +46,7 @@ export interface ServiceConfig extends ResourceConfig {
 }
 
 export interface ClientOptions {
-  auth?: ClientAuth;
+  auth?: ClientAuth | RecordAuth;
   rootUrl?: string;
   fetch?: (input: URL, init: RequestInit) => Promise<Response>;
   params?: Record<string, unknown>;
