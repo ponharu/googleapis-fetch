@@ -1,0 +1,315 @@
+{
+  "resources": {
+    "courses": {
+      "methods": {
+        "create": {"httpMethod":"POST","path":"v1/courses","parameters":{},"request":{"$ref":"Course"},"response":{"$ref":"Course"}},
+        "delete": {"httpMethod":"DELETE","path":"v1/courses/{id}","parameters":{"id":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+        "get": {"httpMethod":"GET","path":"v1/courses/{id}","parameters":{"id":{"type":"string","required":true}},"response":{"$ref":"Course"}},
+        "getGradingPeriodSettings": {"httpMethod":"GET","path":"v1/courses/{courseId}/gradingPeriodSettings","parameters":{"courseId":{"type":"string","required":true}},"response":{"$ref":"GradingPeriodSettings"}},
+        "list": {"httpMethod":"GET","path":"v1/courses","parameters":{"courseStates":{"type":"string","repeated":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"studentId":{"type":"string"},"teacherId":{"type":"string"}},"response":{"$ref":"ListCoursesResponse"}},
+        "patch": {"httpMethod":"PATCH","path":"v1/courses/{id}","parameters":{"id":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Course"},"response":{"$ref":"Course"}},
+        "update": {"httpMethod":"PUT","path":"v1/courses/{id}","parameters":{"id":{"type":"string","required":true}},"request":{"$ref":"Course"},"response":{"$ref":"Course"}},
+        "updateGradingPeriodSettings": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/gradingPeriodSettings","parameters":{"courseId":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"GradingPeriodSettings"},"response":{"$ref":"GradingPeriodSettings"}}
+      },
+      "resources": {
+        "aliases": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/aliases","parameters":{"courseId":{"type":"string","required":true}},"request":{"$ref":"CourseAlias"},"response":{"$ref":"CourseAlias"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/aliases/{alias}","parameters":{"alias":{"type":"string","required":true},"courseId":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/aliases","parameters":{"courseId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListCourseAliasesResponse"}}
+          }
+        },
+        "announcements": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/announcements","parameters":{"courseId":{"type":"string","required":true}},"request":{"$ref":"Announcement"},"response":{"$ref":"Announcement"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/announcements/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/announcements/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"Announcement"}},
+            "getAddOnContext": {"httpMethod":"GET","path":"v1/courses/{courseId}/announcements/{itemId}/addOnContext","parameters":{"addOnToken":{"type":"string"},"attachmentId":{"type":"string"},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"response":{"$ref":"AddOnContext"}},
+            "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/announcements","parameters":{"announcementStates":{"type":"string","repeated":true},"courseId":{"type":"string","required":true},"orderBy":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListAnnouncementsResponse"}},
+            "modifyAssignees": {"httpMethod":"POST","path":"v1/courses/{courseId}/announcements/{id}:modifyAssignees","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"request":{"$ref":"ModifyAnnouncementAssigneesRequest"},"response":{"$ref":"Announcement"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/announcements/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Announcement"},"response":{"$ref":"Announcement"}}
+          },
+          "resources": {
+            "addOnAttachments": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/announcements/{itemId}/addOnAttachments","parameters":{"addOnToken":{"type":"string"},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"request":{"$ref":"AddOnAttachment"},"response":{"$ref":"AddOnAttachment"}},
+                "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/announcements/{itemId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"response":{"$ref":"Empty"}},
+                "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/announcements/{itemId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"response":{"$ref":"AddOnAttachment"}},
+                "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/announcements/{itemId}/addOnAttachments","parameters":{"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"postId":{"type":"string"}},"response":{"$ref":"ListAddOnAttachmentsResponse"}},
+                "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/announcements/{itemId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"},"updateMask":{"type":"string"}},"request":{"$ref":"AddOnAttachment"},"response":{"$ref":"AddOnAttachment"}}
+              }
+            }
+          }
+        },
+        "courseWork": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWork","parameters":{"courseId":{"type":"string","required":true}},"request":{"$ref":"CourseWork"},"response":{"$ref":"CourseWork"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/courseWork/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"CourseWork"}},
+            "getAddOnContext": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{itemId}/addOnContext","parameters":{"addOnToken":{"type":"string"},"attachmentId":{"type":"string"},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"response":{"$ref":"AddOnContext"}},
+            "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork","parameters":{"courseId":{"type":"string","required":true},"courseWorkStates":{"type":"string","repeated":true},"orderBy":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListCourseWorkResponse"}},
+            "modifyAssignees": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWork/{id}:modifyAssignees","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"request":{"$ref":"ModifyCourseWorkAssigneesRequest"},"response":{"$ref":"CourseWork"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/courseWork/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"CourseWork"},"response":{"$ref":"CourseWork"}},
+            "updateRubric": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/rubric","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string"},"updateMask":{"type":"string"}},"request":{"$ref":"Rubric"},"response":{"$ref":"Rubric"}}
+          },
+          "resources": {
+            "addOnAttachments": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWork/{itemId}/addOnAttachments","parameters":{"addOnToken":{"type":"string"},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"request":{"$ref":"AddOnAttachment"},"response":{"$ref":"AddOnAttachment"}},
+                "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/courseWork/{itemId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"response":{"$ref":"Empty"}},
+                "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{itemId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"response":{"$ref":"AddOnAttachment"}},
+                "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{itemId}/addOnAttachments","parameters":{"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"postId":{"type":"string"}},"response":{"$ref":"ListAddOnAttachmentsResponse"}},
+                "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/courseWork/{itemId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"},"updateMask":{"type":"string"}},"request":{"$ref":"AddOnAttachment"},"response":{"$ref":"AddOnAttachment"}}
+              },
+              "resources": {
+                "studentSubmissions": {
+                  "methods": {
+                    "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{itemId}/addOnAttachments/{attachmentId}/studentSubmissions/{submissionId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"},"submissionId":{"type":"string","required":true}},"response":{"$ref":"AddOnAttachmentStudentSubmission"}},
+                    "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{itemId}/addOnAttachments/{attachmentId}/studentSubmissions","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListAddOnAttachmentStudentSubmissionsResponse"}},
+                    "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/courseWork/{itemId}/addOnAttachments/{attachmentId}/studentSubmissions/{submissionId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"},"submissionId":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"AddOnAttachmentStudentSubmission"},"response":{"$ref":"AddOnAttachmentStudentSubmission"}}
+                  }
+                }
+              }
+            },
+            "rubrics": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/rubrics","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true}},"request":{"$ref":"Rubric"},"response":{"$ref":"Rubric"}},
+                "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/rubrics/{id}","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+                "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/rubrics/{id}","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"Rubric"}},
+                "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/rubrics","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListRubricsResponse"}},
+                "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/rubrics/{id}","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Rubric"},"response":{"$ref":"Rubric"}}
+              }
+            },
+            "studentSubmissions": {
+              "methods": {
+                "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/studentSubmissions/{id}","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"StudentSubmission"}},
+                "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/studentSubmissions","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"late":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"states":{"type":"string","repeated":true},"userId":{"type":"string"}},"response":{"$ref":"ListStudentSubmissionsResponse"}},
+                "modifyAttachments": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/studentSubmissions/{id}:modifyAttachments","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string","required":true}},"request":{"$ref":"ModifyAttachmentsRequest"},"response":{"$ref":"StudentSubmission"}},
+                "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/studentSubmissions/{id}","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"StudentSubmission"},"response":{"$ref":"StudentSubmission"}},
+                "reclaim": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/studentSubmissions/{id}:reclaim","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string","required":true}},"request":{"$ref":"ReclaimStudentSubmissionRequest"},"response":{"$ref":"Empty"}},
+                "return": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/studentSubmissions/{id}:return","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string","required":true}},"request":{"$ref":"ReturnStudentSubmissionRequest"},"response":{"$ref":"Empty"}},
+                "turnIn": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWork/{courseWorkId}/studentSubmissions/{id}:turnIn","parameters":{"courseId":{"type":"string","required":true},"courseWorkId":{"type":"string","required":true},"id":{"type":"string","required":true}},"request":{"$ref":"TurnInStudentSubmissionRequest"},"response":{"$ref":"Empty"}}
+              }
+            }
+          }
+        },
+        "courseWorkMaterials": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWorkMaterials","parameters":{"courseId":{"type":"string","required":true}},"request":{"$ref":"CourseWorkMaterial"},"response":{"$ref":"CourseWorkMaterial"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/courseWorkMaterials/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWorkMaterials/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"CourseWorkMaterial"}},
+            "getAddOnContext": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWorkMaterials/{itemId}/addOnContext","parameters":{"addOnToken":{"type":"string"},"attachmentId":{"type":"string"},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"response":{"$ref":"AddOnContext"}},
+            "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWorkMaterials","parameters":{"courseId":{"type":"string","required":true},"courseWorkMaterialStates":{"type":"string","repeated":true},"materialDriveId":{"type":"string"},"materialLink":{"type":"string"},"orderBy":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListCourseWorkMaterialResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/courseWorkMaterials/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"CourseWorkMaterial"},"response":{"$ref":"CourseWorkMaterial"}}
+          },
+          "resources": {
+            "addOnAttachments": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/courseWorkMaterials/{itemId}/addOnAttachments","parameters":{"addOnToken":{"type":"string"},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"request":{"$ref":"AddOnAttachment"},"response":{"$ref":"AddOnAttachment"}},
+                "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/courseWorkMaterials/{itemId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"response":{"$ref":"Empty"}},
+                "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWorkMaterials/{itemId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"}},"response":{"$ref":"AddOnAttachment"}},
+                "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/courseWorkMaterials/{itemId}/addOnAttachments","parameters":{"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"postId":{"type":"string"}},"response":{"$ref":"ListAddOnAttachmentsResponse"}},
+                "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/courseWorkMaterials/{itemId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string","required":true},"postId":{"type":"string"},"updateMask":{"type":"string"}},"request":{"$ref":"AddOnAttachment"},"response":{"$ref":"AddOnAttachment"}}
+              }
+            }
+          }
+        },
+        "posts": {
+          "methods": {
+            "getAddOnContext": {"httpMethod":"GET","path":"v1/courses/{courseId}/posts/{postId}/addOnContext","parameters":{"addOnToken":{"type":"string"},"attachmentId":{"type":"string"},"courseId":{"type":"string","required":true},"itemId":{"type":"string"},"postId":{"type":"string","required":true}},"response":{"$ref":"AddOnContext"}}
+          },
+          "resources": {
+            "addOnAttachments": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/posts/{postId}/addOnAttachments","parameters":{"addOnToken":{"type":"string"},"courseId":{"type":"string","required":true},"itemId":{"type":"string"},"postId":{"type":"string","required":true}},"request":{"$ref":"AddOnAttachment"},"response":{"$ref":"AddOnAttachment"}},
+                "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/posts/{postId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string"},"postId":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+                "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/posts/{postId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string"},"postId":{"type":"string","required":true}},"response":{"$ref":"AddOnAttachment"}},
+                "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/posts/{postId}/addOnAttachments","parameters":{"courseId":{"type":"string","required":true},"itemId":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"postId":{"type":"string","required":true}},"response":{"$ref":"ListAddOnAttachmentsResponse"}},
+                "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/posts/{postId}/addOnAttachments/{attachmentId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string"},"postId":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"AddOnAttachment"},"response":{"$ref":"AddOnAttachment"}}
+              },
+              "resources": {
+                "studentSubmissions": {
+                  "methods": {
+                    "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/posts/{postId}/addOnAttachments/{attachmentId}/studentSubmissions/{submissionId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string"},"postId":{"type":"string","required":true},"submissionId":{"type":"string","required":true}},"response":{"$ref":"AddOnAttachmentStudentSubmission"}},
+                    "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/posts/{postId}/addOnAttachments/{attachmentId}/studentSubmissions/{submissionId}","parameters":{"attachmentId":{"type":"string","required":true},"courseId":{"type":"string","required":true},"itemId":{"type":"string"},"postId":{"type":"string","required":true},"submissionId":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"AddOnAttachmentStudentSubmission"},"response":{"$ref":"AddOnAttachmentStudentSubmission"}}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "studentGroups": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/studentGroups","parameters":{"courseId":{"type":"string","required":true}},"request":{"$ref":"StudentGroup"},"response":{"$ref":"StudentGroup"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/studentGroups/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/studentGroups","parameters":{"courseId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListStudentGroupsResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/studentGroups/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"StudentGroup"},"response":{"$ref":"StudentGroup"}}
+          },
+          "resources": {
+            "studentGroupMembers": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/studentGroups/{studentGroupId}/studentGroupMembers","parameters":{"courseId":{"type":"string","required":true},"studentGroupId":{"type":"string","required":true}},"request":{"$ref":"StudentGroupMember"},"response":{"$ref":"StudentGroupMember"}},
+                "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/studentGroups/{studentGroupId}/studentGroupMembers/{userId}","parameters":{"courseId":{"type":"string","required":true},"studentGroupId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+                "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/studentGroups/{studentGroupId}/studentGroupMembers","parameters":{"courseId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"studentGroupId":{"type":"string","required":true}},"response":{"$ref":"ListStudentGroupMembersResponse"}}
+              }
+            }
+          }
+        },
+        "students": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/students","parameters":{"courseId":{"type":"string","required":true},"enrollmentCode":{"type":"string"}},"request":{"$ref":"Student"},"response":{"$ref":"Student"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/students/{userId}","parameters":{"courseId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/students/{userId}","parameters":{"courseId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Student"}},
+            "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/students","parameters":{"courseId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListStudentsResponse"}}
+          }
+        },
+        "teachers": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/teachers","parameters":{"courseId":{"type":"string","required":true}},"request":{"$ref":"Teacher"},"response":{"$ref":"Teacher"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/teachers/{userId}","parameters":{"courseId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/teachers/{userId}","parameters":{"courseId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Teacher"}},
+            "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/teachers","parameters":{"courseId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListTeachersResponse"}}
+          }
+        },
+        "topics": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/courses/{courseId}/topics","parameters":{"courseId":{"type":"string","required":true}},"request":{"$ref":"Topic"},"response":{"$ref":"Topic"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/courses/{courseId}/topics/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v1/courses/{courseId}/topics/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true}},"response":{"$ref":"Topic"}},
+            "list": {"httpMethod":"GET","path":"v1/courses/{courseId}/topics","parameters":{"courseId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListTopicResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/courses/{courseId}/topics/{id}","parameters":{"courseId":{"type":"string","required":true},"id":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Topic"},"response":{"$ref":"Topic"}}
+          }
+        }
+      }
+    },
+    "invitations": {
+      "methods": {
+        "accept": {"httpMethod":"POST","path":"v1/invitations/{id}:accept","parameters":{"id":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+        "create": {"httpMethod":"POST","path":"v1/invitations","parameters":{},"request":{"$ref":"Invitation"},"response":{"$ref":"Invitation"}},
+        "delete": {"httpMethod":"DELETE","path":"v1/invitations/{id}","parameters":{"id":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+        "get": {"httpMethod":"GET","path":"v1/invitations/{id}","parameters":{"id":{"type":"string","required":true}},"response":{"$ref":"Invitation"}},
+        "list": {"httpMethod":"GET","path":"v1/invitations","parameters":{"courseId":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"userId":{"type":"string"}},"response":{"$ref":"ListInvitationsResponse"}}
+      }
+    },
+    "registrations": {
+      "methods": {
+        "create": {"httpMethod":"POST","path":"v1/registrations","parameters":{},"request":{"$ref":"Registration"},"response":{"$ref":"Registration"}},
+        "delete": {"httpMethod":"DELETE","path":"v1/registrations/{registrationId}","parameters":{"registrationId":{"type":"string","required":true}},"response":{"$ref":"Empty"}}
+      }
+    },
+    "userProfiles": {
+      "methods": {
+        "get": {"httpMethod":"GET","path":"v1/userProfiles/{userId}","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"UserProfile"}}
+      },
+      "resources": {
+        "guardianInvitations": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/userProfiles/{studentId}/guardianInvitations","parameters":{"studentId":{"type":"string","required":true}},"request":{"$ref":"GuardianInvitation"},"response":{"$ref":"GuardianInvitation"}},
+            "get": {"httpMethod":"GET","path":"v1/userProfiles/{studentId}/guardianInvitations/{invitationId}","parameters":{"invitationId":{"type":"string","required":true},"studentId":{"type":"string","required":true}},"response":{"$ref":"GuardianInvitation"}},
+            "list": {"httpMethod":"GET","path":"v1/userProfiles/{studentId}/guardianInvitations","parameters":{"invitedEmailAddress":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"states":{"type":"string","repeated":true},"studentId":{"type":"string","required":true}},"response":{"$ref":"ListGuardianInvitationsResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/userProfiles/{studentId}/guardianInvitations/{invitationId}","parameters":{"invitationId":{"type":"string","required":true},"studentId":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"GuardianInvitation"},"response":{"$ref":"GuardianInvitation"}}
+          }
+        },
+        "guardians": {
+          "methods": {
+            "delete": {"httpMethod":"DELETE","path":"v1/userProfiles/{studentId}/guardians/{guardianId}","parameters":{"guardianId":{"type":"string","required":true},"studentId":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v1/userProfiles/{studentId}/guardians/{guardianId}","parameters":{"guardianId":{"type":"string","required":true},"studentId":{"type":"string","required":true}},"response":{"$ref":"Guardian"}},
+            "list": {"httpMethod":"GET","path":"v1/userProfiles/{studentId}/guardians","parameters":{"invitedEmailAddress":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"studentId":{"type":"string","required":true}},"response":{"$ref":"ListGuardiansResponse"}}
+          }
+        }
+      }
+    }
+  },
+  "name": "classroom",
+  "version": "v1",
+  "revision": "20261215",
+  "rootUrl": "https://classroom.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "AddOnAttachment": {"type":"object","properties":{"copyHistory":{"type":"array","items":{"$ref":"CopyHistory"}},"courseId":{"type":"string"},"dueDate":{"$ref":"Date"},"dueTime":{"$ref":"TimeOfDay"},"gradeSyncEnabled":{"type":"boolean"},"id":{"type":"string"},"itemId":{"type":"string"},"maxPoints":{"type":"number"},"postId":{"type":"string"},"studentViewUri":{"$ref":"EmbedUri"},"studentWorkReviewUri":{"$ref":"EmbedUri"},"teacherViewUri":{"$ref":"EmbedUri"},"title":{"type":"string"}}},
+    "AddOnAttachmentStudentSubmission": {"type":"object","properties":{"courseWorkSubmissionId":{"type":"string"},"id":{"type":"string"},"pointsEarned":{"type":"number"},"postSubmissionState":{"type":"string"},"userId":{"type":"string"}}},
+    "AddOnContext": {"type":"object","properties":{"courseId":{"type":"string"},"itemId":{"type":"string"},"postId":{"type":"string"},"studentContext":{"$ref":"StudentContext"},"supportsStudentWork":{"type":"boolean"},"teacherContext":{"$ref":"TeacherContext"}}},
+    "Announcement": {"type":"object","properties":{"alternateLink":{"type":"string"},"assigneeMode":{"type":"string"},"courseId":{"type":"string"},"creationTime":{"type":"string"},"creatorUserId":{"type":"string"},"id":{"type":"string"},"individualStudentsOptions":{"$ref":"IndividualStudentsOptions"},"materials":{"type":"array","items":{"$ref":"Material"}},"scheduledTime":{"type":"string"},"state":{"type":"string"},"text":{"type":"string"},"updateTime":{"type":"string"}}},
+    "Assignment": {"type":"object","properties":{"studentWorkFolder":{"$ref":"DriveFolder"}}},
+    "AssignmentSubmission": {"type":"object","properties":{"attachments":{"type":"array","items":{"$ref":"Attachment"}}}},
+    "Attachment": {"type":"object","properties":{"driveFile":{"$ref":"DriveFile"},"form":{"$ref":"Form"},"link":{"$ref":"Link"},"youTubeVideo":{"$ref":"YouTubeVideo"}}},
+    "CloudPubsubTopic": {"type":"object","properties":{"topicName":{"type":"string"}}},
+    "CopyHistory": {"type":"object","properties":{"attachmentId":{"type":"string"},"courseId":{"type":"string"},"itemId":{"type":"string"},"postId":{"type":"string"}}},
+    "Course": {"type":"object","properties":{"alternateLink":{"type":"string"},"calendarId":{"type":"string"},"courseGroupEmail":{"type":"string"},"courseMaterialSets":{"type":"array","items":{"$ref":"CourseMaterialSet"}},"courseState":{"type":"string"},"creationTime":{"type":"string"},"description":{"type":"string"},"descriptionHeading":{"type":"string"},"enrollmentCode":{"type":"string"},"gradebookSettings":{"$ref":"GradebookSettings"},"guardiansEnabled":{"type":"boolean"},"id":{"type":"string"},"levels":{"type":"string"},"name":{"type":"string"},"ownerId":{"type":"string"},"room":{"type":"string"},"section":{"type":"string"},"subject":{"type":"string"},"teacherFolder":{"$ref":"DriveFolder"},"teacherGroupEmail":{"type":"string"},"updateTime":{"type":"string"}}},
+    "CourseAlias": {"type":"object","properties":{"alias":{"type":"string"}}},
+    "CourseMaterial": {"type":"object","properties":{"driveFile":{"$ref":"DriveFile"},"form":{"$ref":"Form"},"link":{"$ref":"Link"},"youTubeVideo":{"$ref":"YouTubeVideo"}}},
+    "CourseMaterialSet": {"type":"object","properties":{"materials":{"type":"array","items":{"$ref":"CourseMaterial"}},"title":{"type":"string"}}},
+    "CourseRosterChangesInfo": {"type":"object","properties":{"courseId":{"type":"string"}}},
+    "CourseWork": {"type":"object","properties":{"alternateLink":{"type":"string"},"assigneeMode":{"type":"string"},"assignment":{"$ref":"Assignment"},"associatedWithDeveloper":{"type":"boolean"},"courseId":{"type":"string"},"creationTime":{"type":"string"},"creatorUserId":{"type":"string"},"description":{"type":"string"},"dueDate":{"$ref":"Date"},"dueTime":{"$ref":"TimeOfDay"},"gradeCategory":{"$ref":"GradeCategory"},"gradingPeriodId":{"type":"string"},"id":{"type":"string"},"individualStudentsOptions":{"$ref":"IndividualStudentsOptions"},"materials":{"type":"array","items":{"$ref":"Material"}},"maxPoints":{"type":"number"},"multipleChoiceQuestion":{"$ref":"MultipleChoiceQuestion"},"scheduledTime":{"type":"string"},"state":{"type":"string"},"submissionModificationMode":{"type":"string"},"title":{"type":"string"},"topicId":{"type":"string"},"updateTime":{"type":"string"},"workType":{"type":"string"}}},
+    "CourseWorkChangesInfo": {"type":"object","properties":{"courseId":{"type":"string"}}},
+    "CourseWorkMaterial": {"type":"object","properties":{"alternateLink":{"type":"string"},"assigneeMode":{"type":"string"},"courseId":{"type":"string"},"creationTime":{"type":"string"},"creatorUserId":{"type":"string"},"description":{"type":"string"},"id":{"type":"string"},"individualStudentsOptions":{"$ref":"IndividualStudentsOptions"},"materials":{"type":"array","items":{"$ref":"Material"}},"scheduledTime":{"type":"string"},"state":{"type":"string"},"title":{"type":"string"},"topicId":{"type":"string"},"updateTime":{"type":"string"}}},
+    "Criterion": {"type":"object","properties":{"description":{"type":"string"},"id":{"type":"string"},"levels":{"type":"array","items":{"$ref":"Level"}},"title":{"type":"string"}}},
+    "Date": {"type":"object","properties":{"day":{"type":"integer"},"month":{"type":"integer"},"year":{"type":"integer"}}},
+    "DriveFile": {"type":"object","properties":{"alternateLink":{"type":"string"},"id":{"type":"string"},"thumbnailUrl":{"type":"string"},"title":{"type":"string"}}},
+    "DriveFolder": {"type":"object","properties":{"alternateLink":{"type":"string"},"id":{"type":"string"},"title":{"type":"string"}}},
+    "EmbedUri": {"type":"object","properties":{"uri":{"type":"string"}}},
+    "Empty": {"type":"object","properties":{}},
+    "Feed": {"type":"object","properties":{"courseRosterChangesInfo":{"$ref":"CourseRosterChangesInfo"},"courseWorkChangesInfo":{"$ref":"CourseWorkChangesInfo"},"feedType":{"type":"string"}}},
+    "Form": {"type":"object","properties":{"formUrl":{"type":"string"},"responseUrl":{"type":"string"},"thumbnailUrl":{"type":"string"},"title":{"type":"string"}}},
+    "GeminiGem": {"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string"},"url":{"type":"string"}}},
+    "GlobalPermission": {"type":"object","properties":{"permission":{"type":"string"}}},
+    "GradeCategory": {"type":"object","properties":{"defaultGradeDenominator":{"type":"integer"},"id":{"type":"string"},"name":{"type":"string"},"weight":{"type":"integer"}}},
+    "GradeHistory": {"type":"object","properties":{"actorUserId":{"type":"string"},"gradeChangeType":{"type":"string"},"gradeTimestamp":{"type":"string"},"maxPoints":{"type":"number"},"pointsEarned":{"type":"number"}}},
+    "GradebookSettings": {"type":"object","properties":{"calculationType":{"type":"string"},"displaySetting":{"type":"string"},"gradeCategories":{"type":"array","items":{"$ref":"GradeCategory"}}}},
+    "GradingPeriod": {"type":"object","properties":{"endDate":{"$ref":"Date"},"id":{"type":"string"},"startDate":{"$ref":"Date"},"title":{"type":"string"}}},
+    "GradingPeriodSettings": {"type":"object","properties":{"applyToExistingCoursework":{"type":"boolean"},"gradingPeriods":{"type":"array","items":{"$ref":"GradingPeriod"}}}},
+    "Guardian": {"type":"object","properties":{"guardianId":{"type":"string"},"guardianProfile":{"$ref":"UserProfile"},"invitedEmailAddress":{"type":"string"},"studentId":{"type":"string"}}},
+    "GuardianInvitation": {"type":"object","properties":{"creationTime":{"type":"string"},"invitationId":{"type":"string"},"invitedEmailAddress":{"type":"string"},"state":{"type":"string"},"studentId":{"type":"string"}}},
+    "IndividualStudentsOptions": {"type":"object","properties":{"studentIds":{"type":"array","items":{"type":"string"}}}},
+    "Invitation": {"type":"object","properties":{"courseId":{"type":"string"},"id":{"type":"string"},"role":{"type":"string"},"userId":{"type":"string"}}},
+    "Level": {"type":"object","properties":{"description":{"type":"string"},"id":{"type":"string"},"points":{"type":"number"},"title":{"type":"string"}}},
+    "Link": {"type":"object","properties":{"thumbnailUrl":{"type":"string"},"title":{"type":"string"},"url":{"type":"string"}}},
+    "ListAddOnAttachmentStudentSubmissionsResponse": {"type":"object","properties":{"addOnAttachmentStudentSubmissions":{"type":"array","items":{"$ref":"AddOnAttachmentStudentSubmission"}},"nextPageToken":{"type":"string"}}},
+    "ListAddOnAttachmentsResponse": {"type":"object","properties":{"addOnAttachments":{"type":"array","items":{"$ref":"AddOnAttachment"}},"nextPageToken":{"type":"string"}}},
+    "ListAnnouncementsResponse": {"type":"object","properties":{"announcements":{"type":"array","items":{"$ref":"Announcement"}},"nextPageToken":{"type":"string"}}},
+    "ListCourseAliasesResponse": {"type":"object","properties":{"aliases":{"type":"array","items":{"$ref":"CourseAlias"}},"nextPageToken":{"type":"string"}}},
+    "ListCourseWorkMaterialResponse": {"type":"object","properties":{"courseWorkMaterial":{"type":"array","items":{"$ref":"CourseWorkMaterial"}},"nextPageToken":{"type":"string"}}},
+    "ListCourseWorkResponse": {"type":"object","properties":{"courseWork":{"type":"array","items":{"$ref":"CourseWork"}},"nextPageToken":{"type":"string"}}},
+    "ListCoursesResponse": {"type":"object","properties":{"courses":{"type":"array","items":{"$ref":"Course"}},"nextPageToken":{"type":"string"}}},
+    "ListGuardianInvitationsResponse": {"type":"object","properties":{"guardianInvitations":{"type":"array","items":{"$ref":"GuardianInvitation"}},"nextPageToken":{"type":"string"}}},
+    "ListGuardiansResponse": {"type":"object","properties":{"guardians":{"type":"array","items":{"$ref":"Guardian"}},"nextPageToken":{"type":"string"}}},
+    "ListInvitationsResponse": {"type":"object","properties":{"invitations":{"type":"array","items":{"$ref":"Invitation"}},"nextPageToken":{"type":"string"}}},
+    "ListRubricsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"rubrics":{"type":"array","items":{"$ref":"Rubric"}}}},
+    "ListStudentGroupMembersResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"studentGroupMembers":{"type":"array","items":{"$ref":"StudentGroupMember"}}}},
+    "ListStudentGroupsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"studentGroups":{"type":"array","items":{"$ref":"StudentGroup"}}}},
+    "ListStudentSubmissionsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"studentSubmissions":{"type":"array","items":{"$ref":"StudentSubmission"}}}},
+    "ListStudentsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"students":{"type":"array","items":{"$ref":"Student"}}}},
+    "ListTeachersResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"teachers":{"type":"array","items":{"$ref":"Teacher"}}}},
+    "ListTopicResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"topic":{"type":"array","items":{"$ref":"Topic"}}}},
+    "Material": {"type":"object","properties":{"driveFile":{"$ref":"SharedDriveFile"},"form":{"$ref":"Form"},"gem":{"$ref":"GeminiGem"},"link":{"$ref":"Link"},"notebook":{"$ref":"NotebookLmNotebook"},"youtubeVideo":{"$ref":"YouTubeVideo"}}},
+    "ModifyAnnouncementAssigneesRequest": {"type":"object","properties":{"assigneeMode":{"type":"string"},"modifyIndividualStudentsOptions":{"$ref":"ModifyIndividualStudentsOptions"}}},
+    "ModifyAttachmentsRequest": {"type":"object","properties":{"addAttachments":{"type":"array","items":{"$ref":"Attachment"}}}},
+    "ModifyCourseWorkAssigneesRequest": {"type":"object","properties":{"assigneeMode":{"type":"string"},"modifyIndividualStudentsOptions":{"$ref":"ModifyIndividualStudentsOptions"}}},
+    "ModifyIndividualStudentsOptions": {"type":"object","properties":{"addStudentIds":{"type":"array","items":{"type":"string"}},"removeStudentIds":{"type":"array","items":{"type":"string"}}}},
+    "MultipleChoiceQuestion": {"type":"object","properties":{"choices":{"type":"array","items":{"type":"string"}}}},
+    "MultipleChoiceSubmission": {"type":"object","properties":{"answer":{"type":"string"}}},
+    "Name": {"type":"object","properties":{"familyName":{"type":"string"},"fullName":{"type":"string"},"givenName":{"type":"string"}}},
+    "NotebookLmNotebook": {"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string"},"url":{"type":"string"}}},
+    "ReclaimStudentSubmissionRequest": {"type":"object","properties":{}},
+    "Registration": {"type":"object","properties":{"cloudPubsubTopic":{"$ref":"CloudPubsubTopic"},"expiryTime":{"type":"string"},"feed":{"$ref":"Feed"},"registrationId":{"type":"string"}}},
+    "ReturnStudentSubmissionRequest": {"type":"object","properties":{}},
+    "Rubric": {"type":"object","properties":{"courseId":{"type":"string"},"courseWorkId":{"type":"string"},"creationTime":{"type":"string"},"criteria":{"type":"array","items":{"$ref":"Criterion"}},"id":{"type":"string"},"sourceSpreadsheetId":{"type":"string"},"updateTime":{"type":"string"}}},
+    "RubricGrade": {"type":"object","properties":{"criterionId":{"type":"string"},"levelId":{"type":"string"},"points":{"type":"number"}}},
+    "SharedDriveFile": {"type":"object","properties":{"driveFile":{"$ref":"DriveFile"},"shareMode":{"type":"string"}}},
+    "ShortAnswerSubmission": {"type":"object","properties":{"answer":{"type":"string"}}},
+    "StateHistory": {"type":"object","properties":{"actorUserId":{"type":"string"},"state":{"type":"string"},"stateTimestamp":{"type":"string"}}},
+    "Student": {"type":"object","properties":{"courseId":{"type":"string"},"profile":{"$ref":"UserProfile"},"studentWorkFolder":{"$ref":"DriveFolder"},"userId":{"type":"string"}}},
+    "StudentContext": {"type":"object","properties":{"submissionId":{"type":"string"}}},
+    "StudentGroup": {"type":"object","properties":{"courseId":{"type":"string"},"id":{"type":"string"},"title":{"type":"string"}}},
+    "StudentGroupMember": {"type":"object","properties":{"courseId":{"type":"string"},"studentGroupId":{"type":"string"},"userId":{"type":"string"}}},
+    "StudentSubmission": {"type":"object","properties":{"alternateLink":{"type":"string"},"assignedGrade":{"type":"number"},"assignedRubricGrades":{"type":"object","additionalProperties":{"$ref":"RubricGrade"}},"assignmentSubmission":{"$ref":"AssignmentSubmission"},"associatedWithDeveloper":{"type":"boolean"},"courseId":{"type":"string"},"courseWorkId":{"type":"string"},"courseWorkType":{"type":"string"},"creationTime":{"type":"string"},"draftGrade":{"type":"number"},"draftRubricGrades":{"type":"object","additionalProperties":{"$ref":"RubricGrade"}},"id":{"type":"string"},"late":{"type":"boolean"},"multipleChoiceSubmission":{"$ref":"MultipleChoiceSubmission"},"shortAnswerSubmission":{"$ref":"ShortAnswerSubmission"},"state":{"type":"string"},"submissionHistory":{"type":"array","items":{"$ref":"SubmissionHistory"}},"updateTime":{"type":"string"},"userId":{"type":"string"}}},
+    "SubmissionHistory": {"type":"object","properties":{"gradeHistory":{"$ref":"GradeHistory"},"stateHistory":{"$ref":"StateHistory"}}},
+    "Teacher": {"type":"object","properties":{"courseId":{"type":"string"},"profile":{"$ref":"UserProfile"},"userId":{"type":"string"}}},
+    "TeacherContext": {"type":"object","properties":{}},
+    "TimeOfDay": {"type":"object","properties":{"hours":{"type":"integer"},"minutes":{"type":"integer"},"nanos":{"type":"integer"},"seconds":{"type":"integer"}}},
+    "Topic": {"type":"object","properties":{"courseId":{"type":"string"},"name":{"type":"string"},"topicId":{"type":"string"},"updateTime":{"type":"string"}}},
+    "TurnInStudentSubmissionRequest": {"type":"object","properties":{}},
+    "UserProfile": {"type":"object","properties":{"emailAddress":{"type":"string"},"id":{"type":"string"},"name":{"$ref":"Name"},"permissions":{"type":"array","items":{"$ref":"GlobalPermission"}},"photoUrl":{"type":"string"},"verifiedTeacher":{"type":"boolean"}}},
+    "YouTubeVideo": {"type":"object","properties":{"alternateLink":{"type":"string"},"id":{"type":"string"},"thumbnailUrl":{"type":"string"},"title":{"type":"string"}}}
+  }
+}

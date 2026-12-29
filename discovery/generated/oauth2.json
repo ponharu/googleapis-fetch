@@ -1,0 +1,32 @@
+{
+  "methods": {
+    "tokeninfo": {"httpMethod":"POST","path":"oauth2/v2/tokeninfo","parameters":{"access_token":{"type":"string"},"id_token":{"type":"string"}},"response":{"$ref":"Tokeninfo"}}
+  },
+  "resources": {
+    "userinfo": {
+      "methods": {
+        "get": {"httpMethod":"GET","path":"oauth2/v2/userinfo","response":{"$ref":"Userinfo"}}
+      },
+      "resources": {
+        "v2": {
+          "resources": {
+            "me": {
+              "methods": {
+                "get": {"httpMethod":"GET","path":"userinfo/v2/me","response":{"$ref":"Userinfo"}}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "name": "oauth2",
+  "version": "v2",
+  "revision": "20200213",
+  "rootUrl": "https://www.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "Tokeninfo": {"type":"object","properties":{"audience":{"type":"string"},"email":{"type":"string"},"expires_in":{"type":"integer"},"issued_to":{"type":"string"},"scope":{"type":"string"},"user_id":{"type":"string"},"verified_email":{"type":"boolean"}}},
+    "Userinfo": {"type":"object","properties":{"email":{"type":"string"},"family_name":{"type":"string"},"gender":{"type":"string"},"given_name":{"type":"string"},"hd":{"type":"string"},"id":{"type":"string"},"link":{"type":"string"},"locale":{"type":"string"},"name":{"type":"string"},"picture":{"type":"string"},"verified_email":{"type":"boolean"}}}
+  }
+}

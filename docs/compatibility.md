@@ -30,19 +30,22 @@ After building, run `node scripts/compare-core.mjs` to compare Drive uploads and
 
 After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the [same consumer](../fixtures/consumer.ts) against both sets of clients and executes each against a loopback HTTP server. It compares the HTTP method, decoded path, query pairs, JSON body, bearer credentials, response data including unknown fields, status and a response header. One missing Calendar event exercises the error response.
 
-| Client   | Compared operations                                     |
-| -------- | ------------------------------------------------------- |
-| Calendar | events.list, events.get (404), standalone events.insert |
-| Chat     | spaces.messages.list                                    |
-| Docs     | documents.get                                           |
-| Drive    | files.get                                               |
-| Forms    | forms.responses.list                                    |
-| Gmail    | users.messages.list                                     |
-| Meet     | spaces.get                                              |
-| People   | people.get                                              |
-| Sheets   | spreadsheets.values.get                                 |
-| Slides   | presentations.get                                       |
-| Tasks    | tasks.list                                              |
+| Client         | Compared operations                                     |
+| -------------- | ------------------------------------------------------- |
+| Calendar       | events.list, events.get (404), standalone events.insert |
+| Chat           | spaces.messages.list                                    |
+| Classroom      | courses.list                                            |
+| Docs           | documents.get                                           |
+| Drive          | files.get                                               |
+| Drive Activity | activity.query                                          |
+| Forms          | forms.responses.list                                    |
+| Gmail          | users.messages.list                                     |
+| Meet           | spaces.get                                              |
+| OAuth2         | userinfo.get                                            |
+| People         | people.get                                              |
+| Sheets         | spreadsheets.values.get                                 |
+| Slides         | presentations.get                                       |
+| Tasks          | tasks.list                                              |
 
 These cases use synthetic responses. They do not establish Google account permissions, validate production service responses or cover every SDK overload.
 

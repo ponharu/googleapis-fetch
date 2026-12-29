@@ -80,7 +80,22 @@ type Result<T, R> = R extends keyof ResponseTypes ? ResponseTypes[R] : T;
 
 type MethodParams<P> = {} extends P ? P | undefined : P;
 
-export interface Method<P, T> {
+declare const strictMethod: unique symbol;
+
+/** Require each method's Discovery parameters at the call site. */
+export type StrictClient<T> = {
+  [K in keyof T]: T[K] extends { readonly [strictMethod]?: infer M } ? M : StrictClient<T[K]>;
+};
+
+export interface Method<P, T, Keys extends keyof P = never> extends Calls<P, T> {
+  readonly [strictMethod]?: StrictCalls<P & Required<Pick<P, Keys>>, T>;
+}
+
+// Give inline callbacks a contextual type without changing the default overload order.
+type StrictCalls<P, T> = ((params: MethodParams<P>, callback: BodyResponseCallback<T>) => void) &
+  Calls<P, T>;
+
+interface Calls<P, T> {
   <R extends RequestOptions["responseType"] = "json">(
     params: MethodParams<P>,
     options?: RequestOptions & { responseType?: R },
