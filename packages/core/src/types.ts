@@ -2,6 +2,7 @@ export type ClientAuth =
   | string
   | {
       getRequestHeaders(url?: URL | string): Promise<Headers>;
+      getRequestHeadersForRetry?(url: URL, previous: Headers): Promise<Headers | undefined>;
     };
 
 export interface StandardParameters {
@@ -51,6 +52,7 @@ export interface ClientOptions {
   signal?: AbortSignal;
   /** Overall deadline in milliseconds. Zero disables the deadline. */
   timeout?: number;
+  validateStatus?: (status: number) => boolean;
   retry?: boolean;
   retryConfig?: { retry?: number; retryDelay?: number };
 }

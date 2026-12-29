@@ -55,11 +55,21 @@ export async function request(
     delete params.headers;
   }
   const url = buildUrl(settings.rootUrl!, template, params);
+  let recover: (() => Promise<Headers | undefined>) | undefined;
   if (typeof auth === "string") {
     if (!url.searchParams.has("key")) url.searchParams.set("key", auth);
   } else if (auth) {
     const credentials = await withSignal(auth.getRequestHeaders(url), signal);
     signal?.throwIfAborted();
+    if (auth.getRequestHeadersForRetry && !headers.has("authorization")) {
+      const original = new Headers(headers);
+      recover = async () => {
+        const renewed = await withSignal(auth.getRequestHeadersForRetry!(url, credentials), signal);
+        if (!renewed) return;
+        renewed.forEach((value, name) => original.set(name, value));
+        return original;
+      };
+    }
     credentials.forEach((value, name) => headers.set(name, value));
   }
   const init: RequestInit & { duplex?: "half" } = { method: method.httpMethod, headers, signal };
@@ -70,7 +80,7 @@ export async function request(
     if (!headers.has("content-type")) headers.set("content-type", "application/json");
     init.body = JSON.stringify(requestBody);
   }
-  return send(url, init, settings);
+  return send(url, init, settings, recover);
 }
 
 function requestSignal({ signal, timeout }: RequestOptions) {
