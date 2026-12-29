@@ -2,7 +2,10 @@
 
 [![Test](https://github.com/ponharu/googleapis-fetch/actions/workflows/test.yml/badge.svg)](https://github.com/ponharu/googleapis-fetch/actions/workflows/test.yml)
 
-A lightweight, zero-dependency replacement for supported `googleapis` calls, powered by the Fetch API.
+A lightweight, zero-dependency drop-in replacement for googleapis, built on Fetch.
+
+Full compatibility is a work in progress.
+
 Use [npm aliases](docs/migration.md) to keep existing imports. Check [compatibility](docs/compatibility.md) before switching.
 
 This independent TypeScript SDK provides 11 Google Workspace clients. Choose one service or use
