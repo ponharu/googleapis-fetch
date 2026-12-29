@@ -20,8 +20,56 @@
       "name": "@ponharu/googleapis-fetch-auth",
       "version": "0.0.0-semantic-release",
     },
+    "packages/calendar": {
+      "name": "@ponharu/googleapis-fetch-calendar",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/chat": {
+      "name": "@ponharu/googleapis-fetch-chat",
+      "version": "0.0.0-semantic-release",
+    },
     "packages/core": {
       "name": "@ponharu/googleapis-fetch-core",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/docs": {
+      "name": "@ponharu/googleapis-fetch-docs",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/drive": {
+      "name": "@ponharu/googleapis-fetch-drive",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/forms": {
+      "name": "@ponharu/googleapis-fetch-forms",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/gmail": {
+      "name": "@ponharu/googleapis-fetch-gmail",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/googleapis-fetch": {
+      "name": "googleapis-fetch",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/meet": {
+      "name": "@ponharu/googleapis-fetch-meet",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/people": {
+      "name": "@ponharu/googleapis-fetch-people",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/sheets": {
+      "name": "@ponharu/googleapis-fetch-sheets",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/slides": {
+      "name": "@ponharu/googleapis-fetch-slides",
+      "version": "0.0.0-semantic-release",
+    },
+    "packages/tasks": {
+      "name": "@ponharu/googleapis-fetch-tasks",
       "version": "0.0.0-semantic-release",
     },
   },
@@ -172,7 +220,29 @@
 
     "@ponharu/googleapis-fetch-auth": ["@ponharu/googleapis-fetch-auth@workspace:packages/auth"],
 
+    "@ponharu/googleapis-fetch-calendar": ["@ponharu/googleapis-fetch-calendar@workspace:packages/calendar"],
+
+    "@ponharu/googleapis-fetch-chat": ["@ponharu/googleapis-fetch-chat@workspace:packages/chat"],
+
     "@ponharu/googleapis-fetch-core": ["@ponharu/googleapis-fetch-core@workspace:packages/core"],
+
+    "@ponharu/googleapis-fetch-docs": ["@ponharu/googleapis-fetch-docs@workspace:packages/docs"],
+
+    "@ponharu/googleapis-fetch-drive": ["@ponharu/googleapis-fetch-drive@workspace:packages/drive"],
+
+    "@ponharu/googleapis-fetch-forms": ["@ponharu/googleapis-fetch-forms@workspace:packages/forms"],
+
+    "@ponharu/googleapis-fetch-gmail": ["@ponharu/googleapis-fetch-gmail@workspace:packages/gmail"],
+
+    "@ponharu/googleapis-fetch-meet": ["@ponharu/googleapis-fetch-meet@workspace:packages/meet"],
+
+    "@ponharu/googleapis-fetch-people": ["@ponharu/googleapis-fetch-people@workspace:packages/people"],
+
+    "@ponharu/googleapis-fetch-sheets": ["@ponharu/googleapis-fetch-sheets@workspace:packages/sheets"],
+
+    "@ponharu/googleapis-fetch-slides": ["@ponharu/googleapis-fetch-slides@workspace:packages/slides"],
+
+    "@ponharu/googleapis-fetch-tasks": ["@ponharu/googleapis-fetch-tasks@workspace:packages/tasks"],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.5.1", "", { "os": "android", "cpu": "arm" }, "sha512-ZGJ1GJMeVhFHiNbnHbct7YzanG2lBXfP1hiKVck278QOe2jQhPttXQ+euA1UbwrR9QgL057bMzJZVICpFnbXAQ=="],
 
@@ -255,6 +325,8 @@
     "fdir": ["fdir@6.5.0", "", { "peerDependencies": { "picomatch": "^3 || ^4" }, "optionalPeers": ["picomatch"] }, "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg=="],
 
     "fsevents": ["fsevents@2.3.3", "", { "os": "darwin", "hasInstallScript": true }, "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw=="],
+
+    "googleapis-fetch": ["googleapis-fetch@workspace:packages/googleapis-fetch"],
 
     "lefthook": ["lefthook@2.3.3", "", { "optionalDependencies": { "lefthook-android-arm64": "2.3.3", "lefthook-darwin-arm64": "2.3.3", "lefthook-darwin-x64": "2.3.3", "lefthook-freebsd-arm64": "2.3.3", "lefthook-freebsd-x64": "2.3.3", "lefthook-linux-arm64": "2.3.3", "lefthook-linux-x64": "2.3.3", "lefthook-openbsd-arm64": "2.3.3", "lefthook-openbsd-x64": "2.3.3", "lefthook-windows-arm64": "2.3.3", "lefthook-windows-x64": "2.3.3" }, "hasInstallScript": true, "bin": { "lefthook": "bin/index.js" } }, "sha512-nUhgDucuyHyaPsDyVDnRsb5RUBIkP1MobSYUU1dDxwyPFj9vEMXOfX7tgja/1Tf7fk+S19HGQP7G8Qt/aQ0+IQ=="],
 

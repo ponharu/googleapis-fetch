@@ -1,0 +1,218 @@
+{
+  "resources": {
+    "users": {
+      "methods": {
+        "getProfile": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/profile","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"Profile"}},
+        "stop": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/stop","parameters":{"userId":{"type":"string","required":true}}},
+        "watch": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/watch","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"WatchRequest"},"response":{"$ref":"WatchResponse"}}
+      },
+      "resources": {
+        "drafts": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/drafts","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"Draft"},"response":{"$ref":"Draft"},"mediaUpload":{"protocols":{"simple":{"path":"/upload/gmail/v1/users/{userId}/drafts"}}}},
+            "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/drafts/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+            "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/drafts/{id}","parameters":{"format":{"type":"string"},"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Draft"}},
+            "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/drafts","parameters":{"includeSpamTrash":{"type":"boolean"},"maxResults":{"type":"integer"},"pageToken":{"type":"string"},"q":{"type":"string"},"userId":{"type":"string","required":true}},"response":{"$ref":"ListDraftsResponse"}},
+            "send": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/drafts/send","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"Draft"},"response":{"$ref":"Message"},"mediaUpload":{"protocols":{"simple":{"path":"/upload/gmail/v1/users/{userId}/drafts/send"}}}},
+            "update": {"httpMethod":"PUT","path":"gmail/v1/users/{userId}/drafts/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"Draft"},"response":{"$ref":"Draft"},"mediaUpload":{"protocols":{"simple":{"path":"/upload/gmail/v1/users/{userId}/drafts/{id}"}}}}
+          }
+        },
+        "history": {
+          "methods": {
+            "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/history","parameters":{"historyTypes":{"type":"string","repeated":true},"labelId":{"type":"string"},"maxResults":{"type":"integer"},"pageToken":{"type":"string"},"startHistoryId":{"type":"string"},"userId":{"type":"string","required":true}},"response":{"$ref":"ListHistoryResponse"}}
+          }
+        },
+        "labels": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/labels","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"Label"},"response":{"$ref":"Label"}},
+            "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/labels/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+            "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/labels/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Label"}},
+            "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/labels","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"ListLabelsResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"gmail/v1/users/{userId}/labels/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"Label"},"response":{"$ref":"Label"}},
+            "update": {"httpMethod":"PUT","path":"gmail/v1/users/{userId}/labels/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"Label"},"response":{"$ref":"Label"}}
+          }
+        },
+        "messages": {
+          "methods": {
+            "batchDelete": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/messages/batchDelete","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"BatchDeleteMessagesRequest"}},
+            "batchModify": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/messages/batchModify","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"BatchModifyMessagesRequest"}},
+            "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/messages/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+            "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/messages/{id}","parameters":{"format":{"type":"string"},"id":{"type":"string","required":true},"metadataHeaders":{"type":"string","repeated":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Message"}},
+            "import": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/messages/import","parameters":{"deleted":{"type":"boolean"},"internalDateSource":{"type":"string"},"neverMarkSpam":{"type":"boolean"},"processForCalendar":{"type":"boolean"},"userId":{"type":"string","required":true}},"request":{"$ref":"Message"},"response":{"$ref":"Message"},"mediaUpload":{"protocols":{"simple":{"path":"/upload/gmail/v1/users/{userId}/messages/import"}}}},
+            "insert": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/messages","parameters":{"deleted":{"type":"boolean"},"internalDateSource":{"type":"string"},"userId":{"type":"string","required":true}},"request":{"$ref":"Message"},"response":{"$ref":"Message"},"mediaUpload":{"protocols":{"simple":{"path":"/upload/gmail/v1/users/{userId}/messages"}}}},
+            "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/messages","parameters":{"includeSpamTrash":{"type":"boolean"},"labelIds":{"type":"string","repeated":true},"maxResults":{"type":"integer"},"pageToken":{"type":"string"},"q":{"type":"string"},"userId":{"type":"string","required":true}},"response":{"$ref":"ListMessagesResponse"}},
+            "modify": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/messages/{id}/modify","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"ModifyMessageRequest"},"response":{"$ref":"Message"}},
+            "send": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/messages/send","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"Message"},"response":{"$ref":"Message"},"mediaUpload":{"protocols":{"simple":{"path":"/upload/gmail/v1/users/{userId}/messages/send"}}}},
+            "trash": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/messages/{id}/trash","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Message"}},
+            "untrash": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/messages/{id}/untrash","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Message"}}
+          },
+          "resources": {
+            "attachments": {
+              "methods": {
+                "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/messages/{messageId}/attachments/{id}","parameters":{"id":{"type":"string","required":true},"messageId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"MessagePartBody"}}
+              }
+            }
+          }
+        },
+        "settings": {
+          "methods": {
+            "getAutoForwarding": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/autoForwarding","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"AutoForwarding"}},
+            "getImap": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/imap","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"ImapSettings"}},
+            "getLanguage": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/language","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"LanguageSettings"}},
+            "getPop": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/pop","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"PopSettings"}},
+            "getVacation": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/vacation","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"VacationSettings"}},
+            "updateAutoForwarding": {"httpMethod":"PUT","path":"gmail/v1/users/{userId}/settings/autoForwarding","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"AutoForwarding"},"response":{"$ref":"AutoForwarding"}},
+            "updateImap": {"httpMethod":"PUT","path":"gmail/v1/users/{userId}/settings/imap","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"ImapSettings"},"response":{"$ref":"ImapSettings"}},
+            "updateLanguage": {"httpMethod":"PUT","path":"gmail/v1/users/{userId}/settings/language","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"LanguageSettings"},"response":{"$ref":"LanguageSettings"}},
+            "updatePop": {"httpMethod":"PUT","path":"gmail/v1/users/{userId}/settings/pop","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"PopSettings"},"response":{"$ref":"PopSettings"}},
+            "updateVacation": {"httpMethod":"PUT","path":"gmail/v1/users/{userId}/settings/vacation","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"VacationSettings"},"response":{"$ref":"VacationSettings"}}
+          },
+          "resources": {
+            "cse": {
+              "resources": {
+                "identities": {
+                  "methods": {
+                    "create": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/cse/identities","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"CseIdentity"},"response":{"$ref":"CseIdentity"}},
+                    "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/settings/cse/identities/{cseEmailAddress}","parameters":{"cseEmailAddress":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+                    "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/cse/identities/{cseEmailAddress}","parameters":{"cseEmailAddress":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"CseIdentity"}},
+                    "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/cse/identities","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"userId":{"type":"string","required":true}},"response":{"$ref":"ListCseIdentitiesResponse"}},
+                    "patch": {"httpMethod":"PATCH","path":"gmail/v1/users/{userId}/settings/cse/identities/{emailAddress}","parameters":{"emailAddress":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"CseIdentity"},"response":{"$ref":"CseIdentity"}}
+                  }
+                },
+                "keypairs": {
+                  "methods": {
+                    "create": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/cse/keypairs","parameters":{"chainValidation":{"type":"string"},"userId":{"type":"string","required":true}},"request":{"$ref":"CseKeyPair"},"response":{"$ref":"CseKeyPair"}},
+                    "disable": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}:disable","parameters":{"keyPairId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"DisableCseKeyPairRequest"},"response":{"$ref":"CseKeyPair"}},
+                    "enable": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}:enable","parameters":{"keyPairId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"EnableCseKeyPairRequest"},"response":{"$ref":"CseKeyPair"}},
+                    "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}","parameters":{"keyPairId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"CseKeyPair"}},
+                    "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/cse/keypairs","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"userId":{"type":"string","required":true}},"response":{"$ref":"ListCseKeyPairsResponse"}},
+                    "obliterate": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}:obliterate","parameters":{"keyPairId":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"ObliterateCseKeyPairRequest"}}
+                  }
+                }
+              }
+            },
+            "delegates": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/delegates","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"Delegate"},"response":{"$ref":"Delegate"}},
+                "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/settings/delegates/{delegateEmail}","parameters":{"delegateEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+                "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/delegates/{delegateEmail}","parameters":{"delegateEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Delegate"}},
+                "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/delegates","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"ListDelegatesResponse"}}
+              }
+            },
+            "filters": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/filters","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"Filter"},"response":{"$ref":"Filter"}},
+                "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/settings/filters/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+                "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/filters/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Filter"}},
+                "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/filters","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"ListFiltersResponse"}}
+              }
+            },
+            "forwardingAddresses": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/forwardingAddresses","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"ForwardingAddress"},"response":{"$ref":"ForwardingAddress"}},
+                "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/settings/forwardingAddresses/{forwardingEmail}","parameters":{"forwardingEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+                "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/forwardingAddresses/{forwardingEmail}","parameters":{"forwardingEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"ForwardingAddress"}},
+                "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/forwardingAddresses","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"ListForwardingAddressesResponse"}}
+              }
+            },
+            "sendAs": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/sendAs","parameters":{"userId":{"type":"string","required":true}},"request":{"$ref":"SendAs"},"response":{"$ref":"SendAs"}},
+                "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}","parameters":{"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+                "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}","parameters":{"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"SendAs"}},
+                "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/sendAs","parameters":{"userId":{"type":"string","required":true}},"response":{"$ref":"ListSendAsResponse"}},
+                "patch": {"httpMethod":"PATCH","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}","parameters":{"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"SendAs"},"response":{"$ref":"SendAs"}},
+                "update": {"httpMethod":"PUT","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}","parameters":{"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"SendAs"},"response":{"$ref":"SendAs"}},
+                "verify": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/verify","parameters":{"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}}}
+              },
+              "resources": {
+                "smimeInfo": {
+                  "methods": {
+                    "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo/{id}","parameters":{"id":{"type":"string","required":true},"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+                    "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo/{id}","parameters":{"id":{"type":"string","required":true},"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"SmimeInfo"}},
+                    "insert": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo","parameters":{"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"SmimeInfo"},"response":{"$ref":"SmimeInfo"}},
+                    "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo","parameters":{"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"ListSmimeInfoResponse"}},
+                    "setDefault": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo/{id}/setDefault","parameters":{"id":{"type":"string","required":true},"sendAsEmail":{"type":"string","required":true},"userId":{"type":"string","required":true}}}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "threads": {
+          "methods": {
+            "delete": {"httpMethod":"DELETE","path":"gmail/v1/users/{userId}/threads/{id}","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}}},
+            "get": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/threads/{id}","parameters":{"format":{"type":"string"},"id":{"type":"string","required":true},"metadataHeaders":{"type":"string","repeated":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Thread"}},
+            "list": {"httpMethod":"GET","path":"gmail/v1/users/{userId}/threads","parameters":{"includeSpamTrash":{"type":"boolean"},"labelIds":{"type":"string","repeated":true},"maxResults":{"type":"integer"},"pageToken":{"type":"string"},"q":{"type":"string"},"userId":{"type":"string","required":true}},"response":{"$ref":"ListThreadsResponse"}},
+            "modify": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/threads/{id}/modify","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"request":{"$ref":"ModifyThreadRequest"},"response":{"$ref":"Thread"}},
+            "trash": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/threads/{id}/trash","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Thread"}},
+            "untrash": {"httpMethod":"POST","path":"gmail/v1/users/{userId}/threads/{id}/untrash","parameters":{"id":{"type":"string","required":true},"userId":{"type":"string","required":true}},"response":{"$ref":"Thread"}}
+          }
+        }
+      }
+    }
+  },
+  "name": "gmail",
+  "version": "v1",
+  "revision": "20261214",
+  "rootUrl": "https://gmail.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "AutoForwarding": {"type":"object","properties":{"disposition":{"type":"string"},"emailAddress":{"type":"string"},"enabled":{"type":"boolean"}}},
+    "BatchDeleteMessagesRequest": {"type":"object","properties":{"ids":{"type":"array","items":{"type":"string"}}}},
+    "BatchModifyMessagesRequest": {"type":"object","properties":{"addClassificationLabels":{"type":"array","items":{"$ref":"ClassificationLabelValue"}},"addLabelIds":{"type":"array","items":{"type":"string"}},"ids":{"type":"array","items":{"type":"string"}},"removeClassificationLabelIds":{"type":"array","items":{"type":"string"}},"removeLabelIds":{"type":"array","items":{"type":"string"}}}},
+    "ClassificationLabelFieldValue": {"type":"object","properties":{"fieldId":{"type":"string"},"selection":{"type":"string"}}},
+    "ClassificationLabelValue": {"type":"object","properties":{"fields":{"type":"array","items":{"$ref":"ClassificationLabelFieldValue"}},"labelId":{"type":"string"}}},
+    "CseIdentity": {"type":"object","properties":{"emailAddress":{"type":"string"},"primaryKeyPairId":{"type":"string"},"signAndEncryptKeyPairs":{"$ref":"SignAndEncryptKeyPairs"}}},
+    "CseKeyPair": {"type":"object","properties":{"disableTime":{"type":"string"},"enablementState":{"type":"string"},"keyPairId":{"type":"string"},"pem":{"type":"string"},"pkcs7":{"type":"string"},"privateKeyMetadata":{"type":"array","items":{"$ref":"CsePrivateKeyMetadata"}},"subjectEmailAddresses":{"type":"array","items":{"type":"string"}}}},
+    "CsePrivateKeyMetadata": {"type":"object","properties":{"hardwareKeyMetadata":{"$ref":"HardwareKeyMetadata"},"kaclsKeyMetadata":{"$ref":"KaclsKeyMetadata"},"privateKeyMetadataId":{"type":"string"}}},
+    "Delegate": {"type":"object","properties":{"delegateEmail":{"type":"string"},"verificationStatus":{"type":"string"}}},
+    "DisableCseKeyPairRequest": {"type":"object","properties":{}},
+    "Draft": {"type":"object","properties":{"id":{"type":"string"},"message":{"$ref":"Message"}}},
+    "EnableCseKeyPairRequest": {"type":"object","properties":{}},
+    "Filter": {"type":"object","properties":{"action":{"$ref":"FilterAction"},"criteria":{"$ref":"FilterCriteria"},"id":{"type":"string"}}},
+    "FilterAction": {"type":"object","properties":{"addLabelIds":{"type":"array","items":{"type":"string"}},"forward":{"type":"string"},"removeLabelIds":{"type":"array","items":{"type":"string"}}}},
+    "FilterCriteria": {"type":"object","properties":{"excludeChats":{"type":"boolean"},"from":{"type":"string"},"hasAttachment":{"type":"boolean"},"negatedQuery":{"type":"string"},"query":{"type":"string"},"size":{"type":"integer"},"sizeComparison":{"type":"string"},"subject":{"type":"string"},"to":{"type":"string"}}},
+    "ForwardingAddress": {"type":"object","properties":{"forwardingEmail":{"type":"string"},"verificationStatus":{"type":"string"}}},
+    "HardwareKeyMetadata": {"type":"object","properties":{"description":{"type":"string"}}},
+    "History": {"type":"object","properties":{"id":{"type":"string"},"labelsAdded":{"type":"array","items":{"$ref":"HistoryLabelAdded"}},"labelsRemoved":{"type":"array","items":{"$ref":"HistoryLabelRemoved"}},"messages":{"type":"array","items":{"$ref":"Message"}},"messagesAdded":{"type":"array","items":{"$ref":"HistoryMessageAdded"}},"messagesDeleted":{"type":"array","items":{"$ref":"HistoryMessageDeleted"}}}},
+    "HistoryLabelAdded": {"type":"object","properties":{"labelIds":{"type":"array","items":{"type":"string"}},"message":{"$ref":"Message"}}},
+    "HistoryLabelRemoved": {"type":"object","properties":{"labelIds":{"type":"array","items":{"type":"string"}},"message":{"$ref":"Message"}}},
+    "HistoryMessageAdded": {"type":"object","properties":{"message":{"$ref":"Message"}}},
+    "HistoryMessageDeleted": {"type":"object","properties":{"message":{"$ref":"Message"}}},
+    "ImapSettings": {"type":"object","properties":{"autoExpunge":{"type":"boolean"},"enabled":{"type":"boolean"},"expungeBehavior":{"type":"string"},"maxFolderSize":{"type":"integer"}}},
+    "KaclsKeyMetadata": {"type":"object","properties":{"kaclsData":{"type":"string"},"kaclsUri":{"type":"string"}}},
+    "Label": {"type":"object","properties":{"color":{"$ref":"LabelColor"},"id":{"type":"string"},"labelListVisibility":{"type":"string"},"messageListVisibility":{"type":"string"},"messagesTotal":{"type":"integer"},"messagesUnread":{"type":"integer"},"name":{"type":"string"},"threadsTotal":{"type":"integer"},"threadsUnread":{"type":"integer"},"type":{"type":"string"}}},
+    "LabelColor": {"type":"object","properties":{"backgroundColor":{"type":"string"},"textColor":{"type":"string"}}},
+    "LanguageSettings": {"type":"object","properties":{"displayLanguage":{"type":"string"}}},
+    "ListCseIdentitiesResponse": {"type":"object","properties":{"cseIdentities":{"type":"array","items":{"$ref":"CseIdentity"}},"nextPageToken":{"type":"string"}}},
+    "ListCseKeyPairsResponse": {"type":"object","properties":{"cseKeyPairs":{"type":"array","items":{"$ref":"CseKeyPair"}},"nextPageToken":{"type":"string"}}},
+    "ListDelegatesResponse": {"type":"object","properties":{"delegates":{"type":"array","items":{"$ref":"Delegate"}}}},
+    "ListDraftsResponse": {"type":"object","properties":{"drafts":{"type":"array","items":{"$ref":"Draft"}},"nextPageToken":{"type":"string"},"resultSizeEstimate":{"type":"integer"}}},
+    "ListFiltersResponse": {"type":"object","properties":{"filter":{"type":"array","items":{"$ref":"Filter"}}}},
+    "ListForwardingAddressesResponse": {"type":"object","properties":{"forwardingAddresses":{"type":"array","items":{"$ref":"ForwardingAddress"}}}},
+    "ListHistoryResponse": {"type":"object","properties":{"history":{"type":"array","items":{"$ref":"History"}},"historyId":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "ListLabelsResponse": {"type":"object","properties":{"labels":{"type":"array","items":{"$ref":"Label"}}}},
+    "ListMessagesResponse": {"type":"object","properties":{"messages":{"type":"array","items":{"$ref":"Message"}},"nextPageToken":{"type":"string"},"resultSizeEstimate":{"type":"integer"}}},
+    "ListSendAsResponse": {"type":"object","properties":{"sendAs":{"type":"array","items":{"$ref":"SendAs"}}}},
+    "ListSmimeInfoResponse": {"type":"object","properties":{"smimeInfo":{"type":"array","items":{"$ref":"SmimeInfo"}}}},
+    "ListThreadsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"resultSizeEstimate":{"type":"integer"},"threads":{"type":"array","items":{"$ref":"Thread"}}}},
+    "Message": {"type":"object","properties":{"classificationLabelValues":{"type":"array","items":{"$ref":"ClassificationLabelValue"}},"historyId":{"type":"string"},"id":{"type":"string"},"internalDate":{"type":"string"},"labelIds":{"type":"array","items":{"type":"string"}},"payload":{"$ref":"MessagePart"},"raw":{"type":"string"},"sizeEstimate":{"type":"integer"},"snippet":{"type":"string"},"threadId":{"type":"string"}}},
+    "MessagePart": {"type":"object","properties":{"body":{"$ref":"MessagePartBody"},"filename":{"type":"string"},"headers":{"type":"array","items":{"$ref":"MessagePartHeader"}},"mimeType":{"type":"string"},"partId":{"type":"string"},"parts":{"type":"array","items":{"$ref":"MessagePart"}}}},
+    "MessagePartBody": {"type":"object","properties":{"attachmentId":{"type":"string"},"data":{"type":"string"},"size":{"type":"integer"}}},
+    "MessagePartHeader": {"type":"object","properties":{"name":{"type":"string"},"value":{"type":"string"}}},
+    "ModifyMessageRequest": {"type":"object","properties":{"addClassificationLabels":{"type":"array","items":{"$ref":"ClassificationLabelValue"}},"addLabelIds":{"type":"array","items":{"type":"string"}},"removeClassificationLabelIds":{"type":"array","items":{"type":"string"}},"removeLabelIds":{"type":"array","items":{"type":"string"}}}},
+    "ModifyThreadRequest": {"type":"object","properties":{"addLabelIds":{"type":"array","items":{"type":"string"}},"removeLabelIds":{"type":"array","items":{"type":"string"}}}},
+    "ObliterateCseKeyPairRequest": {"type":"object","properties":{}},
+    "PopSettings": {"type":"object","properties":{"accessWindow":{"type":"string"},"disposition":{"type":"string"}}},
+    "Profile": {"type":"object","properties":{"emailAddress":{"type":"string"},"historyId":{"type":"string"},"messagesTotal":{"type":"integer"},"threadsTotal":{"type":"integer"}}},
+    "SendAs": {"type":"object","properties":{"displayName":{"type":"string"},"isDefault":{"type":"boolean"},"isPrimary":{"type":"boolean"},"replyToAddress":{"type":"string"},"sendAsEmail":{"type":"string"},"signature":{"type":"string"},"smtpMsa":{"$ref":"SmtpMsa"},"treatAsAlias":{"type":"boolean"},"verificationStatus":{"type":"string"}}},
+    "SignAndEncryptKeyPairs": {"type":"object","properties":{"encryptionKeyPairId":{"type":"string"},"signingKeyPairId":{"type":"string"}}},
+    "SmimeInfo": {"type":"object","properties":{"encryptedKeyPassword":{"type":"string"},"expiration":{"type":"string"},"id":{"type":"string"},"isDefault":{"type":"boolean"},"issuerCn":{"type":"string"},"pem":{"type":"string"},"pkcs12":{"type":"string"}}},
+    "SmtpMsa": {"type":"object","properties":{"host":{"type":"string"},"password":{"type":"string"},"port":{"type":"integer"},"securityMode":{"type":"string"},"username":{"type":"string"}}},
+    "Thread": {"type":"object","properties":{"historyId":{"type":"string"},"id":{"type":"string"},"messages":{"type":"array","items":{"$ref":"Message"}},"snippet":{"type":"string"}}},
+    "VacationSettings": {"type":"object","properties":{"enableAutoReply":{"type":"boolean"},"endTime":{"type":"string"},"responseBodyHtml":{"type":"string"},"responseBodyPlainText":{"type":"string"},"responseSubject":{"type":"string"},"restrictToContacts":{"type":"boolean"},"restrictToDomain":{"type":"boolean"},"startTime":{"type":"string"}}},
+    "WatchRequest": {"type":"object","properties":{"labelFilterAction":{"type":"string"},"labelFilterBehavior":{"type":"string"},"labelIds":{"type":"array","items":{"type":"string"}},"topicName":{"type":"string"}}},
+    "WatchResponse": {"type":"object","properties":{"expiration":{"type":"string"},"historyId":{"type":"string"}}}
+  }
+}

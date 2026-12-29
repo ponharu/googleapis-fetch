@@ -1,0 +1,362 @@
+{
+  "resources": {
+    "customEmojis": {
+      "methods": {
+        "create": {"httpMethod":"POST","path":"v1/customEmojis","parameters":{},"request":{"$ref":"CustomEmoji"},"response":{"$ref":"CustomEmoji"}},
+        "delete": {"httpMethod":"DELETE","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+        "get": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"CustomEmoji"}},
+        "list": {"httpMethod":"GET","path":"v1/customEmojis","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListCustomEmojisResponse"}}
+      }
+    },
+    "media": {
+      "methods": {
+        "download": {"httpMethod":"GET","path":"v1/media/{+resourceName}","parameters":{"resourceName":{"type":"string","required":true}},"response":{"$ref":"Media"},"supportsMediaDownload":true},
+        "upload": {"httpMethod":"POST","path":"v1/{+parent}/attachments:upload","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"UploadAttachmentRequest"},"response":{"$ref":"UploadAttachmentResponse"},"mediaUpload":{"protocols":{"simple":{"path":"/upload/v1/{+parent}/attachments:upload"}}}}
+      }
+    },
+    "spaces": {
+      "methods": {
+        "completeImport": {"httpMethod":"POST","path":"v1/{+name}:completeImport","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"CompleteImportSpaceRequest"},"response":{"$ref":"CompleteImportSpaceResponse"}},
+        "create": {"httpMethod":"POST","path":"v1/spaces","parameters":{"requestId":{"type":"string"}},"request":{"$ref":"Space"},"response":{"$ref":"Space"}},
+        "delete": {"httpMethod":"DELETE","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"useAdminAccess":{"type":"boolean"}},"response":{"$ref":"Empty"}},
+        "findDirectMessage": {"httpMethod":"GET","path":"v1/spaces:findDirectMessage","parameters":{"name":{"type":"string"}},"response":{"$ref":"Space"}},
+        "findGroupChats": {"httpMethod":"GET","path":"v1/spaces:findGroupChats","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"spaceView":{"type":"string"},"users":{"type":"string","repeated":true}},"response":{"$ref":"FindGroupChatsResponse"}},
+        "get": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"useAdminAccess":{"type":"boolean"}},"response":{"$ref":"Space"}},
+        "list": {"httpMethod":"GET","path":"v1/spaces","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListSpacesResponse"}},
+        "patch": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"},"useAdminAccess":{"type":"boolean"}},"request":{"$ref":"Space"},"response":{"$ref":"Space"}},
+        "search": {"httpMethod":"GET","path":"v1/spaces:search","parameters":{"orderBy":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"query":{"type":"string"},"useAdminAccess":{"type":"boolean"}},"response":{"$ref":"SearchSpacesResponse"}},
+        "setup": {"httpMethod":"POST","path":"v1/spaces:setup","parameters":{},"request":{"$ref":"SetUpSpaceRequest"},"response":{"$ref":"Space"}}
+      },
+      "resources": {
+        "members": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/{+parent}/members","parameters":{"parent":{"type":"string","required":true},"useAdminAccess":{"type":"boolean"}},"request":{"$ref":"Membership"},"response":{"$ref":"Membership"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"useAdminAccess":{"type":"boolean"}},"response":{"$ref":"Membership"}},
+            "get": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"useAdminAccess":{"type":"boolean"}},"response":{"$ref":"Membership"}},
+            "list": {"httpMethod":"GET","path":"v1/{+parent}/members","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true},"showGroups":{"type":"boolean"},"showInvited":{"type":"boolean"},"useAdminAccess":{"type":"boolean"}},"response":{"$ref":"ListMembershipsResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"},"useAdminAccess":{"type":"boolean"}},"request":{"$ref":"Membership"},"response":{"$ref":"Membership"}}
+          }
+        },
+        "messagePins": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/{+parent}/messagePins","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"MessagePin"},"response":{"$ref":"MessagePin"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "list": {"httpMethod":"GET","path":"v1/{+parent}/messagePins","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListMessagePinsResponse"}}
+          }
+        },
+        "messages": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/{+parent}/messages","parameters":{"createMessageNotificationOptions.notificationType":{"type":"string"},"messageId":{"type":"string"},"messageReplyOption":{"type":"string"},"parent":{"type":"string","required":true},"requestId":{"type":"string"},"threadKey":{"type":"string"}},"request":{"$ref":"Message"},"response":{"$ref":"Message"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/{+name}","parameters":{"force":{"type":"boolean"},"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"markupSyntax":{"type":"string"},"name":{"type":"string","required":true}},"response":{"$ref":"Message"}},
+            "list": {"httpMethod":"GET","path":"v1/{+parent}/messages","parameters":{"filter":{"type":"string"},"markupSyntax":{"type":"string"},"orderBy":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true},"showDeleted":{"type":"boolean"}},"response":{"$ref":"ListMessagesResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"allowMissing":{"type":"boolean"},"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Message"},"response":{"$ref":"Message"}},
+            "replaceCards": {"httpMethod":"POST","path":"v1/{+name}:replaceCards","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"ReplaceMessageCardsRequest"},"response":{"$ref":"ReplaceMessageCardsResponse"}},
+            "search": {"httpMethod":"POST","path":"v1/{+parent}/messages:search","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"SearchMessagesRequest"},"response":{"$ref":"SearchMessagesResponse"}},
+            "update": {"httpMethod":"PUT","path":"v1/{+name}","parameters":{"allowMissing":{"type":"boolean"},"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Message"},"response":{"$ref":"Message"}}
+          },
+          "resources": {
+            "attachments": {
+              "methods": {
+                "get": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Attachment"}}
+              }
+            },
+            "reactions": {
+              "methods": {
+                "create": {"httpMethod":"POST","path":"v1/{+parent}/reactions","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"Reaction"},"response":{"$ref":"Reaction"}},
+                "delete": {"httpMethod":"DELETE","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+                "list": {"httpMethod":"GET","path":"v1/{+parent}/reactions","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListReactionsResponse"}}
+              }
+            }
+          }
+        },
+        "spaceEvents": {
+          "methods": {
+            "get": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"SpaceEvent"}},
+            "list": {"httpMethod":"GET","path":"v1/{+parent}/spaceEvents","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListSpaceEventsResponse"}}
+          }
+        },
+        "streamMessages": {
+          "methods": {
+            "appendStreamMessageContent": {"httpMethod":"POST","path":"v1/{+name}:appendStreamMessageContent","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"AppendStreamMessageContentRequest"},"response":{"$ref":"StreamMessage"}},
+            "commit": {"httpMethod":"POST","path":"v1/{+name}:commit","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"CommitStreamMessageRequest"},"response":{"$ref":"CommitStreamMessageResponse"}},
+            "create": {"httpMethod":"POST","path":"v1/{+parent}/streamMessages","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"StreamMessage"},"response":{"$ref":"StreamMessage"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"StreamMessage"},"response":{"$ref":"StreamMessage"}}
+          }
+        },
+        "threads": {
+          "methods": {
+            "get": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Thread"}},
+            "list": {"httpMethod":"GET","path":"v1/{+parent}/threads","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListThreadsResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Thread"},"response":{"$ref":"Thread"}}
+          }
+        }
+      }
+    },
+    "users": {
+      "resources": {
+        "availability": {
+          "methods": {
+            "get": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Availability"}},
+            "markAsActive": {"httpMethod":"POST","path":"v1/{+name}:markAsActive","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"MarkAsActiveRequest"},"response":{"$ref":"Availability"}},
+            "markAsAway": {"httpMethod":"POST","path":"v1/{+name}:markAsAway","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"MarkAsAwayRequest"},"response":{"$ref":"Availability"}},
+            "markAsDoNotDisturb": {"httpMethod":"POST","path":"v1/{+name}:markAsDoNotDisturb","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"MarkAsDoNotDisturbRequest"},"response":{"$ref":"Availability"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Availability"},"response":{"$ref":"Availability"}}
+          }
+        },
+        "sections": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/{+parent}/sections","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"GoogleChatV1Section"},"response":{"$ref":"GoogleChatV1Section"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "list": {"httpMethod":"GET","path":"v1/{+parent}/sections","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListSectionsResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"GoogleChatV1Section"},"response":{"$ref":"GoogleChatV1Section"}},
+            "position": {"httpMethod":"POST","path":"v1/{+name}:position","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"PositionSectionRequest"},"response":{"$ref":"PositionSectionResponse"}}
+          },
+          "resources": {
+            "items": {
+              "methods": {
+                "list": {"httpMethod":"GET","path":"v1/{+parent}/items","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListSectionItemsResponse"}},
+                "move": {"httpMethod":"POST","path":"v1/{+name}:move","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"MoveSectionItemRequest"},"response":{"$ref":"MoveSectionItemResponse"}}
+              }
+            }
+          }
+        },
+        "spaces": {
+          "methods": {
+            "getSpaceReadState": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"SpaceReadState"}},
+            "updateSpaceReadState": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"SpaceReadState"},"response":{"$ref":"SpaceReadState"}}
+          },
+          "resources": {
+            "spaceNotificationSetting": {
+              "methods": {
+                "get": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"SpaceNotificationSetting"}},
+                "patch": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"SpaceNotificationSetting"},"response":{"$ref":"SpaceNotificationSetting"}}
+              }
+            },
+            "threads": {
+              "methods": {
+                "getThreadReadState": {"httpMethod":"GET","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"ThreadReadState"}},
+                "updateThreadReadState": {"httpMethod":"PATCH","path":"v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"ThreadReadState"},"response":{"$ref":"ThreadReadState"}}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "name": "chat",
+  "version": "v1",
+  "revision": "20261217",
+  "rootUrl": "https://chat.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "AccessPermissionSetting": {"type":"object","properties":{"principals":{"type":"array","items":{"$ref":"Principal"}}}},
+    "AccessPermissionSettings": {"type":"object","properties":{"discoverSpaceSetting":{"$ref":"AccessPermissionSetting"},"joinSpaceSetting":{"$ref":"AccessPermissionSetting"},"viewSpaceMembershipSetting":{"$ref":"AccessPermissionSetting"}}},
+    "AccessSettings": {"type":"object","properties":{"accessPermissionSettings":{"$ref":"AccessPermissionSettings"},"accessState":{"type":"string"},"audience":{"type":"string"}}},
+    "AccessoryWidget": {"type":"object","properties":{"buttonList":{"$ref":"GoogleAppsCardV1ButtonList"}}},
+    "ActionParameter": {"type":"object","properties":{"key":{"type":"string"},"value":{"type":"string"}}},
+    "ActionResponse": {"type":"object","properties":{"dialogAction":{"$ref":"DialogAction"},"type":{"type":"string"},"updatedWidget":{"$ref":"UpdatedWidget"},"url":{"type":"string"}}},
+    "ActionStatus": {"type":"object","properties":{"statusCode":{"type":"string"},"userFacingMessage":{"type":"string"}}},
+    "Annotation": {"type":"object","properties":{"customEmojiMetadata":{"$ref":"CustomEmojiMetadata"},"length":{"type":"integer"},"richLinkMetadata":{"$ref":"RichLinkMetadata"},"slashCommand":{"$ref":"SlashCommandMetadata"},"startIndex":{"type":"integer"},"type":{"type":"string"},"userMention":{"$ref":"UserMentionMetadata"}}},
+    "AppCommandMetadata": {"type":"object","properties":{"appCommandId":{"type":"integer"},"appCommandType":{"type":"string"}}},
+    "AppendStreamMessageContentRequest": {"type":"object","properties":{"chunkToken":{"type":"string"},"progressText":{"type":"string"},"streamContentChunks":{"type":"array","items":{"$ref":"StreamContentChunk"}}}},
+    "AttachedGif": {"type":"object","properties":{"uri":{"type":"string"}}},
+    "Attachment": {"type":"object","properties":{"attachmentDataRef":{"$ref":"AttachmentDataRef"},"contentName":{"type":"string"},"contentType":{"type":"string"},"downloadUri":{"type":"string"},"driveDataRef":{"$ref":"DriveDataRef"},"name":{"type":"string"},"source":{"type":"string"},"thumbnailUri":{"type":"string"}}},
+    "AttachmentDataRef": {"type":"object","properties":{"attachmentUploadToken":{"type":"string"},"resourceName":{"type":"string"}}},
+    "Audience": {"type":"object","properties":{"name":{"type":"string"}}},
+    "Availability": {"type":"object","properties":{"customStatus":{"$ref":"CustomStatus"},"doNotDisturbMetadata":{"$ref":"DoNotDisturbMetadata"},"name":{"type":"string"},"state":{"type":"string"}}},
+    "Avatar": {"type":"object","properties":{"emoji":{"$ref":"Emoji"}}},
+    "Button": {"type":"object","properties":{"imageButton":{"$ref":"ImageButton"},"textButton":{"$ref":"TextButton"}}},
+    "CalendarEventLinkData": {"type":"object","properties":{"calendarId":{"type":"string"},"eventId":{"type":"string"}}},
+    "CancelStream": {"type":"object","properties":{"streamMessage":{"type":"string"}}},
+    "Card": {"type":"object","properties":{"cardActions":{"type":"array","items":{"$ref":"CardAction"}},"header":{"$ref":"CardHeader"},"name":{"type":"string"},"sections":{"type":"array","items":{"$ref":"Section"}}}},
+    "CardAction": {"type":"object","properties":{"actionLabel":{"type":"string"},"onClick":{"$ref":"OnClick"}}},
+    "CardHeader": {"type":"object","properties":{"imageStyle":{"type":"string"},"imageUrl":{"type":"string"},"subtitle":{"type":"string"},"title":{"type":"string"}}},
+    "CardWithId": {"type":"object","properties":{"card":{"$ref":"GoogleAppsCardV1Card"},"cardId":{"type":"string"},"ownerUser":{"$ref":"User"}}},
+    "ChatAppLogEntry": {"type":"object","properties":{"deployment":{"type":"string"},"deploymentFunction":{"type":"string"},"error":{"$ref":"Status"}}},
+    "ChatClientDataSourceMarkup": {"type":"object","properties":{"spaceDataSource":{"$ref":"SpaceDataSource"}}},
+    "ChatSpaceLinkData": {"type":"object","properties":{"message":{"type":"string"},"space":{"type":"string"},"thread":{"type":"string"}}},
+    "Citation": {"type":"object","properties":{"citedSources":{"type":"array","items":{"$ref":"CitedSource"}},"id":{"type":"string"}}},
+    "CitedSource": {"type":"object","properties":{"footer":{"$ref":"Footer"},"snippet":{"$ref":"Snippet"},"title":{"type":"string"},"uri":{"type":"string"}}},
+    "Color": {"type":"object","properties":{"alpha":{"type":"number"},"blue":{"type":"number"},"green":{"type":"number"},"red":{"type":"number"}}},
+    "CommitStreamMessageRequest": {"type":"object","properties":{"chunkToken":{"type":"string"},"streamContentChunks":{"type":"array","items":{"$ref":"StreamContentChunk"}}}},
+    "CommitStreamMessageResponse": {"type":"object","properties":{"message":{"$ref":"Message"}}},
+    "CommonEventObject": {"type":"object","properties":{"formInputs":{"type":"object","additionalProperties":{"$ref":"Inputs"}},"hostApp":{"type":"string"},"invokedFunction":{"type":"string"},"parameters":{"type":"object","additionalProperties":{"type":"string"}},"platform":{"type":"string"},"timeZone":{"$ref":"TimeZone"},"userLocale":{"type":"string"}}},
+    "CompleteImportSpaceRequest": {"type":"object","properties":{}},
+    "CompleteImportSpaceResponse": {"type":"object","properties":{"space":{"$ref":"Space"}}},
+    "CustomEmoji": {"type":"object","properties":{"emojiName":{"type":"string"},"name":{"type":"string"},"payload":{"$ref":"CustomEmojiPayload"},"temporaryImageUri":{"type":"string"},"uid":{"type":"string"}}},
+    "CustomEmojiMetadata": {"type":"object","properties":{"customEmoji":{"$ref":"CustomEmoji"}}},
+    "CustomEmojiPayload": {"type":"object","properties":{"fileContent":{"type":"string"},"filename":{"type":"string"}}},
+    "CustomStatus": {"type":"object","properties":{"emoji":{"$ref":"Emoji"},"expireTime":{"type":"string"},"text":{"type":"string"},"ttl":{"type":"string"}}},
+    "DateInput": {"type":"object","properties":{"msSinceEpoch":{"type":"string"}}},
+    "DateTimeInput": {"type":"object","properties":{"hasDate":{"type":"boolean"},"hasTime":{"type":"boolean"},"msSinceEpoch":{"type":"string"}}},
+    "DeletionMetadata": {"type":"object","properties":{"deletionType":{"type":"string"}}},
+    "DeprecatedEvent": {"type":"object","properties":{"action":{"$ref":"FormAction"},"appCommandMetadata":{"$ref":"AppCommandMetadata"},"common":{"$ref":"CommonEventObject"},"configCompleteRedirectUrl":{"type":"string"},"dialogEventType":{"type":"string"},"eventTime":{"type":"string"},"isDialogEvent":{"type":"boolean"},"message":{"$ref":"Message"},"space":{"$ref":"Space"},"systemCommandMetadata":{"$ref":"SystemCommandMetadata"},"thread":{"$ref":"Thread"},"threadKey":{"type":"string"},"token":{"type":"string"},"type":{"type":"string"},"user":{"$ref":"User"}}},
+    "Dialog": {"type":"object","properties":{"body":{"$ref":"GoogleAppsCardV1Card"}}},
+    "DialogAction": {"type":"object","properties":{"actionStatus":{"$ref":"ActionStatus"},"dialog":{"$ref":"Dialog"}}},
+    "DoNotDisturbMetadata": {"type":"object","properties":{"expirationTime":{"type":"string"}}},
+    "DriveDataRef": {"type":"object","properties":{"driveFileId":{"type":"string"}}},
+    "DriveLinkData": {"type":"object","properties":{"driveDataRef":{"$ref":"DriveDataRef"},"mimeType":{"type":"string"}}},
+    "Elements": {"type":"object","properties":{"citations":{"type":"array","items":{"$ref":"Citation"}},"citedSources":{"type":"array","items":{"$ref":"CitedSource"}},"steps":{"$ref":"Steps"}}},
+    "ElementsImage": {"type":"object","properties":{"imageUri":{"type":"string"}}},
+    "Emoji": {"type":"object","properties":{"customEmoji":{"$ref":"CustomEmoji"},"unicode":{"type":"string"}}},
+    "EmojiReactionSummary": {"type":"object","properties":{"emoji":{"$ref":"Emoji"},"reactionCount":{"type":"integer"}}},
+    "Empty": {"type":"object","properties":{}},
+    "FindGroupChatsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"spaces":{"type":"array","items":{"$ref":"Space"}}}},
+    "Footer": {"type":"object","properties":{"text":{"type":"string"}}},
+    "FormAction": {"type":"object","properties":{"actionMethodName":{"type":"string"},"parameters":{"type":"array","items":{"$ref":"ActionParameter"}}}},
+    "ForwardedMetadata": {"type":"object","properties":{"space":{"type":"string"},"spaceDisplayName":{"type":"string"}}},
+    "GoogleAppsCardV1Action": {"type":"object","properties":{"allWidgetsAreRequired":{"type":"boolean"},"function":{"type":"string"},"interaction":{"type":"string"},"loadIndicator":{"type":"string"},"parameters":{"type":"array","items":{"$ref":"GoogleAppsCardV1ActionParameter"}},"persistValues":{"type":"boolean"},"requiredWidgets":{"type":"array","items":{"type":"string"}}}},
+    "GoogleAppsCardV1ActionParameter": {"type":"object","properties":{"key":{"type":"string"},"value":{"type":"string"}}},
+    "GoogleAppsCardV1BorderStyle": {"type":"object","properties":{"cornerRadius":{"type":"integer"},"strokeColor":{"$ref":"Color"},"type":{"type":"string"}}},
+    "GoogleAppsCardV1Button": {"type":"object","properties":{"altText":{"type":"string"},"color":{"$ref":"Color"},"disabled":{"type":"boolean"},"icon":{"$ref":"GoogleAppsCardV1Icon"},"onClick":{"$ref":"GoogleAppsCardV1OnClick"},"text":{"type":"string"},"type":{"type":"string"}}},
+    "GoogleAppsCardV1ButtonList": {"type":"object","properties":{"buttons":{"type":"array","items":{"$ref":"GoogleAppsCardV1Button"}}}},
+    "GoogleAppsCardV1Card": {"type":"object","properties":{"cardActions":{"type":"array","items":{"$ref":"GoogleAppsCardV1CardAction"}},"displayStyle":{"type":"string"},"expressionData":{"type":"array","items":{"$ref":"GoogleAppsCardV1ExpressionData"}},"fixedFooter":{"$ref":"GoogleAppsCardV1CardFixedFooter"},"header":{"$ref":"GoogleAppsCardV1CardHeader"},"name":{"type":"string"},"peekCardHeader":{"$ref":"GoogleAppsCardV1CardHeader"},"sectionDividerStyle":{"type":"string"},"sections":{"type":"array","items":{"$ref":"GoogleAppsCardV1Section"}}}},
+    "GoogleAppsCardV1CardAction": {"type":"object","properties":{"actionLabel":{"type":"string"},"onClick":{"$ref":"GoogleAppsCardV1OnClick"}}},
+    "GoogleAppsCardV1CardFixedFooter": {"type":"object","properties":{"primaryButton":{"$ref":"GoogleAppsCardV1Button"},"secondaryButton":{"$ref":"GoogleAppsCardV1Button"}}},
+    "GoogleAppsCardV1CardHeader": {"type":"object","properties":{"imageAltText":{"type":"string"},"imageType":{"type":"string"},"imageUrl":{"type":"string"},"subtitle":{"type":"string"},"title":{"type":"string"}}},
+    "GoogleAppsCardV1Carousel": {"type":"object","properties":{"carouselCards":{"type":"array","items":{"$ref":"GoogleAppsCardV1CarouselCard"}}}},
+    "GoogleAppsCardV1CarouselCard": {"type":"object","properties":{"footerWidgets":{"type":"array","items":{"$ref":"GoogleAppsCardV1NestedWidget"}},"widgets":{"type":"array","items":{"$ref":"GoogleAppsCardV1NestedWidget"}}}},
+    "GoogleAppsCardV1Chip": {"type":"object","properties":{"altText":{"type":"string"},"disabled":{"type":"boolean"},"enabled":{"type":"boolean"},"icon":{"$ref":"GoogleAppsCardV1Icon"},"label":{"type":"string"},"onClick":{"$ref":"GoogleAppsCardV1OnClick"}}},
+    "GoogleAppsCardV1ChipList": {"type":"object","properties":{"chips":{"type":"array","items":{"$ref":"GoogleAppsCardV1Chip"}},"layout":{"type":"string"}}},
+    "GoogleAppsCardV1CollapseControl": {"type":"object","properties":{"collapseButton":{"$ref":"GoogleAppsCardV1Button"},"expandButton":{"$ref":"GoogleAppsCardV1Button"},"horizontalAlignment":{"type":"string"}}},
+    "GoogleAppsCardV1Column": {"type":"object","properties":{"horizontalAlignment":{"type":"string"},"horizontalSizeStyle":{"type":"string"},"verticalAlignment":{"type":"string"},"widgets":{"type":"array","items":{"$ref":"GoogleAppsCardV1Widgets"}}}},
+    "GoogleAppsCardV1Columns": {"type":"object","properties":{"columnItems":{"type":"array","items":{"$ref":"GoogleAppsCardV1Column"}}}},
+    "GoogleAppsCardV1CommonWidgetAction": {"type":"object","properties":{"updateVisibilityAction":{"$ref":"GoogleAppsCardV1UpdateVisibilityAction"}}},
+    "GoogleAppsCardV1Condition": {"type":"object","properties":{"actionRuleId":{"type":"string"},"expressionDataCondition":{"$ref":"GoogleAppsCardV1ExpressionDataCondition"}}},
+    "GoogleAppsCardV1DataSourceConfig": {"type":"object","properties":{"minCharactersTrigger":{"type":"integer"},"platformDataSource":{"$ref":"GoogleAppsCardV1PlatformDataSource"},"remoteDataSource":{"$ref":"GoogleAppsCardV1Action"}}},
+    "GoogleAppsCardV1DateTimePicker": {"type":"object","properties":{"hostAppDataSource":{"$ref":"HostAppDataSourceMarkup"},"label":{"type":"string"},"name":{"type":"string"},"onChangeAction":{"$ref":"GoogleAppsCardV1Action"},"timezoneOffsetDate":{"type":"integer"},"type":{"type":"string"},"valueMsEpoch":{"type":"string"}}},
+    "GoogleAppsCardV1DecoratedText": {"type":"object","properties":{"bottomLabel":{"type":"string"},"bottomLabelText":{"$ref":"GoogleAppsCardV1TextParagraph"},"button":{"$ref":"GoogleAppsCardV1Button"},"contentText":{"$ref":"GoogleAppsCardV1TextParagraph"},"endIcon":{"$ref":"GoogleAppsCardV1Icon"},"icon":{"$ref":"GoogleAppsCardV1Icon"},"onClick":{"$ref":"GoogleAppsCardV1OnClick"},"startIcon":{"$ref":"GoogleAppsCardV1Icon"},"startIconVerticalAlignment":{"type":"string"},"switchControl":{"$ref":"GoogleAppsCardV1SwitchControl"},"text":{"type":"string"},"topLabel":{"type":"string"},"topLabelText":{"$ref":"GoogleAppsCardV1TextParagraph"},"wrapText":{"type":"boolean"}}},
+    "GoogleAppsCardV1Divider": {"type":"object","properties":{}},
+    "GoogleAppsCardV1EventAction": {"type":"object","properties":{"actionRuleId":{"type":"string"},"commonWidgetAction":{"$ref":"GoogleAppsCardV1CommonWidgetAction"},"postEventTriggers":{"type":"array","items":{"$ref":"GoogleAppsCardV1Trigger"}}}},
+    "GoogleAppsCardV1ExpressionData": {"type":"object","properties":{"conditions":{"type":"array","items":{"$ref":"GoogleAppsCardV1Condition"}},"eventActions":{"type":"array","items":{"$ref":"GoogleAppsCardV1EventAction"}},"expression":{"type":"string"},"id":{"type":"string"}}},
+    "GoogleAppsCardV1ExpressionDataCondition": {"type":"object","properties":{"conditionType":{"type":"string"}}},
+    "GoogleAppsCardV1Grid": {"type":"object","properties":{"borderStyle":{"$ref":"GoogleAppsCardV1BorderStyle"},"columnCount":{"type":"integer"},"items":{"type":"array","items":{"$ref":"GoogleAppsCardV1GridItem"}},"onClick":{"$ref":"GoogleAppsCardV1OnClick"},"title":{"type":"string"}}},
+    "GoogleAppsCardV1GridItem": {"type":"object","properties":{"id":{"type":"string"},"image":{"$ref":"GoogleAppsCardV1ImageComponent"},"layout":{"type":"string"},"subtitle":{"type":"string"},"title":{"type":"string"}}},
+    "GoogleAppsCardV1Icon": {"type":"object","properties":{"altText":{"type":"string"},"iconUrl":{"type":"string"},"imageType":{"type":"string"},"knownIcon":{"type":"string"},"materialIcon":{"$ref":"GoogleAppsCardV1MaterialIcon"}}},
+    "GoogleAppsCardV1Image": {"type":"object","properties":{"altText":{"type":"string"},"imageUrl":{"type":"string"},"onClick":{"$ref":"GoogleAppsCardV1OnClick"}}},
+    "GoogleAppsCardV1ImageComponent": {"type":"object","properties":{"altText":{"type":"string"},"borderStyle":{"$ref":"GoogleAppsCardV1BorderStyle"},"cropStyle":{"$ref":"GoogleAppsCardV1ImageCropStyle"},"imageUri":{"type":"string"}}},
+    "GoogleAppsCardV1ImageCropStyle": {"type":"object","properties":{"aspectRatio":{"type":"number"},"type":{"type":"string"}}},
+    "GoogleAppsCardV1MaterialIcon": {"type":"object","properties":{"fill":{"type":"boolean"},"grade":{"type":"integer"},"name":{"type":"string"},"weight":{"type":"integer"}}},
+    "GoogleAppsCardV1NestedWidget": {"type":"object","properties":{"buttonList":{"$ref":"GoogleAppsCardV1ButtonList"},"image":{"$ref":"GoogleAppsCardV1Image"},"textParagraph":{"$ref":"GoogleAppsCardV1TextParagraph"}}},
+    "GoogleAppsCardV1OnClick": {"type":"object","properties":{"action":{"$ref":"GoogleAppsCardV1Action"},"card":{"$ref":"GoogleAppsCardV1Card"},"openDynamicLinkAction":{"$ref":"GoogleAppsCardV1Action"},"openLink":{"$ref":"GoogleAppsCardV1OpenLink"},"overflowMenu":{"$ref":"GoogleAppsCardV1OverflowMenu"}}},
+    "GoogleAppsCardV1OpenLink": {"type":"object","properties":{"onClose":{"type":"string"},"openAs":{"type":"string"},"url":{"type":"string"}}},
+    "GoogleAppsCardV1OverflowMenu": {"type":"object","properties":{"items":{"type":"array","items":{"$ref":"GoogleAppsCardV1OverflowMenuItem"}}}},
+    "GoogleAppsCardV1OverflowMenuItem": {"type":"object","properties":{"disabled":{"type":"boolean"},"onClick":{"$ref":"GoogleAppsCardV1OnClick"},"startIcon":{"$ref":"GoogleAppsCardV1Icon"},"text":{"type":"string"}}},
+    "GoogleAppsCardV1PlatformDataSource": {"type":"object","properties":{"commonDataSource":{"type":"string"},"hostAppDataSource":{"$ref":"HostAppDataSourceMarkup"}}},
+    "GoogleAppsCardV1Section": {"type":"object","properties":{"collapseControl":{"$ref":"GoogleAppsCardV1CollapseControl"},"collapsible":{"type":"boolean"},"header":{"type":"string"},"id":{"type":"string"},"uncollapsibleWidgetsCount":{"type":"integer"},"widgets":{"type":"array","items":{"$ref":"GoogleAppsCardV1Widget"}}}},
+    "GoogleAppsCardV1SelectionInput": {"type":"object","properties":{"dataSourceConfigs":{"type":"array","items":{"$ref":"GoogleAppsCardV1DataSourceConfig"}},"externalDataSource":{"$ref":"GoogleAppsCardV1Action"},"hintText":{"type":"string"},"items":{"type":"array","items":{"$ref":"GoogleAppsCardV1SelectionItem"}},"label":{"type":"string"},"multiSelectMaxSelectedItems":{"type":"integer"},"multiSelectMinQueryLength":{"type":"integer"},"name":{"type":"string"},"onChangeAction":{"$ref":"GoogleAppsCardV1Action"},"platformDataSource":{"$ref":"GoogleAppsCardV1PlatformDataSource"},"type":{"type":"string"}}},
+    "GoogleAppsCardV1SelectionItem": {"type":"object","properties":{"bottomText":{"type":"string"},"selected":{"type":"boolean"},"startIconUri":{"type":"string"},"text":{"type":"string"},"value":{"type":"string"}}},
+    "GoogleAppsCardV1SuggestionItem": {"type":"object","properties":{"text":{"type":"string"}}},
+    "GoogleAppsCardV1Suggestions": {"type":"object","properties":{"items":{"type":"array","items":{"$ref":"GoogleAppsCardV1SuggestionItem"}}}},
+    "GoogleAppsCardV1SwitchControl": {"type":"object","properties":{"controlType":{"type":"string"},"name":{"type":"string"},"onChangeAction":{"$ref":"GoogleAppsCardV1Action"},"selected":{"type":"boolean"},"value":{"type":"string"}}},
+    "GoogleAppsCardV1TextInput": {"type":"object","properties":{"autoCompleteAction":{"$ref":"GoogleAppsCardV1Action"},"hintText":{"type":"string"},"hostAppDataSource":{"$ref":"HostAppDataSourceMarkup"},"initialSuggestions":{"$ref":"GoogleAppsCardV1Suggestions"},"label":{"type":"string"},"name":{"type":"string"},"onChangeAction":{"$ref":"GoogleAppsCardV1Action"},"placeholderText":{"type":"string"},"type":{"type":"string"},"validation":{"$ref":"GoogleAppsCardV1Validation"},"value":{"type":"string"}}},
+    "GoogleAppsCardV1TextParagraph": {"type":"object","properties":{"maxLines":{"type":"integer"},"text":{"type":"string"},"textSyntax":{"type":"string"}}},
+    "GoogleAppsCardV1Trigger": {"type":"object","properties":{"actionRuleId":{"type":"string"}}},
+    "GoogleAppsCardV1UpdateVisibilityAction": {"type":"object","properties":{"visibility":{"type":"string"}}},
+    "GoogleAppsCardV1Validation": {"type":"object","properties":{"characterLimit":{"type":"integer"},"inputType":{"type":"string"}}},
+    "GoogleAppsCardV1Widget": {"type":"object","properties":{"buttonList":{"$ref":"GoogleAppsCardV1ButtonList"},"carousel":{"$ref":"GoogleAppsCardV1Carousel"},"chipList":{"$ref":"GoogleAppsCardV1ChipList"},"columns":{"$ref":"GoogleAppsCardV1Columns"},"dateTimePicker":{"$ref":"GoogleAppsCardV1DateTimePicker"},"decoratedText":{"$ref":"GoogleAppsCardV1DecoratedText"},"divider":{"$ref":"GoogleAppsCardV1Divider"},"eventActions":{"type":"array","items":{"$ref":"GoogleAppsCardV1EventAction"}},"grid":{"$ref":"GoogleAppsCardV1Grid"},"horizontalAlignment":{"type":"string"},"id":{"type":"string"},"image":{"$ref":"GoogleAppsCardV1Image"},"selectionInput":{"$ref":"GoogleAppsCardV1SelectionInput"},"textInput":{"$ref":"GoogleAppsCardV1TextInput"},"textParagraph":{"$ref":"GoogleAppsCardV1TextParagraph"},"visibility":{"type":"string"}}},
+    "GoogleAppsCardV1Widgets": {"type":"object","properties":{"buttonList":{"$ref":"GoogleAppsCardV1ButtonList"},"chipList":{"$ref":"GoogleAppsCardV1ChipList"},"dateTimePicker":{"$ref":"GoogleAppsCardV1DateTimePicker"},"decoratedText":{"$ref":"GoogleAppsCardV1DecoratedText"},"image":{"$ref":"GoogleAppsCardV1Image"},"selectionInput":{"$ref":"GoogleAppsCardV1SelectionInput"},"textInput":{"$ref":"GoogleAppsCardV1TextInput"},"textParagraph":{"$ref":"GoogleAppsCardV1TextParagraph"}}},
+    "GoogleChatV1Icon": {"type":"object","properties":{"altText":{"type":"string"},"materialIcon":{"$ref":"GoogleAppsCardV1MaterialIcon"}}},
+    "GoogleChatV1Section": {"type":"object","properties":{"displayName":{"type":"string"},"name":{"type":"string"},"sortOrder":{"type":"integer"},"type":{"type":"string"}}},
+    "Group": {"type":"object","properties":{"name":{"type":"string"}}},
+    "HostAppDataSourceMarkup": {"type":"object","properties":{"chatDataSource":{"$ref":"ChatClientDataSourceMarkup"},"workflowDataSource":{"$ref":"WorkflowDataSourceMarkup"}}},
+    "Image": {"type":"object","properties":{"aspectRatio":{"type":"number"},"imageUrl":{"type":"string"},"onClick":{"$ref":"OnClick"}}},
+    "ImageButton": {"type":"object","properties":{"icon":{"type":"string"},"iconUrl":{"type":"string"},"name":{"type":"string"},"onClick":{"$ref":"OnClick"}}},
+    "Inputs": {"type":"object","properties":{"dateInput":{"$ref":"DateInput"},"dateTimeInput":{"$ref":"DateTimeInput"},"stringInputs":{"$ref":"StringInputs"},"timeInput":{"$ref":"TimeInput"}}},
+    "KeyValue": {"type":"object","properties":{"bottomLabel":{"type":"string"},"button":{"$ref":"Button"},"content":{"type":"string"},"contentMultiline":{"type":"boolean"},"icon":{"type":"string"},"iconUrl":{"type":"string"},"onClick":{"$ref":"OnClick"},"topLabel":{"type":"string"}}},
+    "ListCustomEmojisResponse": {"type":"object","properties":{"customEmojis":{"type":"array","items":{"$ref":"CustomEmoji"}},"nextPageToken":{"type":"string"}}},
+    "ListMembershipsResponse": {"type":"object","properties":{"memberships":{"type":"array","items":{"$ref":"Membership"}},"nextPageToken":{"type":"string"}}},
+    "ListMessagePinsResponse": {"type":"object","properties":{"messagePins":{"type":"array","items":{"$ref":"MessagePin"}},"nextPageToken":{"type":"string"}}},
+    "ListMessagesResponse": {"type":"object","properties":{"messages":{"type":"array","items":{"$ref":"Message"}},"nextPageToken":{"type":"string"}}},
+    "ListReactionsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"reactions":{"type":"array","items":{"$ref":"Reaction"}}}},
+    "ListSectionItemsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"sectionItems":{"type":"array","items":{"$ref":"SectionItem"}}}},
+    "ListSectionsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"sections":{"type":"array","items":{"$ref":"GoogleChatV1Section"}}}},
+    "ListSpaceEventsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"spaceEvents":{"type":"array","items":{"$ref":"SpaceEvent"}}}},
+    "ListSpacesResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"spaces":{"type":"array","items":{"$ref":"Space"}}}},
+    "ListThreadsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"threads":{"type":"array","items":{"$ref":"Thread"}}}},
+    "MarkAsActiveRequest": {"type":"object","properties":{"expireTime":{"type":"string"},"ttl":{"type":"string"}}},
+    "MarkAsAwayRequest": {"type":"object","properties":{}},
+    "MarkAsDoNotDisturbRequest": {"type":"object","properties":{"expireTime":{"type":"string"},"ttl":{"type":"string"}}},
+    "MatchedUrl": {"type":"object","properties":{"url":{"type":"string"}}},
+    "Media": {"type":"object","properties":{"resourceName":{"type":"string"}}},
+    "MeetSpaceLinkData": {"type":"object","properties":{"huddleStatus":{"type":"string"},"meetingCode":{"type":"string"},"type":{"type":"string"}}},
+    "Membership": {"type":"object","properties":{"affiliation":{"type":"string"},"createTime":{"type":"string"},"deleteTime":{"type":"string"},"groupMember":{"$ref":"Group"},"member":{"$ref":"User"},"name":{"type":"string"},"role":{"type":"string"},"state":{"type":"string"}}},
+    "MembershipBatchCreatedEventData": {"type":"object","properties":{"memberships":{"type":"array","items":{"$ref":"MembershipCreatedEventData"}}}},
+    "MembershipBatchDeletedEventData": {"type":"object","properties":{"memberships":{"type":"array","items":{"$ref":"MembershipDeletedEventData"}}}},
+    "MembershipBatchUpdatedEventData": {"type":"object","properties":{"memberships":{"type":"array","items":{"$ref":"MembershipUpdatedEventData"}}}},
+    "MembershipCount": {"type":"object","properties":{"joinedDirectHumanUserCount":{"type":"integer"},"joinedGroupCount":{"type":"integer"}}},
+    "MembershipCreatedEventData": {"type":"object","properties":{"membership":{"$ref":"Membership"}}},
+    "MembershipDeletedEventData": {"type":"object","properties":{"membership":{"$ref":"Membership"}}},
+    "MembershipUpdatedEventData": {"type":"object","properties":{"membership":{"$ref":"Membership"}}},
+    "Message": {"type":"object","properties":{"accessoryWidgets":{"type":"array","items":{"$ref":"AccessoryWidget"}},"actionResponse":{"$ref":"ActionResponse"},"annotations":{"type":"array","items":{"$ref":"Annotation"}},"argumentText":{"type":"string"},"attachedGifs":{"type":"array","items":{"$ref":"AttachedGif"}},"attachment":{"type":"array","items":{"$ref":"Attachment"}},"cards":{"type":"array","items":{"$ref":"Card"}},"cardsV2":{"type":"array","items":{"$ref":"CardWithId"}},"clientAssignedMessageId":{"type":"string"},"createTime":{"type":"string"},"deleteTime":{"type":"string"},"deletionMetadata":{"$ref":"DeletionMetadata"},"elements":{"$ref":"Elements"},"emojiReactionSummaries":{"type":"array","items":{"$ref":"EmojiReactionSummary"}},"fallbackText":{"type":"string"},"formattedText":{"type":"string"},"lastUpdateTime":{"type":"string"},"markupSyntax":{"type":"string"},"matchedUrl":{"$ref":"MatchedUrl"},"name":{"type":"string"},"privateMessageViewer":{"$ref":"User"},"quotedMessageMetadata":{"$ref":"QuotedMessageMetadata"},"sender":{"$ref":"User"},"silent":{"type":"boolean"},"slashCommand":{"$ref":"SlashCommand"},"space":{"$ref":"Space"},"text":{"type":"string"},"thread":{"$ref":"Thread"},"threadReply":{"type":"boolean"}}},
+    "MessageBatchCreatedEventData": {"type":"object","properties":{"messages":{"type":"array","items":{"$ref":"MessageCreatedEventData"}}}},
+    "MessageBatchDeletedEventData": {"type":"object","properties":{"messages":{"type":"array","items":{"$ref":"MessageDeletedEventData"}}}},
+    "MessageBatchUpdatedEventData": {"type":"object","properties":{"messages":{"type":"array","items":{"$ref":"MessageUpdatedEventData"}}}},
+    "MessageCreatedEventData": {"type":"object","properties":{"message":{"$ref":"Message"}}},
+    "MessageDeletedEventData": {"type":"object","properties":{"message":{"$ref":"Message"}}},
+    "MessagePin": {"type":"object","properties":{"message":{"type":"string"},"name":{"type":"string"}}},
+    "MessageUpdatedEventData": {"type":"object","properties":{"message":{"$ref":"Message"}}},
+    "MoveSectionItemRequest": {"type":"object","properties":{"targetSection":{"type":"string"}}},
+    "MoveSectionItemResponse": {"type":"object","properties":{"sectionItem":{"$ref":"SectionItem"}}},
+    "OnClick": {"type":"object","properties":{"action":{"$ref":"FormAction"},"openLink":{"$ref":"OpenLink"}}},
+    "OpenLink": {"type":"object","properties":{"url":{"type":"string"}}},
+    "PermissionSetting": {"type":"object","properties":{"assistantManagersAllowed":{"type":"boolean"},"managersAllowed":{"type":"boolean"},"membersAllowed":{"type":"boolean"}}},
+    "PermissionSettings": {"type":"object","properties":{"manageApps":{"$ref":"PermissionSetting"},"manageMembersAndGroups":{"$ref":"PermissionSetting"},"manageWebhooks":{"$ref":"PermissionSetting"},"modifySpaceDetails":{"$ref":"PermissionSetting"},"postMessages":{"$ref":"PermissionSetting"},"replyMessages":{"$ref":"PermissionSetting"},"toggleHistory":{"$ref":"PermissionSetting"},"useAtMentionAll":{"$ref":"PermissionSetting"},"viewSpaceMembership":{"$ref":"PermissionSetting"}}},
+    "PositionSectionRequest": {"type":"object","properties":{"relativePosition":{"type":"string"},"sortOrder":{"type":"integer"}}},
+    "PositionSectionResponse": {"type":"object","properties":{"section":{"$ref":"GoogleChatV1Section"}}},
+    "Principal": {"type":"object","properties":{"audience":{"$ref":"Audience"}}},
+    "QuotedMessageMetadata": {"type":"object","properties":{"forwardedMetadata":{"$ref":"ForwardedMetadata"},"lastUpdateTime":{"type":"string"},"name":{"type":"string"},"quoteType":{"type":"string"},"quotedMessageSnapshot":{"$ref":"QuotedMessageSnapshot"}}},
+    "QuotedMessageSnapshot": {"type":"object","properties":{"annotations":{"type":"array","items":{"$ref":"Annotation"}},"attachments":{"type":"array","items":{"$ref":"Attachment"}},"formattedText":{"type":"string"},"sender":{"type":"string"},"text":{"type":"string"}}},
+    "Reaction": {"type":"object","properties":{"emoji":{"$ref":"Emoji"},"name":{"type":"string"},"user":{"$ref":"User"}}},
+    "ReactionBatchCreatedEventData": {"type":"object","properties":{"reactions":{"type":"array","items":{"$ref":"ReactionCreatedEventData"}}}},
+    "ReactionBatchDeletedEventData": {"type":"object","properties":{"reactions":{"type":"array","items":{"$ref":"ReactionDeletedEventData"}}}},
+    "ReactionCreatedEventData": {"type":"object","properties":{"reaction":{"$ref":"Reaction"}}},
+    "ReactionDeletedEventData": {"type":"object","properties":{"reaction":{"$ref":"Reaction"}}},
+    "ReplaceMessageCardsRequest": {"type":"object","properties":{"cardsV2":{"type":"array","items":{"$ref":"CardWithId"}}}},
+    "ReplaceMessageCardsResponse": {"type":"object","properties":{}},
+    "RichLinkMetadata": {"type":"object","properties":{"calendarEventLinkData":{"$ref":"CalendarEventLinkData"},"chatSpaceLinkData":{"$ref":"ChatSpaceLinkData"},"driveLinkData":{"$ref":"DriveLinkData"},"meetSpaceLinkData":{"$ref":"MeetSpaceLinkData"},"richLinkType":{"type":"string"},"uri":{"type":"string"}}},
+    "SearchMessageResult": {"type":"object","properties":{"message":{"$ref":"Message"},"read":{"type":"boolean"},"spaceMuteSetting":{"type":"string"}}},
+    "SearchMessagesRequest": {"type":"object","properties":{"filter":{"type":"string"},"markupSyntax":{"type":"string"},"orderBy":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"view":{"type":"string"}}},
+    "SearchMessagesResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"results":{"type":"array","items":{"$ref":"SearchMessageResult"}}}},
+    "SearchSpaceResult": {"type":"object","properties":{"space":{"$ref":"Space"}}},
+    "SearchSpacesResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"results":{"type":"array","items":{"$ref":"SearchSpaceResult"}},"spaces":{"type":"array","items":{"$ref":"Space"}},"totalSize":{"type":"integer"}}},
+    "Section": {"type":"object","properties":{"header":{"type":"string"},"widgets":{"type":"array","items":{"$ref":"WidgetMarkup"}}}},
+    "SectionItem": {"type":"object","properties":{"name":{"type":"string"},"space":{"type":"string"}}},
+    "SelectionItems": {"type":"object","properties":{"items":{"type":"array","items":{"$ref":"GoogleAppsCardV1SelectionItem"}}}},
+    "SetUpSpaceRequest": {"type":"object","properties":{"memberships":{"type":"array","items":{"$ref":"Membership"}},"requestId":{"type":"string"},"space":{"$ref":"Space"}}},
+    "SlashCommand": {"type":"object","properties":{"commandId":{"type":"string"}}},
+    "SlashCommandMetadata": {"type":"object","properties":{"bot":{"$ref":"User"},"commandId":{"type":"string"},"commandName":{"type":"string"},"triggersDialog":{"type":"boolean"},"type":{"type":"string"}}},
+    "Snippet": {"type":"object","properties":{"imagePreview":{"$ref":"ElementsImage"},"text":{"type":"string"}}},
+    "Space": {"type":"object","properties":{"accessSettings":{"$ref":"AccessSettings"},"adminInstalled":{"type":"boolean"},"createTime":{"type":"string"},"customer":{"type":"string"},"displayName":{"type":"string"},"externalUserAllowed":{"type":"boolean"},"importMode":{"type":"boolean"},"importModeExpireTime":{"type":"string"},"lastActiveTime":{"type":"string"},"membershipCount":{"$ref":"MembershipCount"},"name":{"type":"string"},"permissionSettings":{"$ref":"PermissionSettings"},"predefinedPermissionSettings":{"type":"string"},"sessionEnableTime":{"type":"string"},"sessionState":{"type":"string"},"singleUserBotDm":{"type":"boolean"},"spaceDetails":{"$ref":"SpaceDetails"},"spaceHistoryState":{"type":"string"},"spaceThreadingState":{"type":"string"},"spaceType":{"type":"string"},"spaceUri":{"type":"string"},"threaded":{"type":"boolean"},"type":{"type":"string"}}},
+    "SpaceBatchUpdatedEventData": {"type":"object","properties":{"spaces":{"type":"array","items":{"$ref":"SpaceUpdatedEventData"}}}},
+    "SpaceDataSource": {"type":"object","properties":{"defaultToCurrentSpace":{"type":"boolean"}}},
+    "SpaceDetails": {"type":"object","properties":{"avatar":{"$ref":"Avatar"},"description":{"type":"string"},"guidelines":{"type":"string"}}},
+    "SpaceEvent": {"type":"object","properties":{"eventTime":{"type":"string"},"eventType":{"type":"string"},"membershipBatchCreatedEventData":{"$ref":"MembershipBatchCreatedEventData"},"membershipBatchDeletedEventData":{"$ref":"MembershipBatchDeletedEventData"},"membershipBatchUpdatedEventData":{"$ref":"MembershipBatchUpdatedEventData"},"membershipCreatedEventData":{"$ref":"MembershipCreatedEventData"},"membershipDeletedEventData":{"$ref":"MembershipDeletedEventData"},"membershipUpdatedEventData":{"$ref":"MembershipUpdatedEventData"},"messageBatchCreatedEventData":{"$ref":"MessageBatchCreatedEventData"},"messageBatchDeletedEventData":{"$ref":"MessageBatchDeletedEventData"},"messageBatchUpdatedEventData":{"$ref":"MessageBatchUpdatedEventData"},"messageCreatedEventData":{"$ref":"MessageCreatedEventData"},"messageDeletedEventData":{"$ref":"MessageDeletedEventData"},"messageUpdatedEventData":{"$ref":"MessageUpdatedEventData"},"name":{"type":"string"},"reactionBatchCreatedEventData":{"$ref":"ReactionBatchCreatedEventData"},"reactionBatchDeletedEventData":{"$ref":"ReactionBatchDeletedEventData"},"reactionCreatedEventData":{"$ref":"ReactionCreatedEventData"},"reactionDeletedEventData":{"$ref":"ReactionDeletedEventData"},"spaceBatchUpdatedEventData":{"$ref":"SpaceBatchUpdatedEventData"},"spaceUpdatedEventData":{"$ref":"SpaceUpdatedEventData"}}},
+    "SpaceNotificationSetting": {"type":"object","properties":{"muteSetting":{"type":"string"},"name":{"type":"string"},"notificationSetting":{"type":"string"}}},
+    "SpaceReadState": {"type":"object","properties":{"lastReadTime":{"type":"string"},"name":{"type":"string"}}},
+    "SpaceUpdatedEventData": {"type":"object","properties":{"space":{"$ref":"Space"}}},
+    "Status": {"type":"object","properties":{"code":{"type":"integer"},"details":{"type":"array","items":{"type":"object","additionalProperties":{"type":"any"}}},"message":{"type":"string"}}},
+    "Step": {"type":"object","properties":{"description":{"type":"string"},"title":{"type":"string"}}},
+    "Steps": {"type":"object","properties":{"steps":{"type":"array","items":{"$ref":"Step"}}}},
+    "StreamContentChunk": {"type":"object","properties":{"accessoryWidget":{"$ref":"AccessoryWidget"},"card":{"$ref":"CardWithId"},"citation":{"$ref":"Citation"},"citedSource":{"$ref":"CitedSource"},"step":{"$ref":"Step"},"text":{"type":"string"}}},
+    "StreamMessage": {"type":"object","properties":{"markupSyntax":{"type":"string"},"name":{"type":"string"},"nextChunkToken":{"type":"string"},"progressText":{"type":"string"},"referencedMessage":{"type":"string"},"streamContentChunks":{"type":"array","items":{"$ref":"StreamContentChunk"}}}},
+    "StringInputs": {"type":"object","properties":{"value":{"type":"array","items":{"type":"string"}}}},
+    "SystemCommandMetadata": {"type":"object","properties":{"cancelStream":{"$ref":"CancelStream"}}},
+    "TextButton": {"type":"object","properties":{"onClick":{"$ref":"OnClick"},"text":{"type":"string"}}},
+    "TextParagraph": {"type":"object","properties":{"text":{"type":"string"}}},
+    "Thread": {"type":"object","properties":{"name":{"type":"string"},"threadKey":{"type":"string"},"threadMetadata":{"$ref":"ThreadMetadata"}}},
+    "ThreadMetadata": {"type":"object","properties":{"icon":{"$ref":"GoogleChatV1Icon"},"title":{"type":"string"}}},
+    "ThreadReadState": {"type":"object","properties":{"lastReadTime":{"type":"string"},"name":{"type":"string"}}},
+    "TimeInput": {"type":"object","properties":{"hours":{"type":"integer"},"minutes":{"type":"integer"}}},
+    "TimeZone": {"type":"object","properties":{"id":{"type":"string"},"offset":{"type":"integer"}}},
+    "UpdatedWidget": {"type":"object","properties":{"suggestions":{"$ref":"SelectionItems"},"widget":{"type":"string"}}},
+    "UploadAttachmentRequest": {"type":"object","properties":{"filename":{"type":"string"}}},
+    "UploadAttachmentResponse": {"type":"object","properties":{"attachmentDataRef":{"$ref":"AttachmentDataRef"}}},
+    "User": {"type":"object","properties":{"avatarUrl":{"type":"string"},"displayName":{"type":"string"},"domainId":{"type":"string"},"email":{"type":"string"},"isAnonymous":{"type":"boolean"},"name":{"type":"string"},"type":{"type":"string"}}},
+    "UserMentionMetadata": {"type":"object","properties":{"type":{"type":"string"},"user":{"$ref":"User"}}},
+    "WidgetMarkup": {"type":"object","properties":{"buttons":{"type":"array","items":{"$ref":"Button"}},"image":{"$ref":"Image"},"keyValue":{"$ref":"KeyValue"},"textParagraph":{"$ref":"TextParagraph"}}},
+    "WorkflowDataSourceMarkup": {"type":"object","properties":{"includeVariables":{"type":"boolean"},"type":{"type":"string"}}}
+  }
+}

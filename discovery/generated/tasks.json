@@ -1,0 +1,42 @@
+{
+  "resources": {
+    "tasklists": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"tasks/v1/users/@me/lists/{tasklist}","parameters":{"tasklist":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"tasks/v1/users/@me/lists/{tasklist}","parameters":{"tasklist":{"type":"string","required":true}},"response":{"$ref":"TaskList"}},
+        "insert": {"httpMethod":"POST","path":"tasks/v1/users/@me/lists","parameters":{},"request":{"$ref":"TaskList"},"response":{"$ref":"TaskList"}},
+        "list": {"httpMethod":"GET","path":"tasks/v1/users/@me/lists","parameters":{"maxResults":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"TaskLists"}},
+        "patch": {"httpMethod":"PATCH","path":"tasks/v1/users/@me/lists/{tasklist}","parameters":{"tasklist":{"type":"string","required":true}},"request":{"$ref":"TaskList"},"response":{"$ref":"TaskList"}},
+        "update": {"httpMethod":"PUT","path":"tasks/v1/users/@me/lists/{tasklist}","parameters":{"tasklist":{"type":"string","required":true}},"request":{"$ref":"TaskList"},"response":{"$ref":"TaskList"}}
+      }
+    },
+    "tasks": {
+      "methods": {
+        "clear": {"httpMethod":"POST","path":"tasks/v1/lists/{tasklist}/clear","parameters":{"tasklist":{"type":"string","required":true}}},
+        "delete": {"httpMethod":"DELETE","path":"tasks/v1/lists/{tasklist}/tasks/{task}","parameters":{"task":{"type":"string","required":true},"tasklist":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"tasks/v1/lists/{tasklist}/tasks/{task}","parameters":{"task":{"type":"string","required":true},"tasklist":{"type":"string","required":true}},"response":{"$ref":"Task"}},
+        "insert": {"httpMethod":"POST","path":"tasks/v1/lists/{tasklist}/tasks","parameters":{"parent":{"type":"string"},"previous":{"type":"string"},"tasklist":{"type":"string","required":true}},"request":{"$ref":"Task"},"response":{"$ref":"Task"}},
+        "list": {"httpMethod":"GET","path":"tasks/v1/lists/{tasklist}/tasks","parameters":{"completedMax":{"type":"string"},"completedMin":{"type":"string"},"dueMax":{"type":"string"},"dueMin":{"type":"string"},"maxResults":{"type":"integer"},"pageToken":{"type":"string"},"showAssigned":{"type":"boolean"},"showCompleted":{"type":"boolean"},"showDeleted":{"type":"boolean"},"showHidden":{"type":"boolean"},"tasklist":{"type":"string","required":true},"updatedMin":{"type":"string"}},"response":{"$ref":"Tasks"}},
+        "move": {"httpMethod":"POST","path":"tasks/v1/lists/{tasklist}/tasks/{task}/move","parameters":{"destinationTasklist":{"type":"string"},"parent":{"type":"string"},"previous":{"type":"string"},"task":{"type":"string","required":true},"tasklist":{"type":"string","required":true}},"response":{"$ref":"Task"}},
+        "patch": {"httpMethod":"PATCH","path":"tasks/v1/lists/{tasklist}/tasks/{task}","parameters":{"task":{"type":"string","required":true},"tasklist":{"type":"string","required":true}},"request":{"$ref":"Task"},"response":{"$ref":"Task"}},
+        "update": {"httpMethod":"PUT","path":"tasks/v1/lists/{tasklist}/tasks/{task}","parameters":{"task":{"type":"string","required":true},"tasklist":{"type":"string","required":true}},"request":{"$ref":"Task"},"response":{"$ref":"Task"}}
+      }
+    }
+  },
+  "name": "tasks",
+  "version": "v1",
+  "revision": "20261220",
+  "rootUrl": "https://tasks.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "AssignmentInfo": {"type":"object","properties":{"driveResourceInfo":{"$ref":"DriveResourceInfo"},"linkToTask":{"type":"string"},"spaceInfo":{"$ref":"SpaceInfo"},"surfaceType":{"type":"string"}}},
+    "Date": {"type":"object","properties":{"day":{"type":"integer"},"month":{"type":"integer"},"year":{"type":"integer"}}},
+    "Deadline": {"type":"object","properties":{"date":{"$ref":"Date"}}},
+    "DriveResourceInfo": {"type":"object","properties":{"driveFileId":{"type":"string"},"resourceKey":{"type":"string"}}},
+    "SpaceInfo": {"type":"object","properties":{"space":{"type":"string"}}},
+    "Task": {"type":"object","properties":{"assignmentInfo":{"$ref":"AssignmentInfo"},"completed":{"type":"string"},"deadline":{"$ref":"Deadline"},"deleted":{"type":"boolean"},"due":{"type":"string"},"etag":{"type":"string"},"hidden":{"type":"boolean"},"id":{"type":"string"},"kind":{"type":"string"},"links":{"type":"array","items":{"type":"object","properties":{"description":{"type":"string"},"link":{"type":"string"},"type":{"type":"string"}}}},"notes":{"type":"string"},"parent":{"type":"string"},"position":{"type":"string"},"selfLink":{"type":"string"},"status":{"type":"string"},"title":{"type":"string"},"updated":{"type":"string"},"webViewLink":{"type":"string"}}},
+    "TaskList": {"type":"object","properties":{"etag":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"selfLink":{"type":"string"},"title":{"type":"string"},"updated":{"type":"string"}}},
+    "TaskLists": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"TaskList"}},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "Tasks": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"Task"}},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}}
+  }
+}

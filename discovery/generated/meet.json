@@ -1,0 +1,115 @@
+{
+  "resources": {
+    "conferenceRecords": {
+      "methods": {
+        "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"ConferenceRecord"}},
+        "list": {"httpMethod":"GET","path":"v2/conferenceRecords","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListConferenceRecordsResponse"}}
+      },
+      "resources": {
+        "participants": {
+          "methods": {
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Participant"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/participants","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListParticipantsResponse"}}
+          },
+          "resources": {
+            "participantSessions": {
+              "methods": {
+                "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"ParticipantSession"}},
+                "list": {"httpMethod":"GET","path":"v2/{+parent}/participantSessions","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListParticipantSessionsResponse"}}
+              }
+            }
+          }
+        },
+        "recordings": {
+          "methods": {
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Recording"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/recordings","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListRecordingsResponse"}}
+          }
+        },
+        "smartNotes": {
+          "methods": {
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"SmartNote"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/smartNotes","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListSmartNotesResponse"}}
+          }
+        },
+        "transcripts": {
+          "methods": {
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Transcript"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/transcripts","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListTranscriptsResponse"}}
+          },
+          "resources": {
+            "entries": {
+              "methods": {
+                "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"TranscriptEntry"}},
+                "list": {"httpMethod":"GET","path":"v2/{+parent}/entries","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListTranscriptEntriesResponse"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "spaces": {
+      "methods": {
+        "create": {"httpMethod":"POST","path":"v2/spaces","parameters":{},"request":{"$ref":"Space"},"response":{"$ref":"Space"}},
+        "endActiveConference": {"httpMethod":"POST","path":"v2/{+name}:endActiveConference","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"EndActiveConferenceRequest"},"response":{"$ref":"Empty"}},
+        "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Space"}},
+        "patch": {"httpMethod":"PATCH","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Space"},"response":{"$ref":"Space"}}
+      },
+      "resources": {
+        "members": {
+          "methods": {
+            "batchUpdate": {"httpMethod":"POST","path":"v2/{+parent}/members:batchUpdate","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"BatchUpdateMembersRequest"},"response":{"$ref":"BatchUpdateMembersResponse"}},
+            "create": {"httpMethod":"POST","path":"v2/{+parent}/members","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"Member"},"response":{"$ref":"Member"}},
+            "delete": {"httpMethod":"DELETE","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Member"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/members","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListMembersResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Member"},"response":{"$ref":"Member"}}
+          }
+        }
+      }
+    }
+  },
+  "name": "meet",
+  "version": "v2",
+  "revision": "20261217",
+  "rootUrl": "https://meet.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "ActiveConference": {"type":"object","properties":{"conferenceRecord":{"type":"string"}}},
+    "AnonymousUser": {"type":"object","properties":{"displayName":{"type":"string"}}},
+    "ArtifactConfig": {"type":"object","properties":{"recordingConfig":{"$ref":"RecordingConfig"},"smartNotesConfig":{"$ref":"SmartNotesConfig"},"transcriptionConfig":{"$ref":"TranscriptionConfig"}}},
+    "BatchUpdateMembersRequest": {"type":"object","properties":{"requests":{"type":"array","items":{"$ref":"UpdateMemberRequest"}},"updateMask":{"type":"string"}}},
+    "BatchUpdateMembersResponse": {"type":"object","properties":{"members":{"type":"array","items":{"$ref":"Member"}}}},
+    "ConferenceRecord": {"type":"object","properties":{"endTime":{"type":"string"},"expireTime":{"type":"string"},"name":{"type":"string"},"space":{"type":"string"},"startTime":{"type":"string"}}},
+    "DocsDestination": {"type":"object","properties":{"document":{"type":"string"},"exportUri":{"type":"string"}}},
+    "DriveDestination": {"type":"object","properties":{"exportUri":{"type":"string"},"file":{"type":"string"}}},
+    "Empty": {"type":"object","properties":{}},
+    "EndActiveConferenceRequest": {"type":"object","properties":{}},
+    "GatewaySipAccess": {"type":"object","properties":{"sipAccessCode":{"type":"string"},"uri":{"type":"string"}}},
+    "ListConferenceRecordsResponse": {"type":"object","properties":{"conferenceRecords":{"type":"array","items":{"$ref":"ConferenceRecord"}},"nextPageToken":{"type":"string"}}},
+    "ListMembersResponse": {"type":"object","properties":{"members":{"type":"array","items":{"$ref":"Member"}},"nextPageToken":{"type":"string"}}},
+    "ListParticipantSessionsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"participantSessions":{"type":"array","items":{"$ref":"ParticipantSession"}}}},
+    "ListParticipantsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"participants":{"type":"array","items":{"$ref":"Participant"}},"totalSize":{"type":"integer"}}},
+    "ListRecordingsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"recordings":{"type":"array","items":{"$ref":"Recording"}}}},
+    "ListSmartNotesResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"smartNotes":{"type":"array","items":{"$ref":"SmartNote"}}}},
+    "ListTranscriptEntriesResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"transcriptEntries":{"type":"array","items":{"$ref":"TranscriptEntry"}}}},
+    "ListTranscriptsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"transcripts":{"type":"array","items":{"$ref":"Transcript"}}}},
+    "Member": {"type":"object","properties":{"email":{"type":"string"},"name":{"type":"string"},"role":{"type":"string"}}},
+    "ModerationRestrictions": {"type":"object","properties":{"chatRestriction":{"type":"string"},"defaultJoinAsViewerType":{"type":"string"},"presentRestriction":{"type":"string"},"reactionRestriction":{"type":"string"}}},
+    "Participant": {"type":"object","properties":{"anonymousUser":{"$ref":"AnonymousUser"},"earliestStartTime":{"type":"string"},"latestEndTime":{"type":"string"},"name":{"type":"string"},"phoneUser":{"$ref":"PhoneUser"},"signedinUser":{"$ref":"SignedinUser"}}},
+    "ParticipantSession": {"type":"object","properties":{"endTime":{"type":"string"},"name":{"type":"string"},"startTime":{"type":"string"}}},
+    "PhoneAccess": {"type":"object","properties":{"languageCode":{"type":"string"},"phoneNumber":{"type":"string"},"pin":{"type":"string"},"regionCode":{"type":"string"}}},
+    "PhoneUser": {"type":"object","properties":{"displayName":{"type":"string"}}},
+    "Recording": {"type":"object","properties":{"driveDestination":{"$ref":"DriveDestination"},"endTime":{"type":"string"},"name":{"type":"string"},"startTime":{"type":"string"},"state":{"type":"string"}}},
+    "RecordingConfig": {"type":"object","properties":{"autoRecordingGeneration":{"type":"string"}}},
+    "SignedinUser": {"type":"object","properties":{"displayName":{"type":"string"},"user":{"type":"string"}}},
+    "SmartNote": {"type":"object","properties":{"docsDestination":{"$ref":"DocsDestination"},"endTime":{"type":"string"},"name":{"type":"string"},"startTime":{"type":"string"},"state":{"type":"string"}}},
+    "SmartNotesConfig": {"type":"object","properties":{"autoSmartNotesGeneration":{"type":"string"}}},
+    "Space": {"type":"object","properties":{"activeConference":{"$ref":"ActiveConference"},"config":{"$ref":"SpaceConfig"},"gatewaySipAccess":{"type":"array","items":{"$ref":"GatewaySipAccess"}},"meetingCode":{"type":"string"},"meetingUri":{"type":"string"},"name":{"type":"string"},"phoneAccess":{"type":"array","items":{"$ref":"PhoneAccess"}}}},
+    "SpaceConfig": {"type":"object","properties":{"accessType":{"type":"string"},"artifactConfig":{"$ref":"ArtifactConfig"},"attendanceReportGenerationType":{"type":"string"},"entryPointAccess":{"type":"string"},"moderation":{"type":"string"},"moderationRestrictions":{"$ref":"ModerationRestrictions"}}},
+    "Transcript": {"type":"object","properties":{"docsDestination":{"$ref":"DocsDestination"},"endTime":{"type":"string"},"name":{"type":"string"},"startTime":{"type":"string"},"state":{"type":"string"}}},
+    "TranscriptEntry": {"type":"object","properties":{"endTime":{"type":"string"},"languageCode":{"type":"string"},"name":{"type":"string"},"participant":{"type":"string"},"startTime":{"type":"string"},"text":{"type":"string"}}},
+    "TranscriptionConfig": {"type":"object","properties":{"autoTranscriptionGeneration":{"type":"string"}}},
+    "UpdateMemberRequest": {"type":"object","properties":{"member":{"$ref":"Member"},"updateMask":{"type":"string"}}}
+  }
+}
