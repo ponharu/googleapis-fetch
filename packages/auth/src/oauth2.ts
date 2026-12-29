@@ -36,6 +36,8 @@ export interface GetTokenOptions {
   client_id?: string;
 }
 
+type TokenCallback<T> = (err: Error | null, token?: T | null, res?: Response | null) => void;
+
 export const CodeChallengeMethod = { Plain: "plain", S256: "S256" } as const;
 export type CodeChallengeMethod = (typeof CodeChallengeMethod)[keyof typeof CodeChallengeMethod];
 
@@ -98,7 +100,18 @@ export class OAuth2Client {
     return { codeVerifier, codeChallenge: base64url(new Uint8Array(digest)) };
   }
 
-  async getToken(input: string | GetTokenOptions) {
+  getToken(input: string | GetTokenOptions): Promise<{ tokens: Credentials; res: Response }>;
+  getToken(input: string | GetTokenOptions, callback: TokenCallback<Credentials>): void;
+  getToken(input: string | GetTokenOptions, callback?: TokenCallback<Credentials>) {
+    const result = this.getTokenAsync(input);
+    if (!callback) return result;
+    void result.then(
+      ({ tokens, res }) => callback(null, tokens, res),
+      (error) => callback(error, null, error?.response),
+    );
+  }
+
+  private async getTokenAsync(input: string | GetTokenOptions) {
     const opts = typeof input === "string" ? { code: input } : input;
     const result = await this.exchange(
       form({
@@ -119,7 +132,15 @@ export class OAuth2Client {
     return new Headers({ authorization: (this.credentials.token_type || "Bearer") + " " + token });
   }
 
-  async getAccessToken(): Promise<{ token: string; res?: Response }> {
+  getAccessToken(): Promise<{ token: string; res?: Response }>;
+  getAccessToken(callback: TokenCallback<string>): void;
+  getAccessToken(callback?: TokenCallback<string>) {
+    const result = this.getAccessTokenAsync();
+    if (!callback) return result;
+    void result.then(({ token, res }) => callback(null, token, res), callback);
+  }
+
+  protected async getAccessTokenAsync(): Promise<{ token: string; res?: Response }> {
     const { access_token, expiry_date } = this.credentials;
     if (
       access_token &&
@@ -133,7 +154,15 @@ export class OAuth2Client {
     return { token: credentials.access_token, res };
   }
 
-  refreshAccessToken() {
+  refreshAccessToken(): Promise<{ credentials: Credentials; res: Response }>;
+  refreshAccessToken(callback: TokenCallback<Credentials>): void;
+  refreshAccessToken(callback?: TokenCallback<Credentials>) {
+    const result = this.refreshAccessTokenAsync();
+    if (!callback) return result;
+    void result.then(({ credentials, res }) => callback(null, credentials, res), callback);
+  }
+
+  private refreshAccessTokenAsync() {
     if (this.pending) return this.pending;
     const operation = this.requestRefresh()
       .then(({ tokens, res }) => {

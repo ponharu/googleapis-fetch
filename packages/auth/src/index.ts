@@ -41,7 +41,7 @@ class ApiKeyClient extends OAuth2Client {
   override async getRequestHeaders() {
     return new Headers({ "x-goog-api-key": this.apiKey });
   }
-  override async getAccessToken(): Promise<never> {
+  protected override async getAccessTokenAsync(): Promise<never> {
     throw new Error("API keys cannot issue access tokens");
   }
 }
