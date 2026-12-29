@@ -119,3 +119,16 @@ export async function checkMedia(
     await chat.media.download({ resourceName: "item", alt: "media" })
   ).data.resourceName?.toUpperCase();
 }
+
+export async function checkAuth(client: Common.ClientAuth) {
+  if (typeof client !== "string") {
+    const credentials: Promise<Headers> = client.getRequestHeaders();
+    (await credentials).get("authorization");
+  }
+  const auth = { getRequestHeaders: async () => ({ Authorization: "Bearer fixture" }) };
+  const calendar = google.calendar({ version: "v3", auth });
+  await calendar.events.list({ calendarId: "primary", auth });
+  await drive("v3").files.list({}, { auth });
+  // @ts-expect-error Header records require string values.
+  google.options({ auth: { getRequestHeaders: async () => ({ count: 1 }) } });
+}

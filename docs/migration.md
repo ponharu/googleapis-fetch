@@ -71,7 +71,9 @@ import graph. You can leave the YouTube code in a separate Node.js entry point.
 
 The Fetch client does not discover credentials automatically, even in Node.js. Pass credentials
 explicitly. To reuse an existing auth client, check that `getRequestHeaders(url)` returns a
-promise that resolves to a Fetch `Headers` instance. A plain object of header values won't work.
+promise that resolves to Fetch `Headers` or a plain object with string header values.
+For clients returning plain objects, pass the client directly as `auth`. The `ClientAuth`
+type still describes API keys and clients returning Fetch `Headers`.
 
 Here is a complete Calendar request using an existing OAuth access token.
 
