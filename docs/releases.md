@@ -32,6 +32,10 @@ Keep the release workflow unmerged until the owner completes these steps.
    `googleapis-fetch`, workflow filename `release.yml`, and no environment.
    Use GitHub-hosted runners with Node 24 and npm 11.5.1 or newer. Grant the
    workflow permission to create release tags and GitHub releases.
+   Enable direct npm publication. Register each publisher close to its first
+   automated publication. An unvalidated configuration expires after two days.
+   Recreate expired configurations before running a release.
+
    No npm token is required. Review commits since the initial tags before
    merging the workflow, since that merge triggers a release check.
 

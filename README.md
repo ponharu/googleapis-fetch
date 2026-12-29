@@ -1,9 +1,91 @@
 # googleapis-fetch
 
-Google API clients built on the Fetch API. Under development.
+[![Test](https://github.com/ponharu/googleapis-fetch/actions/workflows/test.yml/badge.svg)](https://github.com/ponharu/googleapis-fetch/actions/workflows/test.yml)
 
-See [Contributing](CONTRIBUTING.md) and the [security policy](SECURITY.md).
+A lightweight, zero-dependency replacement for supported `googleapis` calls, powered by the Fetch API.
+Use [npm aliases](docs/migration.md) to keep existing imports. Check [compatibility](docs/compatibility.md) before switching.
 
-## License
+This independent TypeScript SDK provides 11 Google Workspace clients. Choose one service or use
+the `google` namespace for all 11. Both expose the same generated resources and use Fetch for HTTP.
 
-[Apache-2.0](LICENSE)
+**The first npm release is pending.** Try the [offline examples](examples/README.md) in Node.js,
+Cloudflare Workers, Bun or Deno today. The npm commands below apply after publication.
+
+## Read a calendar
+
+Install the Calendar package in your application with `npm install @ponharu/googleapis-fetch-calendar`.
+Pass an OAuth access token authorized to read the current user's events.
+
+```ts
+import { auth, calendar } from "@ponharu/googleapis-fetch-calendar";
+
+export async function firstPage(accessToken: string) {
+  const user = new auth.OAuth2();
+  user.setCredentials({ access_token: accessToken });
+  const client = calendar({ version: "v3", auth: user });
+
+  const { data } = await client.events.list(
+    { calendarId: "primary", maxResults: 10 },
+    { timeout: 5_000 },
+  );
+  return data;
+}
+```
+
+Read events from `data.items`. If `data.nextPageToken` is present, pass it as `pageToken` in the
+next call. This example uses an existing token. See [authentication](docs/auth.md) for consent,
+refresh tokens, service accounts and API keys. A string passed directly as `auth` is an API key.
+
+For several services, run `npm install googleapis-fetch` and use the aggregate entry point.
+
+```ts
+import { google } from "googleapis-fetch";
+
+const calendar = google.calendar("v3");
+const drive = google.drive("v3");
+```
+
+Pass credentials to each factory or request before accessing private data. Already using
+`googleapis` or `@googleapis/*`? See the [npm alias migration guide](docs/migration.md).
+
+## Choose a client
+
+| Service  | Version | Package                                                             |
+| -------- | ------- | ------------------------------------------------------------------- |
+| Calendar | v3      | [`@ponharu/googleapis-fetch-calendar`](packages/calendar/README.md) |
+| Chat     | v1      | [`@ponharu/googleapis-fetch-chat`](packages/chat/README.md)         |
+| Docs     | v1      | [`@ponharu/googleapis-fetch-docs`](packages/docs/README.md)         |
+| Drive    | v3      | [`@ponharu/googleapis-fetch-drive`](packages/drive/README.md)       |
+| Forms    | v1      | [`@ponharu/googleapis-fetch-forms`](packages/forms/README.md)       |
+| Gmail    | v1      | [`@ponharu/googleapis-fetch-gmail`](packages/gmail/README.md)       |
+| Meet     | v2      | [`@ponharu/googleapis-fetch-meet`](packages/meet/README.md)         |
+| People   | v1      | [`@ponharu/googleapis-fetch-people`](packages/people/README.md)     |
+| Sheets   | v4      | [`@ponharu/googleapis-fetch-sheets`](packages/sheets/README.md)     |
+| Slides   | v1      | [`@ponharu/googleapis-fetch-slides`](packages/slides/README.md)     |
+| Tasks    | v1      | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
+
+[API coverage](docs/coverage.md) lists the pinned Discovery revisions and generated routes.
+Generated methods tell you which calls are available. The [compatibility guide](docs/compatibility.md)
+explains which behaviors have been compared with the Google Node.js clients.
+
+## Request behavior
+
+- Pass path and query parameters in the first argument and JSON payloads under `requestBody`.
+  The optional second argument accepts headers, a timeout in milliseconds and an `AbortSignal`.
+- Await the response or supply a callback. Responses include `data`, `status` and Fetch `Headers`.
+  HTTP failures expose the status and response on an `ApiError`.
+- Bodyless GET and HEAD requests can retry transient failures up to three times by default.
+  Set `retry: false` to handle retries yourself.
+- Use Web streams for streaming downloads and uploads. Check your runtime's support for streaming
+  request bodies. Node.js HTTP agents and automatic credential discovery are unsupported.
+
+See [optional helpers](docs/helpers.md) for higher-level operations and
+[benchmarks](docs/benchmarks.md) for measurements and methodology.
+
+## Support
+
+For a reproducible bug, [open an issue](https://github.com/ponharu/googleapis-fetch/issues/new)
+with the package version, runtime and a synthetic example. Follow the
+[security policy](SECURITY.md) for private reports and the supported release policy.
+
+[Contributing](CONTRIBUTING.md) · [Apache-2.0 license](LICENSE)

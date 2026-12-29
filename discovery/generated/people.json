@@ -1,0 +1,131 @@
+{
+  "resources": {
+    "contactGroups": {
+      "methods": {
+        "batchGet": {"httpMethod":"GET","path":"v1/contactGroups:batchGet","parameters":{"groupFields":{"type":"string"},"maxMembers":{"type":"integer"},"resourceNames":{"type":"string","repeated":true}},"response":{"$ref":"BatchGetContactGroupsResponse"}},
+        "create": {"httpMethod":"POST","path":"v1/contactGroups","parameters":{},"request":{"$ref":"CreateContactGroupRequest"},"response":{"$ref":"ContactGroup"}},
+        "delete": {"httpMethod":"DELETE","path":"v1/{+resourceName}","parameters":{"deleteContacts":{"type":"boolean"},"resourceName":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+        "get": {"httpMethod":"GET","path":"v1/{+resourceName}","parameters":{"groupFields":{"type":"string"},"maxMembers":{"type":"integer"},"resourceName":{"type":"string","required":true}},"response":{"$ref":"ContactGroup"}},
+        "list": {"httpMethod":"GET","path":"v1/contactGroups","parameters":{"groupFields":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"syncToken":{"type":"string"}},"response":{"$ref":"ListContactGroupsResponse"}},
+        "update": {"httpMethod":"PUT","path":"v1/{+resourceName}","parameters":{"resourceName":{"type":"string","required":true}},"request":{"$ref":"UpdateContactGroupRequest"},"response":{"$ref":"ContactGroup"}}
+      },
+      "resources": {
+        "members": {
+          "methods": {
+            "modify": {"httpMethod":"POST","path":"v1/{+resourceName}/members:modify","parameters":{"resourceName":{"type":"string","required":true}},"request":{"$ref":"ModifyContactGroupMembersRequest"},"response":{"$ref":"ModifyContactGroupMembersResponse"}}
+          }
+        }
+      }
+    },
+    "otherContacts": {
+      "methods": {
+        "copyOtherContactToMyContactsGroup": {"httpMethod":"POST","path":"v1/{+resourceName}:copyOtherContactToMyContactsGroup","parameters":{"resourceName":{"type":"string","required":true}},"request":{"$ref":"CopyOtherContactToMyContactsGroupRequest"},"response":{"$ref":"Person"}},
+        "list": {"httpMethod":"GET","path":"v1/otherContacts","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"readMask":{"type":"string"},"requestSyncToken":{"type":"boolean"},"sources":{"type":"string","repeated":true},"syncToken":{"type":"string"}},"response":{"$ref":"ListOtherContactsResponse"}},
+        "search": {"httpMethod":"GET","path":"v1/otherContacts:search","parameters":{"pageSize":{"type":"integer"},"query":{"type":"string"},"readMask":{"type":"string"}},"response":{"$ref":"SearchResponse"}}
+      }
+    },
+    "people": {
+      "methods": {
+        "batchCreateContacts": {"httpMethod":"POST","path":"v1/people:batchCreateContacts","parameters":{},"request":{"$ref":"BatchCreateContactsRequest"},"response":{"$ref":"BatchCreateContactsResponse"}},
+        "batchDeleteContacts": {"httpMethod":"POST","path":"v1/people:batchDeleteContacts","parameters":{},"request":{"$ref":"BatchDeleteContactsRequest"},"response":{"$ref":"Empty"}},
+        "batchUpdateContacts": {"httpMethod":"POST","path":"v1/people:batchUpdateContacts","parameters":{},"request":{"$ref":"BatchUpdateContactsRequest"},"response":{"$ref":"BatchUpdateContactsResponse"}},
+        "createContact": {"httpMethod":"POST","path":"v1/people:createContact","parameters":{"personFields":{"type":"string"},"sources":{"type":"string","repeated":true}},"request":{"$ref":"Person"},"response":{"$ref":"Person"}},
+        "deleteContact": {"httpMethod":"DELETE","path":"v1/{+resourceName}:deleteContact","parameters":{"resourceName":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+        "deleteContactPhoto": {"httpMethod":"DELETE","path":"v1/{+resourceName}:deleteContactPhoto","parameters":{"personFields":{"type":"string"},"resourceName":{"type":"string","required":true},"sources":{"type":"string","repeated":true}},"response":{"$ref":"DeleteContactPhotoResponse"}},
+        "get": {"httpMethod":"GET","path":"v1/{+resourceName}","parameters":{"personFields":{"type":"string"},"requestMask.includeField":{"type":"string"},"resourceName":{"type":"string","required":true},"sources":{"type":"string","repeated":true}},"response":{"$ref":"Person"}},
+        "getBatchGet": {"httpMethod":"GET","path":"v1/people:batchGet","parameters":{"personFields":{"type":"string"},"requestMask.includeField":{"type":"string"},"resourceNames":{"type":"string","repeated":true},"sources":{"type":"string","repeated":true}},"response":{"$ref":"GetPeopleResponse"}},
+        "listDirectoryPeople": {"httpMethod":"GET","path":"v1/people:listDirectoryPeople","parameters":{"mergeSources":{"type":"string","repeated":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"readMask":{"type":"string"},"requestSyncToken":{"type":"boolean"},"sources":{"type":"string","repeated":true},"syncToken":{"type":"string"}},"response":{"$ref":"ListDirectoryPeopleResponse"}},
+        "searchContacts": {"httpMethod":"GET","path":"v1/people:searchContacts","parameters":{"pageSize":{"type":"integer"},"query":{"type":"string"},"readMask":{"type":"string"},"sources":{"type":"string","repeated":true}},"response":{"$ref":"SearchResponse"}},
+        "searchDirectoryPeople": {"httpMethod":"GET","path":"v1/people:searchDirectoryPeople","parameters":{"mergeSources":{"type":"string","repeated":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"query":{"type":"string"},"readMask":{"type":"string"},"sources":{"type":"string","repeated":true}},"response":{"$ref":"SearchDirectoryPeopleResponse"}},
+        "updateContact": {"httpMethod":"PATCH","path":"v1/{+resourceName}:updateContact","parameters":{"personFields":{"type":"string"},"resourceName":{"type":"string","required":true},"sources":{"type":"string","repeated":true},"updatePersonFields":{"type":"string"}},"request":{"$ref":"Person"},"response":{"$ref":"Person"}},
+        "updateContactPhoto": {"httpMethod":"PATCH","path":"v1/{+resourceName}:updateContactPhoto","parameters":{"resourceName":{"type":"string","required":true}},"request":{"$ref":"UpdateContactPhotoRequest"},"response":{"$ref":"UpdateContactPhotoResponse"}}
+      },
+      "resources": {
+        "connections": {
+          "methods": {
+            "list": {"httpMethod":"GET","path":"v1/{+resourceName}/connections","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"personFields":{"type":"string"},"requestMask.includeField":{"type":"string"},"requestSyncToken":{"type":"boolean"},"resourceName":{"type":"string","required":true},"sortOrder":{"type":"string"},"sources":{"type":"string","repeated":true},"syncToken":{"type":"string"}},"response":{"$ref":"ListConnectionsResponse"}}
+          }
+        }
+      }
+    }
+  },
+  "name": "people",
+  "version": "v1",
+  "revision": "20261220",
+  "rootUrl": "https://people.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "Address": {"type":"object","properties":{"city":{"type":"string"},"country":{"type":"string"},"countryCode":{"type":"string"},"extendedAddress":{"type":"string"},"formattedType":{"type":"string"},"formattedValue":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"poBox":{"type":"string"},"postalCode":{"type":"string"},"region":{"type":"string"},"streetAddress":{"type":"string"},"type":{"type":"string"}}},
+    "AgeRangeType": {"type":"object","properties":{"ageRange":{"type":"string"},"metadata":{"$ref":"FieldMetadata"}}},
+    "BatchCreateContactsRequest": {"type":"object","properties":{"contacts":{"type":"array","items":{"$ref":"ContactToCreate"}},"readMask":{"type":"string"},"sources":{"type":"array","items":{"type":"string"}}}},
+    "BatchCreateContactsResponse": {"type":"object","properties":{"createdPeople":{"type":"array","items":{"$ref":"PersonResponse"}}}},
+    "BatchDeleteContactsRequest": {"type":"object","properties":{"resourceNames":{"type":"array","items":{"type":"string"}}}},
+    "BatchGetContactGroupsResponse": {"type":"object","properties":{"responses":{"type":"array","items":{"$ref":"ContactGroupResponse"}}}},
+    "BatchUpdateContactsRequest": {"type":"object","properties":{"contacts":{"type":"object","additionalProperties":{"$ref":"Person"}},"readMask":{"type":"string"},"sources":{"type":"array","items":{"type":"string"}},"updateMask":{"type":"string"}}},
+    "BatchUpdateContactsResponse": {"type":"object","properties":{"updateResult":{"type":"object","additionalProperties":{"$ref":"PersonResponse"}}}},
+    "Biography": {"type":"object","properties":{"contentType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "Birthday": {"type":"object","properties":{"date":{"$ref":"Date"},"metadata":{"$ref":"FieldMetadata"},"text":{"type":"string"}}},
+    "BraggingRights": {"type":"object","properties":{"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "CalendarUrl": {"type":"object","properties":{"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"},"url":{"type":"string"}}},
+    "ClientData": {"type":"object","properties":{"key":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "ContactGroup": {"type":"object","properties":{"clientData":{"type":"array","items":{"$ref":"GroupClientData"}},"etag":{"type":"string"},"formattedName":{"type":"string"},"groupType":{"type":"string"},"memberCount":{"type":"integer"},"memberResourceNames":{"type":"array","items":{"type":"string"}},"metadata":{"$ref":"ContactGroupMetadata"},"name":{"type":"string"},"resourceName":{"type":"string"}}},
+    "ContactGroupMembership": {"type":"object","properties":{"contactGroupId":{"type":"string"},"contactGroupResourceName":{"type":"string"}}},
+    "ContactGroupMetadata": {"type":"object","properties":{"deleted":{"type":"boolean"},"updateTime":{"type":"string"}}},
+    "ContactGroupResponse": {"type":"object","properties":{"contactGroup":{"$ref":"ContactGroup"},"requestedResourceName":{"type":"string"},"status":{"$ref":"Status"}}},
+    "ContactToCreate": {"type":"object","properties":{"contactPerson":{"$ref":"Person"}}},
+    "CopyOtherContactToMyContactsGroupRequest": {"type":"object","properties":{"copyMask":{"type":"string"},"readMask":{"type":"string"},"sources":{"type":"array","items":{"type":"string"}}}},
+    "CoverPhoto": {"type":"object","properties":{"default":{"type":"boolean"},"metadata":{"$ref":"FieldMetadata"},"url":{"type":"string"}}},
+    "CreateContactGroupRequest": {"type":"object","properties":{"contactGroup":{"$ref":"ContactGroup"},"readGroupFields":{"type":"string"}}},
+    "Date": {"type":"object","properties":{"day":{"type":"integer"},"month":{"type":"integer"},"year":{"type":"integer"}}},
+    "DeleteContactPhotoResponse": {"type":"object","properties":{"person":{"$ref":"Person"}}},
+    "DomainMembership": {"type":"object","properties":{"inViewerDomain":{"type":"boolean"}}},
+    "EmailAddress": {"type":"object","properties":{"displayName":{"type":"string"},"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "Empty": {"type":"object","properties":{}},
+    "Event": {"type":"object","properties":{"date":{"$ref":"Date"},"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"}}},
+    "ExternalId": {"type":"object","properties":{"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "FieldMetadata": {"type":"object","properties":{"primary":{"type":"boolean"},"source":{"$ref":"Source"},"sourcePrimary":{"type":"boolean"},"verified":{"type":"boolean"}}},
+    "FileAs": {"type":"object","properties":{"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "Gender": {"type":"object","properties":{"addressMeAs":{"type":"string"},"formattedValue":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "GetPeopleResponse": {"type":"object","properties":{"responses":{"type":"array","items":{"$ref":"PersonResponse"}}}},
+    "GroupClientData": {"type":"object","properties":{"key":{"type":"string"},"value":{"type":"string"}}},
+    "ImClient": {"type":"object","properties":{"formattedProtocol":{"type":"string"},"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"protocol":{"type":"string"},"type":{"type":"string"},"username":{"type":"string"}}},
+    "Interest": {"type":"object","properties":{"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "ListConnectionsResponse": {"type":"object","properties":{"connections":{"type":"array","items":{"$ref":"Person"}},"nextPageToken":{"type":"string"},"nextSyncToken":{"type":"string"},"totalItems":{"type":"integer"},"totalPeople":{"type":"integer"}}},
+    "ListContactGroupsResponse": {"type":"object","properties":{"contactGroups":{"type":"array","items":{"$ref":"ContactGroup"}},"nextPageToken":{"type":"string"},"nextSyncToken":{"type":"string"},"totalItems":{"type":"integer"}}},
+    "ListDirectoryPeopleResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"nextSyncToken":{"type":"string"},"people":{"type":"array","items":{"$ref":"Person"}}}},
+    "ListOtherContactsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"nextSyncToken":{"type":"string"},"otherContacts":{"type":"array","items":{"$ref":"Person"}},"totalSize":{"type":"integer"}}},
+    "Locale": {"type":"object","properties":{"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "Location": {"type":"object","properties":{"buildingId":{"type":"string"},"current":{"type":"boolean"},"deskCode":{"type":"string"},"floor":{"type":"string"},"floorSection":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "Membership": {"type":"object","properties":{"contactGroupMembership":{"$ref":"ContactGroupMembership"},"domainMembership":{"$ref":"DomainMembership"},"metadata":{"$ref":"FieldMetadata"}}},
+    "MiscKeyword": {"type":"object","properties":{"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "ModifyContactGroupMembersRequest": {"type":"object","properties":{"resourceNamesToAdd":{"type":"array","items":{"type":"string"}},"resourceNamesToRemove":{"type":"array","items":{"type":"string"}}}},
+    "ModifyContactGroupMembersResponse": {"type":"object","properties":{"canNotRemoveLastContactGroupResourceNames":{"type":"array","items":{"type":"string"}},"notFoundResourceNames":{"type":"array","items":{"type":"string"}}}},
+    "Name": {"type":"object","properties":{"displayName":{"type":"string"},"displayNameLastFirst":{"type":"string"},"familyName":{"type":"string"},"givenName":{"type":"string"},"honorificPrefix":{"type":"string"},"honorificSuffix":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"middleName":{"type":"string"},"phoneticFamilyName":{"type":"string"},"phoneticFullName":{"type":"string"},"phoneticGivenName":{"type":"string"},"phoneticHonorificPrefix":{"type":"string"},"phoneticHonorificSuffix":{"type":"string"},"phoneticMiddleName":{"type":"string"},"unstructuredName":{"type":"string"}}},
+    "Nickname": {"type":"object","properties":{"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "Occupation": {"type":"object","properties":{"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "Organization": {"type":"object","properties":{"costCenter":{"type":"string"},"current":{"type":"boolean"},"department":{"type":"string"},"domain":{"type":"string"},"endDate":{"$ref":"Date"},"formattedType":{"type":"string"},"fullTimeEquivalentMillipercent":{"type":"integer"},"jobDescription":{"type":"string"},"location":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"name":{"type":"string"},"phoneticName":{"type":"string"},"startDate":{"$ref":"Date"},"symbol":{"type":"string"},"title":{"type":"string"},"type":{"type":"string"}}},
+    "Person": {"type":"object","properties":{"addresses":{"type":"array","items":{"$ref":"Address"}},"ageRange":{"type":"string"},"ageRanges":{"type":"array","items":{"$ref":"AgeRangeType"}},"biographies":{"type":"array","items":{"$ref":"Biography"}},"birthdays":{"type":"array","items":{"$ref":"Birthday"}},"braggingRights":{"type":"array","items":{"$ref":"BraggingRights"}},"calendarUrls":{"type":"array","items":{"$ref":"CalendarUrl"}},"clientData":{"type":"array","items":{"$ref":"ClientData"}},"coverPhotos":{"type":"array","items":{"$ref":"CoverPhoto"}},"emailAddresses":{"type":"array","items":{"$ref":"EmailAddress"}},"etag":{"type":"string"},"events":{"type":"array","items":{"$ref":"Event"}},"externalIds":{"type":"array","items":{"$ref":"ExternalId"}},"fileAses":{"type":"array","items":{"$ref":"FileAs"}},"genders":{"type":"array","items":{"$ref":"Gender"}},"imClients":{"type":"array","items":{"$ref":"ImClient"}},"interests":{"type":"array","items":{"$ref":"Interest"}},"locales":{"type":"array","items":{"$ref":"Locale"}},"locations":{"type":"array","items":{"$ref":"Location"}},"memberships":{"type":"array","items":{"$ref":"Membership"}},"metadata":{"$ref":"PersonMetadata"},"miscKeywords":{"type":"array","items":{"$ref":"MiscKeyword"}},"names":{"type":"array","items":{"$ref":"Name"}},"nicknames":{"type":"array","items":{"$ref":"Nickname"}},"occupations":{"type":"array","items":{"$ref":"Occupation"}},"organizations":{"type":"array","items":{"$ref":"Organization"}},"phoneNumbers":{"type":"array","items":{"$ref":"PhoneNumber"}},"photos":{"type":"array","items":{"$ref":"Photo"}},"relations":{"type":"array","items":{"$ref":"Relation"}},"relationshipInterests":{"type":"array","items":{"$ref":"RelationshipInterest"}},"relationshipStatuses":{"type":"array","items":{"$ref":"RelationshipStatus"}},"residences":{"type":"array","items":{"$ref":"Residence"}},"resourceName":{"type":"string"},"sipAddresses":{"type":"array","items":{"$ref":"SipAddress"}},"skills":{"type":"array","items":{"$ref":"Skill"}},"taglines":{"type":"array","items":{"$ref":"Tagline"}},"urls":{"type":"array","items":{"$ref":"Url"}},"userDefined":{"type":"array","items":{"$ref":"UserDefined"}}}},
+    "PersonMetadata": {"type":"object","properties":{"deleted":{"type":"boolean"},"linkedPeopleResourceNames":{"type":"array","items":{"type":"string"}},"objectType":{"type":"string"},"previousResourceNames":{"type":"array","items":{"type":"string"}},"sources":{"type":"array","items":{"$ref":"Source"}}}},
+    "PersonResponse": {"type":"object","properties":{"httpStatusCode":{"type":"integer"},"person":{"$ref":"Person"},"requestedResourceName":{"type":"string"},"status":{"$ref":"Status"}}},
+    "PhoneNumber": {"type":"object","properties":{"canonicalForm":{"type":"string"},"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "Photo": {"type":"object","properties":{"default":{"type":"boolean"},"metadata":{"$ref":"FieldMetadata"},"url":{"type":"string"}}},
+    "ProfileMetadata": {"type":"object","properties":{"objectType":{"type":"string"},"userTypes":{"type":"array","items":{"type":"string"}}}},
+    "Relation": {"type":"object","properties":{"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"person":{"type":"string"},"type":{"type":"string"}}},
+    "RelationshipInterest": {"type":"object","properties":{"formattedValue":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "RelationshipStatus": {"type":"object","properties":{"formattedValue":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "Residence": {"type":"object","properties":{"current":{"type":"boolean"},"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "SearchDirectoryPeopleResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"people":{"type":"array","items":{"$ref":"Person"}},"totalSize":{"type":"integer"}}},
+    "SearchResponse": {"type":"object","properties":{"results":{"type":"array","items":{"$ref":"SearchResult"}}}},
+    "SearchResult": {"type":"object","properties":{"person":{"$ref":"Person"}}},
+    "SipAddress": {"type":"object","properties":{"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "Skill": {"type":"object","properties":{"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "Source": {"type":"object","properties":{"etag":{"type":"string"},"id":{"type":"string"},"profileMetadata":{"$ref":"ProfileMetadata"},"type":{"type":"string"},"updateTime":{"type":"string"}}},
+    "Status": {"type":"object","properties":{"code":{"type":"integer"},"details":{"type":"array","items":{"type":"object","additionalProperties":{"type":"any"}}},"message":{"type":"string"}}},
+    "Tagline": {"type":"object","properties":{"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}},
+    "UpdateContactGroupRequest": {"type":"object","properties":{"contactGroup":{"$ref":"ContactGroup"},"readGroupFields":{"type":"string"},"updateGroupFields":{"type":"string"}}},
+    "UpdateContactPhotoRequest": {"type":"object","properties":{"personFields":{"type":"string"},"photoBytes":{"type":"string"},"sources":{"type":"array","items":{"type":"string"}}}},
+    "UpdateContactPhotoResponse": {"type":"object","properties":{"person":{"$ref":"Person"}}},
+    "Url": {"type":"object","properties":{"formattedType":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "UserDefined": {"type":"object","properties":{"key":{"type":"string"},"metadata":{"$ref":"FieldMetadata"},"value":{"type":"string"}}}
+  }
+}

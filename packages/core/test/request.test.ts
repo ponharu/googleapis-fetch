@@ -1,0 +1,128 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  createService,
+  type Method,
+  type ClientOptions,
+  type StandardParameters,
+} from "../src/index.js";
+
+interface Params extends StandardParameters {
+  name: string;
+  id: string;
+  tags?: string[];
+  requestBody?: { title: string };
+}
+interface Client {
+  items: { update: Method<Params, { id: string }>; list: Method<StandardParameters, unknown> };
+}
+
+function service(options: ClientOptions) {
+  return createService<Client>(
+    {
+      rootUrl: "https://api.example/v1/",
+      resources: {
+        items: {
+          methods: {
+            update: { path: "{+name}/items/{id}:update", httpMethod: "PATCH", required: ["id"] },
+            list: { path: "items", httpMethod: "GET" },
+          },
+        },
+      },
+    },
+    options,
+  );
+}
+
+describe("request construction", () => {
+  it("expands hierarchical names, protects segments and serializes query and body independently", async () => {
+    const data = { id: "123", extension: [true] };
+    const fetcher = vi.fn<(url: URL, init: RequestInit) => Promise<Response>>(async () =>
+      Response.json(data, { status: 201, headers: { etag: "v2" } }),
+    );
+    const client = service({
+      fetch: fetcher,
+      params: { fields: "id", prettyPrint: true },
+      headers: { "X-Custom": "first" },
+      auth: {
+        async getRequestHeaders() {
+          return new Headers({ authorization: "Bearer example" });
+        },
+      },
+    });
+    const response = await client.items.update(
+      {
+        name: "projects/one ?#",
+        id: "a/b+c%",
+        prettyPrint: false,
+        tags: ["a b", "&"],
+        requestBody: { title: "a" },
+      },
+      { headers: { "x-custom": "second" } },
+    );
+    const [url, init] = fetcher.mock.calls[0]!;
+    expect(url.pathname).toBe("/v1/projects/one%20%3F%23/items/a%2Fb%2Bc%25:update");
+    expect([...url.searchParams]).toEqual([
+      ["fields", "id"],
+      ["prettyPrint", "false"],
+      ["tags", "a b"],
+      ["tags", "&"],
+    ]);
+    expect(init.method).toBe("PATCH");
+    expect(init.body).toBe('{"title":"a"}');
+    expect(Object.fromEntries(new Headers(init.headers))).toMatchObject({
+      "content-type": "application/json",
+      "x-custom": "second",
+      authorization: "Bearer example",
+    });
+    expect(response.data).toEqual(data);
+    expect(response.status).toBe(201);
+    expect(response.headers.get("etag")).toBe("v2");
+  });
+
+  it("allows per-request auth, root and response overrides", async () => {
+    const client = service({ auth: "default", fetch: async (url) => new Response(url.href) });
+    const result = await client.items.list(
+      { auth: "local" },
+      { rootUrl: "https://custom.example", responseType: "text" },
+    );
+    expect(result.data).toBe("https://custom.example/items?key=local");
+  });
+
+  it("rejects invalid path parameters before fetching", async () => {
+    const fetcher = vi.fn();
+    const client = service({ fetch: fetcher });
+    await expect(client.items.update({ name: "../other", id: "v" })).rejects.toThrow(
+      "Invalid path",
+    );
+    await expect(client.items.update({ name: "x", id: "" })).rejects.toThrow("Missing path");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("invokes callbacks for successful and failed requests", async () => {
+    const callback = vi.fn();
+    const client = service({ fetch: async () => new Response(null, { status: 204 }) });
+    expect(client.items.list(callback)).toBeUndefined();
+    await vi.waitFor(() =>
+      expect(callback).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ status: 204, data: undefined }),
+      ),
+    );
+    client.items.update({ name: "x", id: "" }, callback);
+    await vi.waitFor(() => expect(callback).toHaveBeenLastCalledWith(expect.any(TypeError)));
+  });
+});
+
+it("reads updated defaults on each call for existing clients", async () => {
+  let auth = "first";
+  const client = createService<{ list: Method<StandardParameters, string> }>(
+    {
+      rootUrl: "https://api.example/",
+      methods: { list: { path: "v1", httpMethod: "GET" } },
+    },
+    () => ({ auth, fetch: async (url) => new Response(url.searchParams.get("key")) }),
+  );
+  expect((await client.list(undefined, { responseType: "text" })).data).toBe("first");
+  auth = "second";
+  expect((await client.list(undefined, { responseType: "text" })).data).toBe("second");
+});
