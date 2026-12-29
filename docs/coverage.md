@@ -10,11 +10,14 @@ are outside this release.
 | --- | --- | ---: | ---: |
 | [calendar v3](https://calendar-json.googleapis.com/$discovery/rest?version=v3) | 20261216 | 39 | 38 / 38 |
 | [chat v1](https://chat.googleapis.com/$discovery/rest?version=v1) | 20261217 | 207 | 64 / 64 |
+| [classroom v1](https://classroom.googleapis.com/$discovery/rest?version=v1) | 20261215 | 85 | 105 / 105 |
 | [docs v1](https://docs.googleapis.com/$discovery/rest?version=v1) | 20261217 | 202 | 3 / 3 |
 | [drive v3](https://www.googleapis.com/discovery/v1/apis/drive/v3/rest) | 20261215 | 54 | 64 / 64 |
+| [driveactivity v2](https://driveactivity.googleapis.com/$discovery/rest?version=v2) | 20261215 | 66 | 1 / 1 |
 | [forms v1](https://forms.googleapis.com/$discovery/rest?version=v1) | 20261216 | 64 | 10 / 10 |
 | [gmail v1](https://gmail.googleapis.com/$discovery/rest?version=v1) | 20261214 | 56 | 79 / 79 |
 | [meet v2](https://meet.googleapis.com/$discovery/rest?version=v2) | 20261217 | 36 | 24 / 24 |
+| [oauth2 v2](https://www.googleapis.com/discovery/v1/apis/oauth2/v2/rest) | 20200213 | 2 | 3 / 3 |
 | [people v1](https://people.googleapis.com/$discovery/rest?version=v1) | 20261220 | 72 | 24 / 24 |
 | [sheets v4](https://sheets.googleapis.com/$discovery/rest?version=v4) | 20261216 | 276 | 17 / 17 |
 | [slides v1](https://slides.googleapis.com/$discovery/rest?version=v1) | 20261217 | 155 | 5 / 5 |

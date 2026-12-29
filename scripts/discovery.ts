@@ -4,11 +4,14 @@ import { dirname } from "node:path";
 const versions = {
   calendar: "v3",
   chat: "v1",
+  classroom: "v1",
   docs: "v1",
   drive: "v3",
+  driveactivity: "v2",
   forms: "v1",
   gmail: "v1",
   meet: "v2",
+  oauth2: "v2",
   people: "v1",
   sheets: "v4",
   slides: "v1",
@@ -49,13 +52,14 @@ interface Discovery extends Resource {
 const mode = process.argv[2];
 if (mode && !["--check", "--update", "--upstream"].includes(mode)) throw Error("Unknown mode");
 const services = Object.keys(versions) as Service[];
+const aggregateOnly = new Set<Service>(["classroom", "driveactivity", "oauth2"]);
 const rows: string[] = [];
 for (const name of services) {
   const version = versions[name];
   const host = name === "calendar" ? "calendar-json" : name;
   const url =
-    name === "drive"
-      ? "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest"
+    name === "drive" || name === "oauth2"
+      ? `https://www.googleapis.com/discovery/v1/apis/${name}/${version}/rest`
       : `https://${host}.googleapis.com/$discovery/rest?version=${version}`;
   const file = `discovery/generated/${name}.json`;
   if (mode === "--update" || mode === "--upstream") {
@@ -87,7 +91,8 @@ for (const name of services) {
   }
   const document = JSON.parse(await readFile(file, "utf8")) as Discovery;
   const { code, count } = generate(document);
-  await emit(`packages/${name}/src/client.generated.ts`, code);
+  const client = aggregateOnly.has(name) ? `googleapis-fetch/src/${name}` : `${name}/src/client`;
+  await emit(`packages/${client}.generated.ts`, code);
   rows.push(
     `| [${name} ${version}](${url}) | ${document.revision} | ${Object.keys(document.schemas).length} | ${count} / ${methodCount(document)} |`,
   );
@@ -208,7 +213,7 @@ function generate(d: Discovery) {
       r.methods &&
       map(r.methods, (m, key) => {
         count++;
-        const params = "Params$" + typeName + "$" + capitalize(key);
+        const params = "Params$" + (parts.length ? typeName : "") + "$" + capitalize(key);
         const properties = Object.entries(m.parameters ?? {}).map(
           ([k, v]) => `    ${quote(k)}?: ${type(v)};`,
         );
@@ -327,7 +332,7 @@ function aggregate() {
 import { auth } from "../../auth/src/index.js";
 import type { ClientOptions } from "../../core/src/index.js";
 import { definedOptions, mergeParams, toHeaders } from "../../core/src/params.js";
-${services.map((name) => `import { ${name}_${versions[name]}, type ${name} } from "../../${name}/src/index.js";`).join("\n")}
+${services.map((name) => `import { ${name}_${versions[name]}, type ${name} } from "${aggregateOnly.has(name) ? `./${name}.generated.js` : `../../${name}/src/index.js`}";`).join("\n")}
 
 ${services.map((name) => `export { ${name}_${versions[name]} };`).join("\n")}
 export { auth };
