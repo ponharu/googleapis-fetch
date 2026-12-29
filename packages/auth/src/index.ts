@@ -114,15 +114,12 @@ export class GoogleAuth {
   }
 }
 
-let cachedAuth = new GoogleAuth();
-
 export const auth = {
   OAuth2: OAuth2Client,
   OAuth2Client,
   JWT,
   GoogleAuth,
   getClient(options?: GoogleAuthOptions) {
-    if (options !== undefined) cachedAuth = new GoogleAuth(options);
-    return cachedAuth.getClient();
+    return new GoogleAuth(options).getClient();
   },
 };

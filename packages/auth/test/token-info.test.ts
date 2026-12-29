@@ -1,13 +1,13 @@
 import { expect, it, vi } from "vitest";
 import { auth, OAuth2Client, OAuth2Error } from "../src/index.js";
 
-it("returns the most recently configured client, including explicit auth clients", async () => {
+it("keeps explicit clients isolated across calls", async () => {
   await expect(auth.getClient()).rejects.toThrow("discovery");
   const client = await auth.getClient({ apiKey: "key" });
   expect((await client.getRequestHeaders()).get("x-goog-api-key")).toBe("key");
   const authClient = new OAuth2Client();
   expect(await auth.getClient({ authClient })).toBe(authClient);
-  expect(await auth.getClient()).toBe(authClient);
+  await expect(auth.getClient()).rejects.toThrow("discovery");
 });
 
 it("looks up the given token and normalizes its scopes and expiry", async () => {

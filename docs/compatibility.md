@@ -32,6 +32,8 @@ After building, run `node scripts/compare-core.mjs` to compare Drive uploads and
 
 ## Shared tests
 
+The [migration examples](../fixtures/migration.ts) compile against both clients and packed installations with only import paths changed. Run `node scripts/compare-auth.mjs` after building to compare six authenticated reads against the pinned client on loopback. The runtime tests also exercise cancellation and delayed responses during a shared refresh.
+
 After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the [same consumer](../fixtures/consumer.ts) against both sets of clients and executes each against a loopback HTTP server. It compares the HTTP method, decoded path, query pairs, JSON body, bearer credentials, response data including unknown fields, status and a response header. One missing Calendar event exercises the error response.
 
 | Client         | Compared operations                                     |

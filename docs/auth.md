@@ -72,8 +72,8 @@ accept an error-first callback with the response as its second argument.
 
 `GoogleAuth` accepts one of `authClient`, `apiKey`, or an in-memory `credentials` object.
 Only use credentials from a trusted source. `await google.auth.getClient(options)` accepts
-the same options. Calling it again without options reuses the most recently configured
-client. Use independent `GoogleAuth` instances when handling multiple users.
+the same options. Each call requires explicit credentials to avoid sharing a
+client across requests. Reuse the returned client for calls on behalf of the same user.
 
 - For `authorized_user`, provide `type`, `client_id`, `client_secret`, and `refresh_token`.
 - For `service_account`, provide `client_email` and a PKCS#8 PEM `private_key`. You can also set

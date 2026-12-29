@@ -1,6 +1,16 @@
 import { google } from "../packages/googleapis-fetch/dist/index.js";
 export async function check() {
-  await checkSharedRefresh();
+  let timer;
+  try {
+    await Promise.race([
+      checkSharedRefresh(),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("Shared refresh stalled")), 5000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
   const auth = await signedClient();
   let calls = 0;
   const client = google.calendar({

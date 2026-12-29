@@ -33,7 +33,7 @@ export async function readFiles() {
     validateStatus: (status) => status === 200,
   };
   const client = google.drive("v3");
-  const list = await client.files.list({}, options);
+  const list = await client.files.list({}, { ...options, responseType: "json" });
   const stream: StreamMethodOptions = { responseType: "stream" };
   const file = await client.files.get({ fileId: "item", alt: "media" }, stream);
   const typed: NotAny<typeof list.data> = true;
