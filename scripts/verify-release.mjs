@@ -8,27 +8,6 @@ import { pathToFileURL } from "node:url";
 import { manifest, services } from "./packages.ts";
 import { inputs } from "./release-inputs.mjs";
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const sha = git("rev-parse", "HEAD");
-  if (process.env.GITHUB_SHA) assert.equal(sha, process.env.GITHUB_SHA);
-  const plan = await planRelease(sha);
-  const results = await verifyRelease(plan, sha);
-  const lines = [
-    "## npm distribution checks",
-    "",
-    "| Package | Version | Result |",
-    "| --- | --- | --- |",
-  ];
-  for (const { name, version, error } of results) {
-    lines.push(`| ${name} | ${version ?? "Missing tag"} | ${error ?? "Verified"} |`);
-  }
-  if (!results.length) lines.push("", "No packages selected for release.");
-  console.log(lines.join("\n"));
-  if (process.env.GITHUB_STEP_SUMMARY)
-    appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
-  if (results.some((row) => row.error)) process.exitCode = 1;
-}
-
 export async function planRelease(sha) {
   const current = git("tag", "--points-at", sha).split("\n");
   const plan = [];
@@ -138,4 +117,25 @@ async function request(url, fetcher) {
   });
   if (!response.ok) throw new VerificationError("Registry HTTP " + response.status);
   return response;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const sha = git("rev-parse", "HEAD");
+  if (process.env.GITHUB_SHA) assert.equal(sha, process.env.GITHUB_SHA);
+  const plan = await planRelease(sha);
+  const results = await verifyRelease(plan, sha);
+  const lines = [
+    "## npm distribution checks",
+    "",
+    "| Package | Version | Result |",
+    "| --- | --- | --- |",
+  ];
+  for (const { name, version, error } of results) {
+    lines.push(`| ${name} | ${version ?? "Missing tag"} | ${error ?? "Verified"} |`);
+  }
+  if (!results.length) lines.push("", "No packages selected for release.");
+  console.log(lines.join("\n"));
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+  if (results.some((row) => row.error)) process.exitCode = 1;
 }

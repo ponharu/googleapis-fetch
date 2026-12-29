@@ -82,3 +82,14 @@ it("surfaces OAuth errors to promises and callbacks without restoring revoked cr
   });
   expect(client.credentials).toEqual({});
 });
+
+it("normalizes a string email verification flag", async () => {
+  const client = new OAuth2Client({
+    fetch: vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        Response.json({ aud: "app", scope: "read", expires_in: 60, email_verified: "false" }),
+      ),
+  });
+  expect((await client.getTokenInfo("token")).email_verified).toBe(false);
+});

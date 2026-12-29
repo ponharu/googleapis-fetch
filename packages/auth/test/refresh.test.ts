@@ -133,3 +133,19 @@ it("drops a retry if credentials are replaced during recovery", async () => {
   await expect(pending).rejects.toThrow("Credentials changed");
   expect(client.credentials.access_token).toBe("replacement");
 });
+
+it("invalidates retries when tokens change in place before or during recovery", async () => {
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ access_token: "late" }));
+  const client = new OAuth2Client({ fetch: fetcher });
+  client.setCredentials({ access_token: "old", refresh_token: "refresh" });
+  const url = new URL("https://example.org");
+  const first = await client.getRequestHeaders();
+  client.credentials.refresh_token = "other";
+  expect(await client.getRequestHeadersForRetry(url, first)).toBeUndefined();
+  expect(fetcher).not.toHaveBeenCalled();
+  const second = await client.getRequestHeaders();
+  const pending = client.getRequestHeadersForRetry(url, second);
+  client.credentials.access_token = "replacement";
+  await expect(pending).rejects.toThrow("Credentials changed");
+  expect(client.credentials.access_token).toBe("replacement");
+});

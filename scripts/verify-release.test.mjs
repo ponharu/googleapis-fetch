@@ -1,3 +1,8 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { manifest, services } from "./packages.ts";
 import { createHash } from "node:crypto";
 import { it, expect, vi } from "vitest";
 import { stableVersion, verifyRelease } from "./verify-release.mjs";
@@ -112,3 +117,58 @@ function metadata(latest) {
     },
   };
 }
+
+it("runs the release CLI through registry failures and writes the full summary", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "verify-cli-"));
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
+  );
+  try {
+    const git = (...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
+    git("init", "-q");
+    git(
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.org",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--allow-empty",
+      "-qm",
+      "feat: initial",
+    );
+    for (const dir of [...services, "googleapis-fetch"])
+      git("tag", manifest(dir, false).name + "@" + version);
+    writeFileSync(
+      join(cwd, "mock.mjs"),
+      `
+ import timers from "node:timers/promises";
+ import {syncBuiltinESMExports} from "node:module";
+ timers.setTimeout=async()=>{};
+ syncBuiltinESMExports();
+ let count=0;
+ globalThis.fetch=async()=>new Response(null,{status:++count>12?503:404});
+ `,
+    );
+    const result = spawnSync(
+      process.execPath,
+      ["--import", "./mock.mjs", resolve("scripts/verify-release.mjs")],
+      {
+        cwd,
+        encoding: "utf8",
+        timeout: 10000,
+        env: {
+          ...env,
+          GITHUB_SHA: git("rev-parse", "HEAD"),
+          GITHUB_STEP_SUMMARY: join(cwd, "summary"),
+        },
+      },
+    );
+    expect(result.status, result.stderr).toBe(1);
+    expect(result.stdout.match(/Registry HTTP 503/g)).toHaveLength(12);
+    expect(readFileSync(join(cwd, "summary"), "utf8")).toBe(result.stdout);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}, 15000);

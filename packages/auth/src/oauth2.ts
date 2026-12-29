@@ -74,6 +74,7 @@ export const tokenEndpoint = "https://oauth2.googleapis.com/token";
 
 export class OAuth2Client {
   private current: Credentials = {};
+  private snapshot: Credentials = {};
   private readonly options: OAuth2ClientOptions;
   private pending?: Promise<{ credentials: Credentials; res: Response }>;
   private readonly timeout: number;
@@ -99,7 +100,16 @@ export class OAuth2Client {
   setCredentials(credentials: Credentials) {
     this.retryable = new WeakMap();
     this.current = credentials;
+    this.snapshot = { ...credentials };
     this.pending = undefined;
+  }
+
+  private syncCredentials() {
+    if (
+      this.snapshot.access_token !== this.current.access_token ||
+      this.snapshot.refresh_token !== this.current.refresh_token
+    )
+      this.setCredentials(this.current);
   }
 
   on(event: "tokens", listener: (tokens: Credentials) => void) {
@@ -161,6 +171,7 @@ export class OAuth2Client {
   }
 
   async getRequestHeaders(_url?: string | URL): Promise<Headers> {
+    this.syncCredentials();
     const { token } = await this.getAccessToken();
     const headers = this.authorization(token);
     const { access_token, refresh_token, expiry_date } = this.credentials;
@@ -170,9 +181,11 @@ export class OAuth2Client {
   }
 
   async getRequestHeadersForRetry(_url: URL, previous: Headers): Promise<Headers | undefined> {
+    this.syncCredentials();
     const sent = this.retryable.get(previous);
     if (!sent) return;
     if (this.credentials === sent) await this.refreshAccessToken();
+    this.syncCredentials();
     if (!this.retryable.has(previous) || !this.credentials.access_token) return;
     return this.authorization(this.credentials.access_token);
   }
@@ -212,14 +225,17 @@ export class OAuth2Client {
   }
 
   private refreshAccessTokenAsync() {
+    this.syncCredentials();
     if (this.pending) return this.pending;
     const operation = this.requestRefresh()
       .then(({ tokens, res }) => {
+        this.syncCredentials();
         if (this.pending !== operation) throw new Error("Credentials changed during token refresh");
         this.current = {
           ...tokens,
           refresh_token: tokens.refresh_token ?? this.credentials.refresh_token,
         };
+        this.snapshot = { ...this.current };
         const credentials = this.credentials;
         this.notify(credentials);
         return { credentials, res };
@@ -261,11 +277,14 @@ export class OAuth2Client {
         "content-type": "application/x-www-form-urlencoded;charset=UTF-8",
       },
     });
-    const { scope, expires_in, ...info } = data ?? {};
+    const { scope, expires_in, email_verified, ...info } = data ?? {};
     if (typeof scope !== "string" || !Number.isFinite(Number(expires_in)) || !(expires_in > 0))
       throw new OAuth2Error("invalid_token_response", res.status);
     return {
       ...info,
+      ...(email_verified == null
+        ? {}
+        : { email_verified: email_verified === true || email_verified === "true" }),
       scopes: scope.split(" ").filter(Boolean),
       expiry_date: Date.now() + expires_in * 1000,
     };
