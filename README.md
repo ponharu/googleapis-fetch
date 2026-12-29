@@ -6,8 +6,8 @@ A lightweight, zero-dependency drop-in replacement for googleapis, built on Fetc
 
 Full compatibility is a work in progress.
 
-Use one of [11 Google Workspace clients](#choose-a-client) or import the `google` namespace
-for all 11. Try the [offline examples](examples/README.md) in Node.js, Cloudflare Workers, Bun or Deno.
+Choose a [standalone package](#choose-a-client) for one service or use the `google` namespace
+for all 14 clients. Try the [offline examples](examples/README.md) in Node.js, Cloudflare Workers, Bun or Deno.
 
 ## Switch from googleapis
 
@@ -68,19 +68,24 @@ refresh tokens, service accounts and API keys. A string passed directly as `auth
 
 ## Choose a client
 
-| Service  | Version | Package                                                             |
-| -------- | ------- | ------------------------------------------------------------------- |
-| Calendar | v3      | [`@ponharu/googleapis-fetch-calendar`](packages/calendar/README.md) |
-| Chat     | v1      | [`@ponharu/googleapis-fetch-chat`](packages/chat/README.md)         |
-| Docs     | v1      | [`@ponharu/googleapis-fetch-docs`](packages/docs/README.md)         |
-| Drive    | v3      | [`@ponharu/googleapis-fetch-drive`](packages/drive/README.md)       |
-| Forms    | v1      | [`@ponharu/googleapis-fetch-forms`](packages/forms/README.md)       |
-| Gmail    | v1      | [`@ponharu/googleapis-fetch-gmail`](packages/gmail/README.md)       |
-| Meet     | v2      | [`@ponharu/googleapis-fetch-meet`](packages/meet/README.md)         |
-| People   | v1      | [`@ponharu/googleapis-fetch-people`](packages/people/README.md)     |
-| Sheets   | v4      | [`@ponharu/googleapis-fetch-sheets`](packages/sheets/README.md)     |
-| Slides   | v1      | [`@ponharu/googleapis-fetch-slides`](packages/slides/README.md)     |
-| Tasks    | v1      | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
+The aggregate package includes every client below. Install `googleapis-fetch` for Classroom, Drive Activity or OAuth2. For example, `google.classroom({ version: "v1", auth }).courses.list()` lists courses. The OAuth2 API exposes user information and token metadata. Use `google.auth.OAuth2` to obtain credentials.
+
+| Service        | Version | Package                                                             |
+| -------------- | ------- | ------------------------------------------------------------------- |
+| Calendar       | v3      | [`@ponharu/googleapis-fetch-calendar`](packages/calendar/README.md) |
+| Chat           | v1      | [`@ponharu/googleapis-fetch-chat`](packages/chat/README.md)         |
+| Classroom      | v1      | `google.classroom("v1")` (aggregate only)                           |
+| Docs           | v1      | [`@ponharu/googleapis-fetch-docs`](packages/docs/README.md)         |
+| Drive          | v3      | [`@ponharu/googleapis-fetch-drive`](packages/drive/README.md)       |
+| Drive Activity | v2      | `google.driveactivity("v2")` (aggregate only)                       |
+| Forms          | v1      | [`@ponharu/googleapis-fetch-forms`](packages/forms/README.md)       |
+| Gmail          | v1      | [`@ponharu/googleapis-fetch-gmail`](packages/gmail/README.md)       |
+| Meet           | v2      | [`@ponharu/googleapis-fetch-meet`](packages/meet/README.md)         |
+| OAuth2         | v2      | `google.oauth2("v2")` (aggregate only)                              |
+| People         | v1      | [`@ponharu/googleapis-fetch-people`](packages/people/README.md)     |
+| Sheets         | v4      | [`@ponharu/googleapis-fetch-sheets`](packages/sheets/README.md)     |
+| Slides         | v1      | [`@ponharu/googleapis-fetch-slides`](packages/slides/README.md)     |
+| Tasks          | v1      | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
 
 [API coverage](docs/coverage.md) lists the pinned Discovery revisions and generated routes.
 Compare generated requests in the [route matrix](docs/matrix.md). The [compatibility guide](docs/compatibility.md)

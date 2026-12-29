@@ -38,7 +38,7 @@ npm install @ponharu/googleapis-fetch-calendar
 ```
 
 Both examples assume you already have a compatible [auth client](#3-check-authentication-and-transport).
-For other services, use the [package list](../README.md#choose-a-client) to find the matching
+For services marked aggregate only, import `google` from `googleapis-fetch` and call the matching factory. For standalone clients, use the [package list](../README.md#choose-a-client) to find the matching
 package and API version. For example, a Drive app can import `drive` from
 `@ponharu/googleapis-fetch-drive` and keep calling `drive({ version: "v3", auth }).files.list()`.
 

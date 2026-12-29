@@ -39,7 +39,7 @@ try {
     googleapis: "packages/googleapis-fetch",
     "@googleapis/calendar": "packages/calendar",
   });
-  assert.equal(reference.requests.length, 13);
+  assert.equal(reference.requests.length, 16);
   const query = Object.fromEntries(actual.requests[0].query);
   assert.equal(query.fields, "items(id)");
   assert.equal(query.maxResults, "3");
@@ -47,7 +47,7 @@ try {
   assert.equal(actual.payload.failure.status, 404);
   assert.deepEqual(actual, reference);
   console.log(
-    "Shared consumer passed for all 11 services, standalone Calendar and an HTTP failure.",
+    "Shared consumer passed for all 14 services, standalone Calendar and an HTTP failure.",
   );
 } finally {
   server.close();

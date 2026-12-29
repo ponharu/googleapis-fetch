@@ -51,6 +51,11 @@ export async function exercise(rootUrl: string) {
     await google
       .tasks({ version: "v1", ...options })
       .tasks.list({ tasklist: "work", showCompleted: false }),
+    await google.classroom({ version: "v1", ...options }).courses.list({ pageSize: 10 }),
+    await google
+      .driveactivity({ version: "v2", ...options })
+      .activity.query({ requestBody: { itemName: "items/example" } }),
+    await google.oauth2({ version: "v2", ...options }).userinfo.get(),
   ];
   let failure;
   try {
