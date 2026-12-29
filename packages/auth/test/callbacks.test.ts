@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+import { expect, expectTypeOf, it, vi } from "vitest";
 import { GoogleAuth, JWT, OAuth2Client, OAuth2Error } from "../src/index.js";
 
 it.each(["code", { code: "code", codeVerifier: "verifier" }])(
@@ -86,4 +86,11 @@ it("passes either the JWT credentials or an authorization error once", async () 
   client.authorize(success);
   const credentials = await client.authorize();
   expect(success).toHaveBeenCalledExactlyOnceWith(null, credentials);
+});
+
+it("retains promise return types for consumers using ReturnType", () => {
+  expectTypeOf<ReturnType<OAuth2Client["getToken"]>>().toExtend<Promise<unknown>>();
+  expectTypeOf<ReturnType<OAuth2Client["refreshAccessToken"]>>().toExtend<Promise<unknown>>();
+  expectTypeOf<ReturnType<OAuth2Client["getAccessToken"]>>().toExtend<Promise<unknown>>();
+  expectTypeOf<ReturnType<JWT["authorize"]>>().toExtend<Promise<unknown>>();
 });

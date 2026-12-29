@@ -18,6 +18,7 @@ export function upload(
     (typeof media.body === "string" ? "text/plain" : "application/octet-stream");
   if (/[\r\n]/.test(mime)) throw new TypeError("Invalid media MIME type");
   const body = normalizeBody(media.body);
+  if (body instanceof ReadableStream && body.locked) throw new TypeError("Media stream is locked");
   if (metadata === undefined) {
     headers.set("content-type", mime);
     url.searchParams.set("uploadType", "media");

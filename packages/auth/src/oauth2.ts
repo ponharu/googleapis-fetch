@@ -103,8 +103,8 @@ export class OAuth2Client {
     return { codeVerifier, codeChallenge: base64url(new Uint8Array(digest)) };
   }
 
-  getToken(input: string | GetTokenOptions): Promise<{ tokens: Credentials; res: Response }>;
   getToken(input: string | GetTokenOptions, callback: TokenCallback<Credentials>): void;
+  getToken(input: string | GetTokenOptions): Promise<{ tokens: Credentials; res: Response }>;
   getToken(input: string | GetTokenOptions, callback?: TokenCallback<Credentials>) {
     const result = this.getTokenAsync(input);
     if (!callback) return result;
@@ -136,8 +136,8 @@ export class OAuth2Client {
     return new Headers({ authorization: (this.credentials.token_type || "Bearer") + " " + token });
   }
 
-  getAccessToken(): Promise<{ token: string; res?: Response }>;
   getAccessToken(callback: TokenCallback<string>): void;
+  getAccessToken(): Promise<{ token: string; res?: Response }>;
   getAccessToken(callback?: TokenCallback<string>) {
     const result = this.getAccessTokenAsync();
     if (!callback) return result;
@@ -158,8 +158,8 @@ export class OAuth2Client {
     return { token: credentials.access_token, res };
   }
 
-  refreshAccessToken(): Promise<{ credentials: Credentials; res: Response }>;
   refreshAccessToken(callback: TokenCallback<Credentials>): void;
+  refreshAccessToken(): Promise<{ credentials: Credentials; res: Response }>;
   refreshAccessToken(callback?: TokenCallback<Credentials>) {
     const result = this.refreshAccessTokenAsync();
     if (!callback) return result;

@@ -65,3 +65,8 @@ it("starts and stops a webhook", async () => {
     { id: "channel", resourceId: "resource" },
   ]);
 });
+
+it("does not yield an uncached 304 as a final page", async () => {
+  const iterator = paginate(async () => ({ status: 304, data: { nextPageToken: undefined } }));
+  await expect(iterator.next()).rejects.toThrow("304");
+});

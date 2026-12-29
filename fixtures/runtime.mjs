@@ -22,6 +22,7 @@ export async function check() {
 export default {
   async fetch() {
     await checkTokenExchange();
+    await checkMultipart();
     return new Response(await check());
   },
 };
@@ -72,4 +73,42 @@ async function signedClient() {
       return Response.json({ access_token: "synthetic", expires_in: 3600 });
     },
   });
+}
+
+async function checkMultipart() {
+  let cancelled = false;
+  const drive = google.drive({
+    version: "v3",
+    fetch: async (url, init) => {
+      const request = new Request(url, init);
+      if (url.searchParams.get("fields") === "id") {
+        const reader = request.body.getReader();
+        await reader.read();
+        const pending = reader.read();
+        await reader.cancel("stop");
+        await pending;
+      } else {
+        const text = await request.text();
+        if (!text.includes('"name":"sample"') || !text.includes("\r\n\r\npayload\r\n--"))
+          throw Error("Invalid multipart upload");
+      }
+      return Response.json({});
+    },
+  });
+  const source = new ReadableStream({
+    start(c) {
+      c.enqueue(new TextEncoder().encode("payload"));
+      c.close();
+    },
+  });
+  const requestBody = { name: "sample" };
+  await drive.files.create({ requestBody, media: { body: source } });
+  if (source.locked) throw Error("Upload source still locked");
+  const pending = new ReadableStream({
+    cancel() {
+      cancelled = true;
+    },
+  });
+  await drive.files.create({ fields: "id", requestBody, media: { body: pending } });
+  if (!cancelled || pending.locked) throw Error("Upload cancellation failed");
 }

@@ -204,3 +204,17 @@ it("forwards multipart cancellation and releases the source during a pending rea
   expect(cancel).toHaveBeenCalledWith("stop");
   expect(source.locked).toBe(false);
 });
+
+it("rejects locked upload streams before sending metadata", async () => {
+  const fetcher = vi.fn();
+  const body = new ReadableStream<Uint8Array>();
+  const reader = body.getReader();
+  try {
+    await expect(
+      files(fetcher).create({ requestBody: { name: "test" }, media: { body } }),
+    ).rejects.toThrow("locked");
+    expect(fetcher).not.toHaveBeenCalled();
+  } finally {
+    reader.releaseLock();
+  }
+});

@@ -36,8 +36,8 @@ export class JWT extends OAuth2Client {
     this.config = config;
   }
 
-  authorize(): Promise<Credentials>;
   authorize(callback: (err: Error | null, result?: Credentials) => void): void;
+  authorize(): Promise<Credentials>;
   authorize(callback?: (err: Error | null, result?: Credentials) => void) {
     const result = this.authorizeAsync();
     if (!callback) return result;
