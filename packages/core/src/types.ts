@@ -80,13 +80,24 @@ type Result<T, R> = R extends keyof ResponseTypes ? ResponseTypes[R] : T;
 
 type MethodParams<P> = {} extends P ? P | undefined : P;
 
-export interface Method<P, T> {
+declare const strictMethod: unique symbol;
+
+/** Require each method's Discovery parameters at the call site. */
+export type StrictClient<T> = {
+  [K in keyof T]: T[K] extends { readonly [strictMethod]?: infer M } ? M : StrictClient<T[K]>;
+};
+
+export interface Method<P, T, Keys extends keyof P = never> extends Calls<P, T> {
+  readonly [strictMethod]?: Calls<P & Required<Pick<P, Keys>>, T>;
+}
+
+interface Calls<P, T> {
+  (params: MethodParams<P>, callback: BodyResponseCallback<T>): void;
   <R extends RequestOptions["responseType"] = "json">(
     params: MethodParams<P>,
     options?: RequestOptions & { responseType?: R },
   ): Promise<ApiResponse<Result<T, R>>>;
   (...args: {} extends P ? [] : never): Promise<ApiResponse<T>>;
-  (params: MethodParams<P>, callback: BodyResponseCallback<T>): void;
   <R extends RequestOptions["responseType"] = "json">(
     params: MethodParams<P>,
     options: RequestOptions & { responseType?: R },

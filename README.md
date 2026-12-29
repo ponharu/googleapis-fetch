@@ -86,6 +86,37 @@ refresh tokens, service accounts and API keys. A string passed directly as `auth
 Compare generated requests in the [route matrix](docs/matrix.md). The [compatibility guide](docs/compatibility.md)
 explains which behaviors have been compared with the Google Node.js clients.
 
+## Check required parameters in TypeScript
+
+Import `StrictClient` from the same package as your service. Annotate the service instance
+to require the path and query parameters marked required by the pinned Discovery document.
+
+```ts
+import { google, type StrictClient } from "googleapis-fetch";
+
+const client = google.calendar("v3");
+const calendar: StrictClient<typeof client> = client;
+
+await calendar.events.get({ calendarId: "primary", eventId: "event" });
+// TypeScript rejects calendar.events.get({ calendarId: "primary" }) without eventId.
+```
+
+Standalone packages export the same type. Methods with no required parameters still accept
+calls with no arguments or just a callback.
+
+```ts
+import { drive, type StrictClient } from "@ponharu/googleapis-fetch-drive";
+
+const client = drive("v3");
+const api: StrictClient<typeof client> = client;
+await api.files.list();
+```
+
+This annotation has no runtime cost. It checks the first argument even if you supply defaults
+through `params`. Keep the default client type when relying on those defaults. At runtime the
+client still checks for missing or null parameters after merging defaults. Validate dynamic
+input and request bodies separately. Google enforces service-specific constraints.
+
 ## Request behavior
 
 - Pass path and query parameters in the first argument and JSON payloads under `requestBody`.
