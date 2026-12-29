@@ -40,6 +40,8 @@ export const CodeChallengeMethod = { Plain: "plain", S256: "S256" } as const;
 export type CodeChallengeMethod = (typeof CodeChallengeMethod)[keyof typeof CodeChallengeMethod];
 
 export class OAuth2Error extends Error {
+  readonly response: { status: number; data: { error: string; error_description?: string } };
+
   constructor(
     readonly error: string,
     readonly status: number,
@@ -47,6 +49,7 @@ export class OAuth2Error extends Error {
   ) {
     super(error_description ? error + ": " + error_description : error);
     this.name = "OAuth2Error";
+    this.response = { status, data: { error, error_description } };
   }
 }
 
@@ -185,9 +188,9 @@ export class OAuth2Client {
       .catch(() => null);
     if (!res.ok || data?.error || typeof data?.access_token !== "string" || !data.access_token) {
       throw new OAuth2Error(
-        data?.error ?? "invalid_token_response",
+        typeof data?.error === "string" && data.error ? data.error : "invalid_token_response",
         res.status,
-        data?.error_description,
+        typeof data?.error_description === "string" ? data.error_description : undefined,
       );
     }
     const { expires_in, ...tokens } = data;

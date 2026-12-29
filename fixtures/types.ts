@@ -1,9 +1,12 @@
-import { GoogleApis, drive_v3, type sheets_v4, type gmail_v1 } from "googleapis";
+import { Auth, GoogleApis, drive_v3, type sheets_v4, type gmail_v1 } from "googleapis";
 import { calendar_v3 } from "@googleapis/calendar";
 
 // Compile only. Both clients must accept the same constructors, overloads and schema fields.
 export async function checkTypes(rootUrl: string) {
-  const client = new GoogleApis({ rootUrl });
+  const auth = new Auth.OAuth2Client();
+  const credentials: Auth.Credentials = { access_token: "synthetic" };
+  auth.setCredentials(credentials);
+  const client = new GoogleApis({ rootUrl, auth });
   const drive = new drive_v3.Drive({ rootUrl });
   const calendar = new calendar_v3.Calendar({ rootUrl });
   const request: drive_v3.Params$Resource$Files$Create = {

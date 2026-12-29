@@ -1,4 +1,4 @@
-import { test, expect } from "vitest";
+import { test, expect, vi } from "vitest";
 import { google, GoogleApis, auth, type calendar_v3 } from "../src/index.js";
 import { recordRequests } from "../../../test/record-requests.js";
 test("aggregate factories keep their own defaults and accept local overrides", async () => {
@@ -58,4 +58,31 @@ test("undefined service options inherit live global options", async () => {
   api.options({ fetch, auth: "second" });
   await drive.files.list();
   expect(calls[1].url.searchParams.get("key")).toBe("second");
+});
+
+test("exports the shared auth constructors and structured token failures", async () => {
+  const { Auth } = await import("../src/index.js");
+  expect(Auth.OAuth2Client).toBe(google.auth.OAuth2);
+  expect(Auth.JWT).toBe(google.auth.JWT);
+  expect(Auth.GoogleAuth).toBe(google.auth.GoogleAuth);
+  const client = new Auth.OAuth2Client({
+    fetch: vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json(
+        {
+          error: "invalid_grant",
+          error_description: "Expired",
+          extra: "ignored",
+        },
+        { status: 400 },
+      ),
+    ),
+  });
+  const error = await client.getToken("code").catch((e: unknown) => e);
+  expect(error).toBeInstanceOf(Auth.OAuth2Error);
+  if (!(error instanceof Auth.OAuth2Error)) throw error;
+  expect(error.response).toEqual({
+    status: 400,
+    data: { error: "invalid_grant", error_description: "Expired" },
+  });
+  expect(error.error).toBe("invalid_grant");
 });
