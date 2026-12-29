@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { build } from "esbuild";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { manifest, packages } from "./packages.js";
@@ -41,7 +42,7 @@ for (const name of packages) {
   const expected = manifest(name, parts.length > 1);
   const file = `${dir}/package.json`;
   if (write) writeFileSync(file, JSON.stringify(expected, null, 2) + "\n");
-  if (JSON.stringify(JSON.parse(readFileSync(file, "utf8"))) !== JSON.stringify(expected))
+  if (!isDeepStrictEqual(JSON.parse(readFileSync(file, "utf8")), expected))
     throw Error(`Manifest mismatch: ${file}`);
   const dist = `${dir}/dist`;
   rmSync(dist, { recursive: true, force: true });

@@ -1,0 +1,100 @@
+import { upload } from "./upload.js";
+import { send } from "./response.js";
+import type {
+  ClientOptions,
+  MethodConfig,
+  RequestOptions,
+  StandardParameters,
+  MediaUpload,
+} from "./types.js";
+
+type Params = StandardParameters & Record<string, unknown> & { media?: MediaUpload };
+
+export async function request(
+  method: MethodConfig,
+  defaults: ClientOptions,
+  input: Params,
+  options: RequestOptions,
+) {
+  const settings: RequestOptions = {
+    ...defaults,
+    ...Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined)),
+  };
+  const signal = requestSignal(settings);
+  signal?.throwIfAborted();
+  const {
+    requestBody,
+    media,
+    auth = settings.auth,
+    ...params
+  } = { ...defaults.params, ...options.params, ...input };
+  for (const name of method.required ?? []) {
+    if (params[name] == null) throw new TypeError("Missing required parameter: " + name);
+  }
+  const template = media ? method.mediaUpload : method.path;
+  if (template === undefined) throw new TypeError("Method does not support media uploads");
+  const url = buildUrl(settings.rootUrl!, template, params);
+  const headers = new Headers(defaults.headers);
+  new Headers(options.headers).forEach((value, name) => headers.set(name, value));
+  if (typeof auth === "string") {
+    url.searchParams.set("key", auth);
+  } else if (auth) {
+    const credentials = await withSignal(auth.getRequestHeaders(url), signal);
+    signal?.throwIfAborted();
+    credentials.forEach((value, name) => headers.set(name, value));
+  }
+  const init: RequestInit & { duplex?: "half" } = { method: method.httpMethod, headers, signal };
+  if (media) {
+    init.body = upload(media, requestBody, url, headers);
+    if (init.body instanceof ReadableStream) init.duplex = "half";
+  } else if (requestBody !== undefined) {
+    if (!headers.has("content-type")) headers.set("content-type", "application/json");
+    init.body = JSON.stringify(requestBody);
+  }
+  return send(url, init, settings);
+}
+
+function requestSignal({ signal, timeout }: RequestOptions) {
+  if (!timeout) return signal;
+  const deadline = AbortSignal.timeout(timeout);
+  return signal ? AbortSignal.any([signal, deadline]) : deadline;
+}
+
+function buildUrl(root: string, template: string, params: Record<string, unknown>) {
+  const used = new Set<string>();
+  const path = template.replace(/\{(\+)?([^}]+)\}/g, (_, reserved, name: string) => {
+    const value = params[name];
+    if (value == null || value === "") throw new TypeError("Missing path parameter: " + name);
+    used.add(name);
+    if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean")
+      throw new TypeError("Invalid path parameter: " + name);
+    const parts = reserved ? String(value).split("/") : [String(value)];
+    if (parts.some((part) => part === "." || part === ".."))
+      throw new TypeError("Invalid path segment: " + name);
+    return parts.map(encodeURIComponent).join("/");
+  });
+  const url = new URL(root);
+  url.pathname = url.pathname.replace(/\/$/, "") + "/" + path.replace(/^\//, "");
+  for (const [name, value] of Object.entries(params)) {
+    if (used.has(name) || value == null) continue;
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (item != null) url.searchParams.append(name, String(item));
+    }
+  }
+  return url;
+}
+
+async function withSignal<T>(pending: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return pending;
+  signal.throwIfAborted();
+  let cancel: () => void;
+  const aborted = new Promise<never>((_, reject) => {
+    cancel = () => reject(signal.reason);
+    signal.addEventListener("abort", cancel, { once: true });
+  });
+  try {
+    return await Promise.race([pending, aborted]);
+  } finally {
+    signal.removeEventListener("abort", cancel!);
+  }
+}
