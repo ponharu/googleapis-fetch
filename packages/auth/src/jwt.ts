@@ -1,4 +1,10 @@
-import { OAuth2Client, base64url, tokenEndpoint, type OAuth2ClientOptions } from "./oauth2.js";
+import {
+  OAuth2Client,
+  base64url,
+  tokenEndpoint,
+  type Credentials,
+  type OAuth2ClientOptions,
+} from "./oauth2.js";
 
 export interface JWTOptions extends OAuth2ClientOptions {
   email?: string;
@@ -30,7 +36,15 @@ export class JWT extends OAuth2Client {
     this.config = config;
   }
 
-  async authorize() {
+  authorize(): Promise<Credentials>;
+  authorize(callback: (err: Error | null, result?: Credentials) => void): void;
+  authorize(callback?: (err: Error | null, result?: Credentials) => void) {
+    const result = this.authorizeAsync();
+    if (!callback) return result;
+    void result.then((credentials) => callback(null, credentials), callback);
+  }
+
+  private async authorizeAsync() {
     await this.getAccessToken();
     return this.credentials;
   }

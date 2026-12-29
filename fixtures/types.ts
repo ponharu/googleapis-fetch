@@ -45,3 +45,18 @@ export async function checkTypes(rootUrl: string) {
   const text: string | null | undefined = result.data.updatedCells;
   return { name, cells, text, token: settings.data.nextPageToken };
 }
+
+export function checkAuthCallbacks(client: Auth.OAuth2Client, jwt: Auth.JWT) {
+  client.getToken("code", (error, tokens) => {
+    if (!error && tokens) client.setCredentials(tokens);
+  });
+  client.refreshAccessToken((error, credentials) => {
+    if (!error) return credentials?.access_token;
+  });
+  client.getAccessToken((error, token) => {
+    if (!error) return token?.toUpperCase();
+  });
+  jwt.authorize((error, credentials) => {
+    if (!error) return credentials?.expiry_date;
+  });
+}

@@ -15,6 +15,10 @@ To detect a revoked grant, check `error instanceof Auth.OAuth2Error` and
 `error.response.data.error === "invalid_grant"`. The response includes the status and OAuth
 error fields only. The same values are available directly on the error.
 
+`OAuth2Client.getToken`, `refreshAccessToken`, `getAccessToken` and `JWT.authorize` accept an
+error-first callback as the last argument. Omit the callback to receive a promise. A token
+exchange returns a Fetch `Response` on success. On failure, read OAuth details from the error.
+
 ## User consent
 
 Create a separate client for each user. Save the verifier and a fresh random state in the user's
