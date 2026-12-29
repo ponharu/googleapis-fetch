@@ -51,14 +51,14 @@ export async function listEvents(accessToken: string) {
 With the aggregate alias, import `{ google }` from `googleapis` and use `new google.auth.OAuth2()`
 and `google.calendar({ version: "v3", auth: user })`.
 
-| Existing dependency                               | Migration check                                                                                                                            |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Automatic credential discovery or a key file path | Load trusted credentials in the application and provide them to [GoogleAuth](auth.md). External account credentials are unsupported.       |
-| Bearer token                                      | Set OAuth credentials as above. A string in `auth` goes into the URL as an API key. Configure refresh credentials for long-lived sessions. |
-| Node.js HTTP agent or transport interceptors      | Pass a custom `fetch(url, init)` function to the service. Check proxy and timeout behavior separately.                                     |
-| Node.js streams                                   | Supply Web streams for streaming uploads. A download with `responseType: "stream"` returns a Web `ReadableStream` or `null` in `data`.     |
-| Response headers and HTTP error classes           | Read headers with `headers.get(name)`. Check HTTP status and response data instead of relying on a Gaxios class identity.                  |
-| Application retries                               | Review bodyless GET and HEAD retries. Set `retry: false` if another layer owns retries.                                                    |
+| Existing dependency                               | Migration check                                                                                                                                                 |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Automatic credential discovery or a key file path | Load trusted credentials in the application and provide them to [GoogleAuth](auth.md). External account credentials are unsupported.                            |
+| Bearer token                                      | Set OAuth credentials as above. A string in `auth` goes into the URL as an API key. Configure refresh credentials for long-lived sessions.                      |
+| Node.js HTTP agent or transport interceptors      | Pass a custom `fetch(url, init)` function to the service. Check proxy and timeout behavior separately.                                                          |
+| Node.js streams                                   | Uploads accept Web streams or async iterables of bytes or strings. A download with `responseType: "stream"` returns a Web `ReadableStream` or `null` in `data`. |
+| Response headers and HTTP error classes           | Read headers with `headers.get(name)`. Check HTTP status and response data instead of relying on a Gaxios class identity.                                       |
+| Application retries                               | Review bodyless GET and HEAD retries. Set `retry: false` if another layer owns retries.                                                                         |
 
 ## 4. Verify and roll back
 

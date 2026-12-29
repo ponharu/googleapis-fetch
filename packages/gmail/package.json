@@ -20,14 +20,24 @@
   "types": "./dist/types/gmail/src/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/types/gmail/src/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/types/gmail/src/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/gmail/src/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./helpers": {
-      "types": "./dist/types/gmail/src/helpers.d.ts",
-      "import": "./dist/helpers.js",
-      "require": "./dist/helpers.cjs"
+      "import": {
+        "types": "./dist/types/gmail/src/helpers.d.ts",
+        "default": "./dist/helpers.js"
+      },
+      "require": {
+        "types": "./dist/types/gmail/src/helpers.d.cts",
+        "default": "./dist/helpers.cjs"
+      }
     },
     "./package.json": "./package.json"
   },

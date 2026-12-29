@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import { expect, it, vi } from "vitest";
 import { createService, type ClientOptions, type Method, type MediaUpload } from "../src/index.js";
 
@@ -68,3 +69,42 @@ it("uses a Blob for multipart requests when the source is buffered", async () =>
   });
   await client.create({ media: { body: bytes }, requestBody: { name: "file" } });
 });
+
+it("uses the response MIME type when downloading media without an explicit type", async () => {
+  const text = '{"count":3}';
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(
+      new Response(bytes, { headers: { "Content-Type": "application/octet-stream" } }),
+    )
+    .mockResolvedValueOnce(
+      new Response(text, { headers: { "Content-Type": "text/plain; charset=UTF-8" } }),
+    )
+    .mockResolvedValueOnce(new Response(new TextEncoder().encode(text)))
+    .mockResolvedValueOnce(Response.json({ count: 3 }));
+  const client = files(fetcher);
+  const download = async () => (await client.get({ alt: "media" })).data;
+  const blob = await download();
+  expect(blob).toBeInstanceOf(Blob);
+  expect(new Uint8Array(await (blob as Blob).arrayBuffer())).toEqual(bytes);
+  expect(await download()).toBe(text);
+  expect(await download()).toBe(text);
+  expect(await download()).toEqual({ count: 3 });
+});
+
+it.each([false, true])(
+  "streams Node readable chunks without coercion (multipart %s)",
+  async (multipart) => {
+    const client = files(async (url, init) => {
+      expect(url.searchParams.get("uploadType")).toBe(multipart ? "multipart" : "media");
+      expect(init).toMatchObject({ duplex: "half" });
+      const data = Buffer.from(await new Response(init.body).arrayBuffer());
+      expect(data.includes(Buffer.concat([Buffer.from("abc"), bytes]))).toBe(true);
+      return Response.json({});
+    });
+    await client.create({
+      media: { body: Readable.from(["abc", Buffer.from(bytes)]) },
+      requestBody: multipart ? { name: "file" } : undefined,
+    });
+  },
+);
