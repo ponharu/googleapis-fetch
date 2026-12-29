@@ -68,7 +68,7 @@ Pass credentials to each factory or request before accessing private data. Alrea
 | Tasks    | v1      | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
 
 [API coverage](docs/coverage.md) lists the pinned Discovery revisions and generated routes.
-Generated methods tell you which calls are available. The [compatibility guide](docs/compatibility.md)
+Compare generated requests in the [route matrix](docs/matrix.md). The [compatibility guide](docs/compatibility.md)
 explains which behaviors have been compared with the Google Node.js clients.
 
 ## Request behavior
