@@ -67,3 +67,17 @@ A tag can exist before npm accepts the tarball.
 - If the published bytes are incorrect, preserve the released version and publish a
   corrective change with a new version. Resolve any tag or ownership discrepancy
   before resuming automation.
+
+## Verify npm publication
+
+After the publish job, a separate read-only job checks the stable tags at the workflow commit.
+It also applies the release path rules to identify packages that should have received a tag.
+A run superseded by a newer main commit can report missing tags. Check the following run
+for the outstanding packages before taking any recovery action.
+
+The check compares the exact npm version, source commit, provenance metadata, runtime
+dependencies, downloaded tarball integrity and `latest`. Registry mismatches are retried
+at 30-second intervals up to 20 times. The job summary distinguishes a delayed tag from
+a missing version. If a published version is correct but `latest` differs, inspect
+`npm view <name> dist-tags` and subsequent releases before correcting the tag. Rerun only
+the verification job to check propagation. The check never publishes or changes tags.

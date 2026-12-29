@@ -1,5 +1,6 @@
 import { google } from "../packages/googleapis-fetch/dist/index.js";
 export async function check() {
+  await checkSharedRefresh();
   const auth = await signedClient();
   let calls = 0;
   const client = google.calendar({
@@ -111,4 +112,59 @@ async function checkMultipart() {
   });
   await drive.files.create({ fields: "id", requestBody, media: { body: pending } });
   if (!cancelled || pending.locked) throw Error("Upload cancellation failed");
+}
+
+async function checkSharedRefresh() {
+  let refreshes = 0;
+  let initial = 0;
+  let replayed = 0;
+  const exchange = deferred();
+  const started = deferred();
+  const late = deferred();
+  const auth = new google.auth.OAuth2({
+    fetch: async () => {
+      refreshes++;
+      started.resolve();
+      await exchange.promise;
+      return Response.json({ access_token: "renewed", expires_in: 3600 });
+    },
+  });
+  auth.setCredentials({ access_token: "old", refresh_token: "synthetic" });
+  const drive = google.drive({
+    version: "v3",
+    auth,
+    fetch: async (url, init) => {
+      if (init.headers.get("authorization") === "Bearer renewed") {
+        replayed++;
+        return Response.json({ files: [] });
+      }
+      initial++;
+      if (url.searchParams.get("q") === "late") await late.promise;
+      return Response.json({ error: { message: "expired" } }, { status: 401 });
+    },
+  });
+  const controller = new AbortController();
+  const cancelled = drive.files.list({}, { signal: controller.signal }).then(
+    () => false,
+    () => controller.signal.aborted,
+  );
+  const active = drive.files.list();
+  const delayed = drive.files.list({ q: "late" });
+  await started.promise;
+  controller.abort();
+  if (!(await cancelled)) throw Error("Cancelled caller did not stop");
+  exchange.resolve();
+  await active;
+  late.resolve();
+  await delayed;
+  if (refreshes !== 1 || initial !== 3 || replayed !== 2)
+    throw Error("Unexpected shared refresh counts");
+}
+
+function deferred() {
+  let resolve;
+  const promise = new Promise((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
 }

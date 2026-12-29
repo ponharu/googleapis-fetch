@@ -1,0 +1,64 @@
+import { Auth, type Common, google } from "googleapis";
+import {
+  calendar,
+  type calendar_v3,
+  type BodyResponseCallback,
+  type GlobalOptions,
+  type MethodOptions,
+  type StreamMethodOptions,
+} from "@googleapis/calendar";
+
+// Both clients must type-check this file without type assertions or diagnostic suppression.
+type NotAny<T> = 0 extends 1 & T ? false : true;
+
+export async function readEvent(auth: Auth.OAuth2Client) {
+  const defaults: GlobalOptions = { auth, timeout: 5000 };
+  const api = calendar({ ...defaults, version: "v3" });
+  const options: MethodOptions = { validateStatus: (status) => status === 200 || status === 304 };
+  const params = { calendarId: "primary", eventId: "event" };
+  const callback: BodyResponseCallback<calendar_v3.Schema$Event> = (error, response) => {
+    if (error) return;
+    response?.data.summary?.toUpperCase();
+  };
+  api.events.get(params, callback);
+  const event = await api.events.get(params, { timeout: options.timeout });
+  const typed: NotAny<typeof event.data> = true;
+  const summary: string | null | undefined = event.data.summary;
+  return { typed, summary };
+}
+
+export async function readFiles() {
+  const options: Common.MethodOptions = {
+    timeout: 1000,
+    validateStatus: (status) => status === 200,
+  };
+  const client = google.drive("v3");
+  const list = await client.files.list({}, options);
+  const stream: StreamMethodOptions = { responseType: "stream" };
+  const file = await client.files.get({ fileId: "item", alt: "media" }, stream);
+  const typed: NotAny<typeof list.data> = true;
+  return { typed, files: list.data.files, status: file.status };
+}
+
+export async function tokens(client: Auth.OAuth2Client, token: string) {
+  const info = await client.getTokenInfo(token);
+  const typed: NotAny<typeof info> = true;
+  const scopes: string[] = info.scopes;
+  const expiry: number = info.expiry_date;
+  const status: number = (await client.revokeToken(token)).status;
+  return { typed, scopes, expiry, status };
+}
+
+export async function credentials() {
+  const client = await google.auth.getClient({
+    credentials: {
+      type: "authorized_user",
+      client_id: "example",
+      client_secret: "synthetic",
+      refresh_token: "synthetic",
+    },
+  });
+  const typed: NotAny<typeof client> = true;
+  const headers = await client.getRequestHeaders();
+  return { typed, headers };
+}

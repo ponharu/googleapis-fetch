@@ -13,6 +13,7 @@ import { join, resolve } from "node:path";
 const cwd = mkdtempSync(join(tmpdir(), "client-check-"));
 try {
   const dependencies = {};
+  const direct = {};
   const imports = [];
   const namespace = [];
   for (const dir of readdirSync("packages")) {
@@ -42,6 +43,7 @@ try {
     }
     const alias = dir === "googleapis-fetch" ? "googleapis" : "@googleapis/" + dir;
     dependencies[alias] = "file:./" + info.filename;
+    direct[pkg.name] = dependencies[alias];
     for (const sub of Object.keys(pkg.exports)) {
       if (sub === "./package.json") continue;
       const key = alias + sub.slice(1);
@@ -52,7 +54,7 @@ try {
   assert.equal(Object.keys(dependencies).length, 12);
   writeFileSync(
     join(cwd, "package.json"),
-    JSON.stringify({ type: "module", private: true, dependencies }),
+    JSON.stringify({ type: "module", private: true, dependencies: { ...dependencies, ...direct } }),
   );
   execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund"], {
     cwd,
@@ -66,6 +68,11 @@ try {
       .join("\n");
     execFileSync(process.execPath, ["--input-type=" + type, "-e", code], { cwd, stdio: "inherit" });
   }
+  const migration = readFileSync("fixtures/migration.ts", "utf8")
+    .replaceAll('from "googleapis"', 'from "googleapis-fetch"')
+    .replaceAll('from "@googleapis/calendar"', 'from "@ponharu/googleapis-fetch-calendar"');
+  writeFileSync(join(cwd, "migration.ts"), migration);
+  writeFileSync(join(cwd, "migration.cts"), migration);
   copyFileSync("fixtures/consumer.ts", join(cwd, "consumer.ts"));
   copyFileSync("fixtures/strict.ts", join(cwd, "strict.ts"));
   copyFileSync("fixtures/strict.ts", join(cwd, "strict.cts"));
@@ -83,7 +90,17 @@ try {
   writeFileSync(join(cwd, "entry.cts"), namespace.join("\n"));
   execFileSync(
     resolve("node_modules/.bin/tsc"),
-    ["--noEmit", "--strict", "--target", "ES2022", "--module", "Node16", "entry.cts", "strict.cts"],
+    [
+      "--noEmit",
+      "--strict",
+      "--target",
+      "ES2022",
+      "--module",
+      "Node16",
+      "entry.cts",
+      "strict.cts",
+      "migration.cts",
+    ],
     { cwd, stdio: "inherit" },
   );
   execFileSync(
@@ -99,6 +116,7 @@ try {
       "NodeNext",
       "entry.ts",
       "consumer.ts",
+      "migration.ts",
       "strict.ts",
       "required.ts",
     ],

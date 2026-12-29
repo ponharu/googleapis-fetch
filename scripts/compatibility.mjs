@@ -56,7 +56,7 @@ try {
 async function run(name, aliases) {
   const dir = resolve(root, name);
   mkdirSync(dir, { recursive: true });
-  const files = ["consumer.ts", "types.ts"];
+  const files = ["consumer.ts", "types.ts", "migration.ts"];
   for (const file of files) copyFileSync("fixtures/" + file, dir + "/" + file);
   const paths = Object.fromEntries(
     Object.entries(aliases).map(([key, path]) => [key, [resolve(path)]]),
