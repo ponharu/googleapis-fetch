@@ -92,6 +92,13 @@ function delay(ms: number, signal?: AbortSignal | null) {
 async function read(response: Response, type: RequestOptions["responseType"]): Promise<unknown> {
   if (response.ok) {
     switch (type) {
+      case undefined: {
+        if (response.body === null) return undefined;
+        const mime = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+        if (!mime || mime.startsWith("text/")) return response.text();
+        if (mime !== "application/json" && !mime.endsWith("+json")) return response.blob();
+        break;
+      }
       case "stream":
         return response.body;
       case "text":

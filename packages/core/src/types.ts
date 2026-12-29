@@ -22,7 +22,7 @@ export interface StandardParameters {
 
 export interface MediaUpload {
   mimeType?: string;
-  body: BlobPart | ReadableStream<Uint8Array>;
+  body: BlobPart | ReadableStream<Uint8Array> | AsyncIterable<Uint8Array | string>;
 }
 
 export interface MethodConfig {

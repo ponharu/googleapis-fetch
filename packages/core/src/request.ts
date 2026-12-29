@@ -23,11 +23,22 @@ export async function request(
   const signal = requestSignal(settings);
   signal?.throwIfAborted();
   const {
-    requestBody,
+    requestBody: body,
     media,
     auth = settings.auth,
     ...params
   } = { ...defaults.params, ...options.params, ...input };
+  let requestBody = body;
+  if (
+    body === undefined &&
+    params.resource !== null &&
+    typeof params.resource === "object" &&
+    !method.required?.includes("resource") &&
+    !["GET", "HEAD"].includes(method.httpMethod)
+  ) {
+    requestBody = params.resource;
+    delete params.resource;
+  }
   for (const name of method.required ?? []) {
     if (params[name] == null) throw new TypeError("Missing required parameter: " + name);
   }

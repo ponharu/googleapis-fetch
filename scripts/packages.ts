@@ -47,9 +47,9 @@ export function manifest(name: string, helpers: boolean) {
   };
 }
 function entry(name: string, part: string) {
+  const declarations = `./dist/types/${name}/src/${part}`;
   return {
-    types: `./dist/types/${name}/src/${part}.d.ts`,
-    import: `./dist/${part}.js`,
-    require: `./dist/${part}.cjs`,
+    import: { types: declarations + ".d.ts", default: `./dist/${part}.js` },
+    require: { types: declarations + ".d.cts", default: `./dist/${part}.cjs` },
   };
 }

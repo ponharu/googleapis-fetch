@@ -1,6 +1,14 @@
 import { isDeepStrictEqual } from "node:util";
 import { build } from "esbuild";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  readdirSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { manifest, packages } from "./packages.js";
 import { spawnSync } from "node:child_process";
 
@@ -35,6 +43,7 @@ if (packages.length) {
     { stdio: "inherit" },
   );
   if (result.status !== 0) throw Error("Declaration emit failed");
+  emitCommonJSDeclarations();
 }
 for (const name of packages) {
   const dir = `packages/${name}`;
@@ -72,4 +81,17 @@ for (const name of packages) {
 }
 function entries(name: string) {
   return existsSync(`packages/${name}/src/helpers.ts`) ? ["index", "helpers"] : ["index"];
+}
+
+// Node16 resolves the declaration graph in the same module mode as its entry point.
+function emitCommonJSDeclarations() {
+  for (const file of readdirSync(types, { recursive: true, encoding: "utf8" })) {
+    if (!file.endsWith(".d.ts")) continue;
+    const path = `${types}/${file}`;
+    const body = readFileSync(path, "utf8").replace(
+      /((?:from\s+|import\()["']\.{1,2}\/[^"']+)\.js(["'])/g,
+      "$1.cjs$2",
+    );
+    writeFileSync(path.slice(0, -2) + "cts", body);
+  }
 }

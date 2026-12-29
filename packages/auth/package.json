@@ -21,9 +21,14 @@
   "types": "./dist/types/auth/src/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/types/auth/src/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/types/auth/src/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/auth/src/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./package.json": "./package.json"
   }

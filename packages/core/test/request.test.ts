@@ -126,3 +126,33 @@ it("reads updated defaults on each call for existing clients", async () => {
   auth = "second";
   expect((await client.list(undefined, { responseType: "text" })).data).toBe("second");
 });
+
+it("supports a legacy resource body without consuming named resource parameters", async () => {
+  const client = createService<{
+    insert: Method<{ resource: object }, unknown>;
+    update: Method<{ resource: string; requestBody?: object }, unknown>;
+  }>(
+    {
+      rootUrl: "https://api.example/",
+      methods: {
+        insert: { path: "items", httpMethod: "POST" },
+        update: { path: "items/{resource}", httpMethod: "PATCH", required: ["resource"] },
+      },
+    },
+    {
+      fetch: async (url, init) => Response.json({ url: url.href, body: init.body }),
+    },
+  );
+  const resource = { title: "new" };
+  expect((await client.insert({ resource })).data).toEqual({
+    url: "https://api.example/items",
+    body: JSON.stringify(resource),
+  });
+  expect((await client.update({ resource: "one" })).data).toEqual({
+    url: "https://api.example/items/one",
+  });
+  expect((await client.update({ resource: "one", requestBody: resource })).data).toEqual({
+    url: "https://api.example/items/one",
+    body: JSON.stringify(resource),
+  });
+});
