@@ -178,7 +178,7 @@ export class OAuth2Client {
 
   protected async exchange(body: URLSearchParams): Promise<{ tokens: Credentials; res: Response }> {
     const fetcher = this.options.fetch ?? globalThis.fetch;
-    const res = await fetcher(tokenEndpoint, { method: "POST", body, redirect: "error" });
+    const res = await fetcher(tokenEndpoint, { method: "POST", body, redirect: "manual" });
     const data = await res
       .clone()
       .json()
