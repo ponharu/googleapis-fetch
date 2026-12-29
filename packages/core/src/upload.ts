@@ -43,6 +43,7 @@ export function upload(
   }
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   let cancelled = false;
+  let finished = false;
   const encoder = new TextEncoder();
   return new ReadableStream<Uint8Array>({
     start(controller) {
@@ -54,6 +55,7 @@ export function upload(
         const chunk = await reader.read();
         if (cancelled) return;
         if (chunk.done) {
+          finished = true;
           reader.releaseLock();
           controller.enqueue(encoder.encode(suffix));
           controller.close();
@@ -66,6 +68,7 @@ export function upload(
       }
     },
     async cancel(reason) {
+      if (finished) return;
       cancelled = true;
       if (!reader) return body.cancel(reason);
       try {

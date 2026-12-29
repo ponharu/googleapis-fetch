@@ -218,3 +218,19 @@ it("rejects locked upload streams before sending metadata", async () => {
     reader.releaseLock();
   }
 });
+
+it("allows cancellation while the final multipart boundary is queued", async () => {
+  const source = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.close();
+    },
+  });
+  const client = files(async (_, init) => {
+    const reader = (init.body as ReadableStream).getReader();
+    await reader.read();
+    await vi.waitFor(() => expect(source.locked).toBe(false));
+    await reader.cancel();
+    return Response.json({});
+  });
+  await client.create({ requestBody: { name: "test" }, media: { body: source } });
+});
