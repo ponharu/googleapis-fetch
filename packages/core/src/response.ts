@@ -51,7 +51,10 @@ export async function send(
       attempt++;
       continue;
     }
-    signal?.throwIfAborted();
+    if (signal?.aborted) {
+      void response.body?.cancel().catch(() => undefined);
+      throw signal.reason;
+    }
     const { headers, status, statusText } = response;
     let accepted: boolean;
     try {
@@ -64,8 +67,18 @@ export async function send(
       throw cause;
     }
     if (accepted) {
-      const data = await read(response, options.responseType);
-      return { data, headers, status, statusText, config };
+      const buffered =
+        options.responseType !== "stream" && !response.bodyUsed && !response.body?.locked;
+      try {
+        const data = await read(buffered ? abortable(response) : response, options.responseType);
+        return { data, headers, status, statusText, config };
+      } catch (error) {
+        signal?.throwIfAborted();
+        if (!buffered || !response.ok || attempt >= retries || !(error instanceof TypeError))
+          throw error;
+        await delay(backoff(attempt++, options), signal);
+        continue;
+      }
     }
     if (attempt < retries && [408, 429, 500, 502, 503, 504].includes(status)) {
       const wait = retryAfter(response.headers) ?? backoff(attempt, options);
@@ -82,14 +95,17 @@ export async function send(
       try {
         refreshed = await recover();
       } catch (cause) {
-        signal?.throwIfAborted();
-        if (status === 401) {
+        if (signal?.aborted || status === 401) {
           void response.body?.cancel().catch(() => undefined);
+          signal?.throwIfAborted();
           throw cause;
         }
         failure = { cause };
       }
-      signal?.throwIfAborted();
+      if (signal?.aborted) {
+        void response.body?.cancel().catch(() => undefined);
+        throw signal.reason;
+      }
       if (refreshed) {
         recover = undefined;
         init = { ...init, headers: refreshed };
@@ -97,8 +113,30 @@ export async function send(
         continue;
       }
     }
-    const data = await readPayload(response);
+    const data = await readPayload(abortable(response));
     throw new ApiError({ data, headers, status, statusText, config }, failure);
+  }
+
+  function abortable(response: Response) {
+    const signal = init.signal;
+    if (!options.fetch || !signal || !response.body) return response;
+    // Injected transports may ignore init.signal. Propagate cancellation to their source.
+    const reader = response.body.getReader();
+    const cancel = () => void reader.cancel(signal.reason).catch(() => undefined);
+    signal.addEventListener("abort", cancel, { once: true });
+    const body = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        const chunk = await reader.read();
+        if (!chunk.done) return controller.enqueue(chunk.value);
+        controller.close();
+      },
+      cancel(reason) {
+        return reader.cancel(reason);
+      },
+    });
+    const cleanup = () => signal.removeEventListener("abort", cancel);
+    void reader.closed.then(cleanup, cleanup);
+    return new Response(body, { headers: response.headers, status: response.status });
   }
 }
 

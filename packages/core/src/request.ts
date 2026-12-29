@@ -80,7 +80,8 @@ export async function request(
     if (!headers.has("content-type")) headers.set("content-type", "application/json");
     init.body = JSON.stringify(requestBody);
   }
-  return send(url, init, settings, recover);
+  const result = send(url, init, settings, recover);
+  return signal ? withSignal(result, signal) : result;
 }
 
 function requestSignal({ signal, timeout }: RequestOptions) {
@@ -116,14 +117,14 @@ function buildUrl(root: string, template: string, params: Record<string, unknown
 
 async function withSignal<T>(pending: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return pending;
-  signal.throwIfAborted();
   let cancel: () => void;
   const aborted = new Promise<never>((_, reject) => {
     cancel = () => reject(signal.reason);
-    signal.addEventListener("abort", cancel, { once: true });
+    if (signal.aborted) cancel();
+    else signal.addEventListener("abort", cancel, { once: true });
   });
   try {
-    return await Promise.race([pending, aborted]);
+    return await Promise.race([aborted, pending]);
   } finally {
     signal.removeEventListener("abort", cancel!);
   }

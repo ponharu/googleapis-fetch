@@ -246,10 +246,12 @@ it("aborts while waiting for recovery", async () => {
     queueMicrotask(() => controller.abort());
     return new Promise<Headers>(() => {});
   });
-  const fetcher = vi.fn(async () => new Response(null, { status: 403 }));
+  const cancel = vi.fn();
+  const fetcher = vi.fn(async () => new Response(new ReadableStream({ cancel }), { status: 403 }));
   await expect(
     service({ auth, fetch: fetcher, signal: controller.signal }).get(),
   ).rejects.toMatchObject({ name: "AbortError" });
+  await vi.waitFor(() => expect(cancel).toHaveBeenCalledOnce());
   expect(fetcher).toHaveBeenCalledOnce();
 });
 
@@ -262,4 +264,83 @@ function recoveringAuth() {
         new Headers({ authorization: "Bearer second" }),
     ),
   };
+}
+
+it("times out an uncooperative transport and discards its late response", async () => {
+  let finish!: (response: Response) => void;
+  const fetch = vi.fn(
+    () =>
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await expect(service({ fetch, timeout: 15 }).get()).rejects.toMatchObject({
+    name: "TimeoutError",
+  });
+  const cancel = vi.fn();
+  finish(new Response(new ReadableStream({ cancel })));
+  await vi.waitFor(() => expect(cancel).toHaveBeenCalledOnce());
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+it.each([200, 400])("aborts a stalled %i response body without retrying", async (status) => {
+  const cancel = vi.fn();
+  const fetch = vi.fn(async () => new Response(new ReadableStream({ cancel }), { status }));
+  await expect(service({ fetch, timeout: 20 }).get()).rejects.toMatchObject({
+    name: "TimeoutError",
+  });
+  await vi.waitFor(() => expect(cancel).toHaveBeenCalledOnce());
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+it.each(["json", "arraybuffer"] as const)(
+  "retries interrupted %s downloads within the original budget",
+  async (responseType) => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(broken())
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+    const result = await service({ fetch, retryConfig: { retry: 2, retryDelay: 0 } }).get(
+      {},
+      { responseType },
+    );
+    expect(result.data).toEqual(
+      responseType === "json" ? { ok: true } : new TextEncoder().encode('{"ok":true}').buffer,
+    );
+    expect(fetch).toHaveBeenCalledTimes(3);
+  },
+);
+
+it("excludes writes, rejected statuses, exhausted budgets and disabled retries", async () => {
+  for (const [method, status, retry] of [
+    ["create", 200, true],
+    ["get", 400, true],
+    ["get", 200, false],
+    ["get", 201, true],
+  ] as const) {
+    const fetch = vi.fn(async () => broken(status));
+    await expect(
+      service({ fetch, retry, retryConfig: { retry: 1, retryDelay: 0 } })[method](),
+    ).rejects.toThrow("interrupted");
+    expect(fetch).toHaveBeenCalledTimes(status === 201 ? 2 : 1);
+  }
+});
+
+it("leaves stream failures to the reader", async () => {
+  const fetch = vi.fn(async () => broken());
+  const response = await service({ fetch, timeout: 1000 }).get({}, { responseType: "stream" });
+  await expect(response.data!.getReader().read()).rejects.toThrow("interrupted");
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+function broken(status = 200) {
+  return new Response(
+    new ReadableStream({
+      start(controller) {
+        controller.error(new TypeError("interrupted"));
+      },
+    }),
+    { status },
+  );
 }
