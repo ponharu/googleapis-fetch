@@ -1,0 +1,99 @@
+{
+  "resources": {
+    "forms": {
+      "methods": {
+        "batchUpdate": {"httpMethod":"POST","path":"v1/forms/{formId}:batchUpdate","parameters":{"formId":{"type":"string","required":true}},"request":{"$ref":"BatchUpdateFormRequest"},"response":{"$ref":"BatchUpdateFormResponse"}},
+        "create": {"httpMethod":"POST","path":"v1/forms","parameters":{"unpublished":{"type":"boolean"}},"request":{"$ref":"Form"},"response":{"$ref":"Form"}},
+        "get": {"httpMethod":"GET","path":"v1/forms/{formId}","parameters":{"formId":{"type":"string","required":true}},"response":{"$ref":"Form"}},
+        "setPublishSettings": {"httpMethod":"POST","path":"v1/forms/{formId}:setPublishSettings","parameters":{"formId":{"type":"string","required":true}},"request":{"$ref":"SetPublishSettingsRequest"},"response":{"$ref":"SetPublishSettingsResponse"}}
+      },
+      "resources": {
+        "responses": {
+          "methods": {
+            "get": {"httpMethod":"GET","path":"v1/forms/{formId}/responses/{responseId}","parameters":{"formId":{"type":"string","required":true},"responseId":{"type":"string","required":true}},"response":{"$ref":"FormResponse"}},
+            "list": {"httpMethod":"GET","path":"v1/forms/{formId}/responses","parameters":{"filter":{"type":"string"},"formId":{"type":"string","required":true},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListFormResponsesResponse"}}
+          }
+        },
+        "watches": {
+          "methods": {
+            "create": {"httpMethod":"POST","path":"v1/forms/{formId}/watches","parameters":{"formId":{"type":"string","required":true}},"request":{"$ref":"CreateWatchRequest"},"response":{"$ref":"Watch"}},
+            "delete": {"httpMethod":"DELETE","path":"v1/forms/{formId}/watches/{watchId}","parameters":{"formId":{"type":"string","required":true},"watchId":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+            "list": {"httpMethod":"GET","path":"v1/forms/{formId}/watches","parameters":{"formId":{"type":"string","required":true}},"response":{"$ref":"ListWatchesResponse"}},
+            "renew": {"httpMethod":"POST","path":"v1/forms/{formId}/watches/{watchId}:renew","parameters":{"formId":{"type":"string","required":true},"watchId":{"type":"string","required":true}},"request":{"$ref":"RenewWatchRequest"},"response":{"$ref":"Watch"}}
+          }
+        }
+      }
+    }
+  },
+  "name": "forms",
+  "version": "v1",
+  "revision": "20261216",
+  "rootUrl": "https://forms.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "Answer": {"type":"object","properties":{"fileUploadAnswers":{"$ref":"FileUploadAnswers"},"grade":{"$ref":"Grade"},"questionId":{"type":"string"},"textAnswers":{"$ref":"TextAnswers"}}},
+    "BatchUpdateFormRequest": {"type":"object","properties":{"includeFormInResponse":{"type":"boolean"},"requests":{"type":"array","items":{"$ref":"Request"}},"writeControl":{"$ref":"WriteControl"}}},
+    "BatchUpdateFormResponse": {"type":"object","properties":{"form":{"$ref":"Form"},"replies":{"type":"array","items":{"$ref":"Response"}},"writeControl":{"$ref":"WriteControl"}}},
+    "ChoiceQuestion": {"type":"object","properties":{"options":{"type":"array","items":{"$ref":"Option"}},"shuffle":{"type":"boolean"},"type":{"type":"string"}}},
+    "CloudPubsubTopic": {"type":"object","properties":{"topicName":{"type":"string"}}},
+    "CorrectAnswer": {"type":"object","properties":{"value":{"type":"string"}}},
+    "CorrectAnswers": {"type":"object","properties":{"answers":{"type":"array","items":{"$ref":"CorrectAnswer"}}}},
+    "CreateItemRequest": {"type":"object","properties":{"item":{"$ref":"Item"},"location":{"$ref":"Location"}}},
+    "CreateItemResponse": {"type":"object","properties":{"itemId":{"type":"string"},"questionId":{"type":"array","items":{"type":"string"}}}},
+    "CreateWatchRequest": {"type":"object","properties":{"watch":{"$ref":"Watch"},"watchId":{"type":"string"}}},
+    "DateQuestion": {"type":"object","properties":{"includeTime":{"type":"boolean"},"includeYear":{"type":"boolean"}}},
+    "DeleteItemRequest": {"type":"object","properties":{"location":{"$ref":"Location"}}},
+    "Empty": {"type":"object","properties":{}},
+    "ExtraMaterial": {"type":"object","properties":{"link":{"$ref":"TextLink"},"video":{"$ref":"VideoLink"}}},
+    "Feedback": {"type":"object","properties":{"material":{"type":"array","items":{"$ref":"ExtraMaterial"}},"text":{"type":"string"}}},
+    "FileUploadAnswer": {"type":"object","properties":{"fileId":{"type":"string"},"fileName":{"type":"string"},"mimeType":{"type":"string"}}},
+    "FileUploadAnswers": {"type":"object","properties":{"answers":{"type":"array","items":{"$ref":"FileUploadAnswer"}}}},
+    "FileUploadQuestion": {"type":"object","properties":{"folderId":{"type":"string"},"maxFileSize":{"type":"string"},"maxFiles":{"type":"integer"},"types":{"type":"array","items":{"type":"string"}}}},
+    "Form": {"type":"object","properties":{"formId":{"type":"string"},"info":{"$ref":"Info"},"items":{"type":"array","items":{"$ref":"Item"}},"linkedSheetId":{"type":"string"},"publishSettings":{"$ref":"PublishSettings"},"responderUri":{"type":"string"},"revisionId":{"type":"string"},"settings":{"$ref":"FormSettings"}}},
+    "FormResponse": {"type":"object","properties":{"answers":{"type":"object","additionalProperties":{"$ref":"Answer"}},"createTime":{"type":"string"},"formId":{"type":"string"},"lastSubmittedTime":{"type":"string"},"respondentEmail":{"type":"string"},"responseId":{"type":"string"},"totalScore":{"type":"number"}}},
+    "FormSettings": {"type":"object","properties":{"emailCollectionType":{"type":"string"},"quizSettings":{"$ref":"QuizSettings"}}},
+    "Grade": {"type":"object","properties":{"correct":{"type":"boolean"},"feedback":{"$ref":"Feedback"},"score":{"type":"number"}}},
+    "Grading": {"type":"object","properties":{"correctAnswers":{"$ref":"CorrectAnswers"},"generalFeedback":{"$ref":"Feedback"},"pointValue":{"type":"integer"},"whenRight":{"$ref":"Feedback"},"whenWrong":{"$ref":"Feedback"}}},
+    "Grid": {"type":"object","properties":{"columns":{"$ref":"ChoiceQuestion"},"shuffleQuestions":{"type":"boolean"}}},
+    "Image": {"type":"object","properties":{"altText":{"type":"string"},"contentUri":{"type":"string"},"properties":{"$ref":"MediaProperties"},"sourceUri":{"type":"string"}}},
+    "ImageItem": {"type":"object","properties":{"image":{"$ref":"Image"}}},
+    "Info": {"type":"object","properties":{"description":{"type":"string"},"documentTitle":{"type":"string"},"title":{"type":"string"}}},
+    "Item": {"type":"object","properties":{"description":{"type":"string"},"imageItem":{"$ref":"ImageItem"},"itemId":{"type":"string"},"pageBreakItem":{"$ref":"PageBreakItem"},"questionGroupItem":{"$ref":"QuestionGroupItem"},"questionItem":{"$ref":"QuestionItem"},"textItem":{"$ref":"TextItem"},"title":{"type":"string"},"videoItem":{"$ref":"VideoItem"}}},
+    "ListFormResponsesResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"responses":{"type":"array","items":{"$ref":"FormResponse"}}}},
+    "ListWatchesResponse": {"type":"object","properties":{"watches":{"type":"array","items":{"$ref":"Watch"}}}},
+    "Location": {"type":"object","properties":{"index":{"type":"integer"}}},
+    "MediaProperties": {"type":"object","properties":{"alignment":{"type":"string"},"width":{"type":"integer"}}},
+    "MoveItemRequest": {"type":"object","properties":{"newLocation":{"$ref":"Location"},"originalLocation":{"$ref":"Location"}}},
+    "Option": {"type":"object","properties":{"goToAction":{"type":"string"},"goToSectionId":{"type":"string"},"image":{"$ref":"Image"},"isOther":{"type":"boolean"},"value":{"type":"string"}}},
+    "PageBreakItem": {"type":"object","properties":{}},
+    "PublishSettings": {"type":"object","properties":{"publishState":{"$ref":"PublishState"}}},
+    "PublishState": {"type":"object","properties":{"isAcceptingResponses":{"type":"boolean"},"isPublished":{"type":"boolean"}}},
+    "Question": {"type":"object","properties":{"choiceQuestion":{"$ref":"ChoiceQuestion"},"dateQuestion":{"$ref":"DateQuestion"},"fileUploadQuestion":{"$ref":"FileUploadQuestion"},"grading":{"$ref":"Grading"},"questionId":{"type":"string"},"ratingQuestion":{"$ref":"RatingQuestion"},"required":{"type":"boolean"},"rowQuestion":{"$ref":"RowQuestion"},"scaleQuestion":{"$ref":"ScaleQuestion"},"textQuestion":{"$ref":"TextQuestion"},"timeQuestion":{"$ref":"TimeQuestion"}}},
+    "QuestionGroupItem": {"type":"object","properties":{"grid":{"$ref":"Grid"},"image":{"$ref":"Image"},"questions":{"type":"array","items":{"$ref":"Question"}}}},
+    "QuestionItem": {"type":"object","properties":{"image":{"$ref":"Image"},"question":{"$ref":"Question"}}},
+    "QuizSettings": {"type":"object","properties":{"isQuiz":{"type":"boolean"}}},
+    "RatingQuestion": {"type":"object","properties":{"iconType":{"type":"string"},"ratingScaleLevel":{"type":"integer"}}},
+    "RenewWatchRequest": {"type":"object","properties":{}},
+    "Request": {"type":"object","properties":{"createItem":{"$ref":"CreateItemRequest"},"deleteItem":{"$ref":"DeleteItemRequest"},"moveItem":{"$ref":"MoveItemRequest"},"updateFormInfo":{"$ref":"UpdateFormInfoRequest"},"updateItem":{"$ref":"UpdateItemRequest"},"updateSettings":{"$ref":"UpdateSettingsRequest"}}},
+    "Response": {"type":"object","properties":{"createItem":{"$ref":"CreateItemResponse"}}},
+    "RowQuestion": {"type":"object","properties":{"title":{"type":"string"}}},
+    "ScaleQuestion": {"type":"object","properties":{"high":{"type":"integer"},"highLabel":{"type":"string"},"low":{"type":"integer"},"lowLabel":{"type":"string"}}},
+    "SetPublishSettingsRequest": {"type":"object","properties":{"publishSettings":{"$ref":"PublishSettings"},"updateMask":{"type":"string"}}},
+    "SetPublishSettingsResponse": {"type":"object","properties":{"formId":{"type":"string"},"publishSettings":{"$ref":"PublishSettings"}}},
+    "TextAnswer": {"type":"object","properties":{"value":{"type":"string"}}},
+    "TextAnswers": {"type":"object","properties":{"answers":{"type":"array","items":{"$ref":"TextAnswer"}}}},
+    "TextItem": {"type":"object","properties":{}},
+    "TextLink": {"type":"object","properties":{"displayText":{"type":"string"},"uri":{"type":"string"}}},
+    "TextQuestion": {"type":"object","properties":{"paragraph":{"type":"boolean"}}},
+    "TimeQuestion": {"type":"object","properties":{"duration":{"type":"boolean"}}},
+    "UpdateFormInfoRequest": {"type":"object","properties":{"info":{"$ref":"Info"},"updateMask":{"type":"string"}}},
+    "UpdateItemRequest": {"type":"object","properties":{"item":{"$ref":"Item"},"location":{"$ref":"Location"},"updateMask":{"type":"string"}}},
+    "UpdateSettingsRequest": {"type":"object","properties":{"settings":{"$ref":"FormSettings"},"updateMask":{"type":"string"}}},
+    "Video": {"type":"object","properties":{"properties":{"$ref":"MediaProperties"},"youtubeUri":{"type":"string"}}},
+    "VideoItem": {"type":"object","properties":{"caption":{"type":"string"},"video":{"$ref":"Video"}}},
+    "VideoLink": {"type":"object","properties":{"displayText":{"type":"string"},"youtubeUri":{"type":"string"}}},
+    "Watch": {"type":"object","properties":{"createTime":{"type":"string"},"errorType":{"type":"string"},"eventType":{"type":"string"},"expireTime":{"type":"string"},"id":{"type":"string"},"state":{"type":"string"},"target":{"$ref":"WatchTarget"}}},
+    "WatchTarget": {"type":"object","properties":{"topic":{"$ref":"CloudPubsubTopic"}}},
+    "WriteControl": {"type":"object","properties":{"requiredRevisionId":{"type":"string"},"targetRevisionId":{"type":"string"}}}
+  }
+}
