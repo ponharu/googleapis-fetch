@@ -1,6 +1,6 @@
 import { build } from "esbuild";
 import { strict as assert } from "node:assert";
-import { Miniflare } from "miniflare";
+import { Miniflare, Response } from "miniflare";
 import { execFileSync } from "node:child_process";
 import { gzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
@@ -15,16 +15,26 @@ if (runtime === "workers") {
     format: "esm",
     minify: true,
   });
+  const requests = [];
   const mf = new Miniflare({
     modules: true,
     script: result.outputFiles[0].text,
     compatibilityDate: "2026-06-01",
     compatibilityFlags: [],
+    async outboundService(request) {
+      requests.push(request.url);
+      assert.equal(request.method, "POST");
+      const code = new URLSearchParams(await request.text()).get("code");
+      if (code === "redirect") return Response.redirect("https://example.org/redirect", 307);
+      assert.equal(code, "success");
+      return Response.json({ access_token: "synthetic" });
+    },
   });
   try {
     const response = await mf.dispatchFetch("https://example.org/");
     assert.equal(response.status, 200);
     assert.equal(await response.text(), "ok");
+    assert.deepEqual(requests, Array(2).fill("https://oauth2.googleapis.com/token"));
   } finally {
     await mf.dispose();
   }

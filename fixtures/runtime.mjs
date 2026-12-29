@@ -21,9 +21,23 @@ export async function check() {
 }
 export default {
   async fetch() {
+    await checkTokenExchange();
     return new Response(await check());
   },
 };
+
+async function checkTokenExchange() {
+  const client = new google.auth.OAuth2("fixture");
+  const { tokens } = await client.getToken("success");
+  if (tokens.access_token !== "synthetic") throw Error("Unexpected token");
+  try {
+    await client.getToken("redirect");
+  } catch (error) {
+    if (error.name === "OAuth2Error" && error.status === 307) return;
+    throw error;
+  }
+  throw Error("Accepted a token endpoint redirect");
+}
 
 async function signedClient() {
   const pair = await crypto.subtle.generateKey(

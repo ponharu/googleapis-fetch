@@ -4,6 +4,9 @@ Pass an `auth` option to a service or an individual request. A string is an API 
 `key` query parameter. To use a header instead, pass `new google.auth.GoogleAuth({ apiKey })`.
 Custom clients can implement `getRequestHeaders(url)` and return a promise of Fetch `Headers`.
 
+Token requests never follow redirects, so credentials stay at the token endpoint. Non-2xx
+responses raise `OAuth2Error` with the status and any OAuth error details exposed by Fetch.
+
 ## User consent
 
 Create a separate client for each user. Save the verifier and a fresh random state in the user's
