@@ -24,7 +24,7 @@ export function isHeaderBag(value: unknown): value is HeadersInit {
 }
 
 export function toHeaders(input?: HeadersInit): Headers {
-  if (!input || input instanceof Headers || Array.isArray(input)) return new Headers(input);
+  if (!input || Symbol.iterator in Object(input)) return new Headers(input);
   // JavaScript callers can pass optional values that Headers would stringify.
   return new Headers(
     Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined)),
