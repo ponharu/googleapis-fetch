@@ -356,7 +356,7 @@ export class GoogleApis {
         toHeaders(local.headers).forEach((value, key) => headers.set(key, value));
         settings.headers = headers;
       }
-      if (defaults.params && local.params) settings.params = mergeParams(defaults.params, local.params);
+      if (defaults.params && local.params !== undefined) settings.params = mergeParams(defaults.params, local.params);
       return settings;
     };
   }

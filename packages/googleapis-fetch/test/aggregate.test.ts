@@ -114,3 +114,11 @@ test("isolates client defaults across requests with and without overrides", asyn
     expect(call.url.searchParams.has("headers")).toBe(false);
   }
 });
+
+test("ignores an absent parameter bag from JavaScript callers", async () => {
+  const { fetch, calls } = recordRequests();
+  const api = new GoogleApis({ fetch, params: { quotaUser: "default" } });
+  const drive = api.drive({ version: "v3", params: null as unknown as Record<string, unknown> });
+  await drive.files.list();
+  expect(calls[0].url.searchParams.get("quotaUser")).toBe("default");
+});
