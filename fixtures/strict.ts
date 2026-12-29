@@ -1,3 +1,15 @@
+import type {
+  Common,
+  GlobalOptions,
+  MethodOptions,
+  BodyResponseCallback,
+  StreamMethodOptions,
+} from "googleapis";
+import type {
+  Common as DriveCommon,
+  drive_v3,
+  MethodOptions as DriveOptions,
+} from "@googleapis/drive";
 import { google, type StrictClient } from "googleapis";
 import { drive, type StrictClient as StrictDrive } from "@googleapis/drive";
 
@@ -46,4 +58,64 @@ export async function checkLooseOptions(options: any) {
   const calendar = google.calendar("v3");
   const response = await calendar.events.get({ calendarId: "primary", eventId: "event" }, options);
   return response.data;
+}
+
+export async function checkMedia(
+  alt: string,
+  optional: { alt?: string; fileId: string },
+  options: { responseType?: "blob" },
+) {
+  const defaults: GlobalOptions = { timeout: 1000 };
+  const settings: Common.GlobalOptions = defaults;
+  const client = drive({ version: "v3", ...settings });
+  const api: StrictDrive<typeof client> = client;
+  const media = { fileId: "item", alt: "media" } as const;
+  const metadata: DriveCommon.BodyResponseCallback<drive_v3.Schema$File> = (_, response) =>
+    response?.data.id?.toUpperCase();
+  api.files.get({ fileId: "item" }, metadata);
+  (await api.files.get({ fileId: "item", alt: "json" })).data.id?.toUpperCase();
+  (await client.files.get(media)).data.id?.toUpperCase();
+  // @ts-expect-error Media content is not necessarily metadata
+  (await api.files.get(media)).data.id?.toUpperCase();
+  // @ts-expect-error A widened alt may select media
+  (await api.files.get({ fileId: "item", alt })).data.id?.toUpperCase();
+  // @ts-expect-error Optional alt may select media
+  (await api.files.get(optional)).data.id?.toUpperCase();
+  // @ts-expect-error Optional responseType may be absent
+  (await api.files.get(media, options)).data.size.toFixed();
+  // @ts-expect-error A metadata-only callback cannot handle media
+  api.files.get(media, metadata);
+  api.files.get(media, (_, response) => {
+    // @ts-expect-error Download content is unknown
+    response?.data.id?.toUpperCase();
+  });
+  api.files.get(media, { responseType: "text" }, (_, response) => {
+    response?.data.toUpperCase();
+    // @ts-expect-error Text responses have no metadata
+    response?.data.id?.toUpperCase();
+  });
+  const stream: StreamMethodOptions = { responseType: "stream" };
+  const request: DriveCommon.StreamMethodOptions = stream;
+  const done: BodyResponseCallback<ReadableStream<Uint8Array> | null> = (_, response) =>
+    response?.data?.getReader();
+  api.files.get(media, request, done);
+  const method: MethodOptions = stream;
+  const local: DriveOptions = method;
+  const opts: Common.MethodOptions = local;
+  api.revisions.get({ ...media, revisionId: "1" }, opts, (_, response) => {
+    // @ts-expect-error A download has no guaranteed revision fields
+    response?.data.id?.toUpperCase();
+  });
+  (await api.files.get(media, { responseType: "blob" })).data.size.toFixed();
+  const pdf = { fileId: "item", mimeType: "application/pdf" };
+  // @ts-expect-error Export has no metadata schema
+  (await api.files.export(pdf)).data.id?.toUpperCase();
+  // @ts-expect-error Export needs an explicit response type to guarantee a Blob
+  (await api.files.export(pdf, options)).data.size.toFixed();
+  (await api.files.export(pdf, { responseType: "arraybuffer" })).data.byteLength.toFixed();
+  const chat: StrictClient<ReturnType<typeof google.chat>> = google.chat("v1");
+  // @ts-expect-error Chat also supports media downloads
+  (
+    await chat.media.download({ resourceName: "item", alt: "media" })
+  ).data.resourceName?.toUpperCase();
 }
