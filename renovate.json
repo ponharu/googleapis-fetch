@@ -1,0 +1,54 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "group:allNonMajor",
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "dependencyDashboard": {
+    "autoclose": true
+  },
+  "labels": ["dependencies"],
+  "schedule": ["* 9-11 * * 5"],
+  "timezone": "Asia/Tokyo",
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
+  "platformAutomerge": true,
+  "automergeType": "pr",
+  "separateMultipleMajor": false,
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "groupName": "all major dependencies",
+      "groupSlug": "all-major",
+      "reviewers": ["ponharu"],
+      "automerge": false
+    },
+    {
+      "description": "Keep runtime dependencies pinned for published installations",
+      "matchDepTypes": ["dependencies"],
+      "rangeStrategy": "pin"
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "minimumReleaseAge": "0 days",
+    "schedule": [],
+    "groupName": null,
+    "prCreation": "immediate",
+    "reviewers": ["ponharu"],
+    "automerge": false
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 9-11 * * 5"],
+    "minimumReleaseAge": null,
+    "automerge": true
+  }
+}
