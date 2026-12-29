@@ -2,6 +2,16 @@
 
 The [coverage table](coverage.md) counts generated routes. A route is not a guarantee that every argument, credential or response works like the Node.js SDK.
 
+## Route comparisons
+
+The [generated compatibility matrix](matrix.md) compares basic requests made by the built clients with the pinned Google Node.js client. Run `bun run build` and `bun run test:routes` to check the matrix offline. Missing methods in the reference client are reported separately. Matching a route does not establish parity for every optional argument or response type.
+
+Run `node scripts/transfers.mjs` after building to check Drive uploads and downloads against both clients. It sends synthetic binary chunks through a local HTTP server, checks multipart metadata and bytes independently of the random boundary, and verifies the downloaded bytes.
+
+## Source coverage
+
+Run `bun run test:coverage` for statements, branches, functions and lines in package source. The V8 report includes the shared runtime, authentication and optional helpers. It excludes generated clients, whose route coverage is tracked separately. Open `coverage/index.html` for the per-file report. CI checks minimum coverage of 90% for statements, lines and functions and 80% for branches. These numbers describe unit tests, excluding the separate HTTP comparison scripts.
+
 ## Shared tests
 
 After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the [same consumer](../fixtures/consumer.ts) against both sets of clients and executes each against a loopback HTTP server. It compares the HTTP method, decoded path, query pairs, JSON body, bearer credentials, response data including unknown fields, status and a response header. One missing Calendar event exercises the error response.
