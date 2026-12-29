@@ -1,5 +1,7 @@
 # Measuring package size and Calendar requests
 
+Pull requests to main run the same comparison in CI. The job summary and a single updated PR comment show the exact base and head commits, size deltas and timing deltas. The report is skipped if either commit has changed by the time it is ready. The existing bundle budgets still apply.
+
 ## Compare two revisions
 
 Use two trusted checkouts on the same machine. Set `BASE` and `HEAD` to their absolute paths. Use Node 24 and the Bun version in the head checkout's `packageManager` for both builds.
