@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-people
 
 Standalone Fetch client for People v1 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-people`.
+Install with `npm install @ponharu/googleapis-fetch-people`.
 
 ```ts
 import { auth, people } from "@ponharu/googleapis-fetch-people";

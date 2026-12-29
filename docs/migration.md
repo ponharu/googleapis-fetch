@@ -1,8 +1,7 @@
 # Migrating from the Google Node.js clients
 
 An npm alias keeps your import name while changing the package npm installs. It does not translate
-calls or provide the entire Google Node.js API. The first release is pending. Use the commands
-below once the target packages have been published.
+calls or provide the entire Google Node.js API.
 
 ## 1. Check your calls
 

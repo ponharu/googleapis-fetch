@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-meet
 
 Standalone Fetch client for Meet v2 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-meet`.
+Install with `npm install @ponharu/googleapis-fetch-meet`.
 
 ```ts
 import { auth, meet } from "@ponharu/googleapis-fetch-meet";

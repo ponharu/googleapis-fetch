@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-docs
 
 Standalone Fetch client for Docs v1 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-docs`.
+Install with `npm install @ponharu/googleapis-fetch-docs`.
 
 ```ts
 import { auth, docs } from "@ponharu/googleapis-fetch-docs";

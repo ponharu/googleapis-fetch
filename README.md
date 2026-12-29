@@ -11,8 +11,8 @@ Use [npm aliases](docs/migration.md) to keep existing imports. Check [compatibil
 This independent TypeScript SDK provides 11 Google Workspace clients. Choose one service or use
 the `google` namespace for all 11. Both expose the same generated resources and use Fetch for HTTP.
 
-**The first npm release is pending.** Try the [offline examples](examples/README.md) in Node.js,
-Cloudflare Workers, Bun or Deno today. The npm commands below apply after publication.
+Install [googleapis-fetch](https://www.npmjs.com/package/googleapis-fetch) from npm or try the
+[offline examples](examples/README.md) in Node.js, Cloudflare Workers, Bun or Deno.
 
 ## Read a calendar
 

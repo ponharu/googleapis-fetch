@@ -1,7 +1,7 @@
 # @ponharu/googleapis-fetch-gmail
 
 Standalone Fetch client for Gmail v1 with TypeScript declarations and built-in authentication.
-After the first npm release, install with `npm install @ponharu/googleapis-fetch-gmail`.
+Install with `npm install @ponharu/googleapis-fetch-gmail`.
 
 ```ts
 import { auth, gmail } from "@ponharu/googleapis-fetch-gmail";

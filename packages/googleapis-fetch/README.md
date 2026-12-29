@@ -1,7 +1,7 @@
 # googleapis-fetch
 
 Use Calendar, Chat, Docs, Drive, Forms, Gmail, Meet, People, Sheets, Slides and Tasks through
-one TypeScript entry point. After the first npm release, install with `npm install googleapis-fetch`.
+one TypeScript entry point. Install with `npm install googleapis-fetch`.
 
 ```ts
 import { google } from "googleapis-fetch";
