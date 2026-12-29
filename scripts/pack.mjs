@@ -28,10 +28,11 @@ try {
       }),
     );
     assert.ok(info.files.some((file) => file.path === "LICENSE"));
+    assert.ok(info.files.some((file) => file.path === "README.md"));
     for (const file of info.files) {
       assert.match(
         file.path,
-        /^(?:LICENSE|README\.md|package\.json|dist\/(?:\w+\.(?:cjs|js)|types\/[\w./-]+\.d\.ts))$/,
+        /^(?:LICENSE|README\.md|package\.json|dist\/(?:\w+\.(?:cjs|js)|types\/[\w./-]+\.d\.c?ts))$/,
       );
       const contents = readFileSync(join(path, file.path), "utf8");
       assert.doesNotMatch(
@@ -67,6 +68,12 @@ try {
   }
   copyFileSync("fixtures/consumer.ts", join(cwd, "consumer.ts"));
   writeFileSync(join(cwd, "entry.ts"), namespace.join("\n"));
+  writeFileSync(join(cwd, "entry.cts"), namespace.join("\n"));
+  execFileSync(
+    resolve("node_modules/.bin/tsc"),
+    ["--noEmit", "--strict", "--target", "ES2022", "--module", "Node16", "entry.cts"],
+    { cwd, stdio: "inherit" },
+  );
   execFileSync(
     resolve("node_modules/.bin/tsc"),
     [
