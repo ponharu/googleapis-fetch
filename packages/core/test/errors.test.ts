@@ -8,12 +8,13 @@ import {
 } from "../src/index.js";
 
 function service(options: ClientOptions) {
-  type Call = Method<StandardParameters, unknown>;
-  return createService<{ get: Call; create: Call }>(
+  type Call = Method<StandardParameters & { requestBody?: unknown }, unknown>;
+  return createService<{ get: Call; head: Call; create: Call }>(
     {
       rootUrl: "https://api.example/",
       methods: {
         get: { path: "v1", httpMethod: "GET" },
+        head: { path: "v1", httpMethod: "HEAD" },
         create: { path: "v1", httpMethod: "POST" },
       },
     },
@@ -134,3 +135,131 @@ it("resolves conditional reads without retrying and preserves the cache validato
     service({ fetch: async () => new Response(null, { status: 302 }) }).get(),
   ).rejects.toMatchObject({ status: 302 });
 });
+
+it("validates before retries and recovery and reads accepted errors in the requested format", async () => {
+  const auth = recoveringAuth();
+  const fetcher = vi
+    .fn(async () => Response.json({ busy: true }, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ denied: true }, { status: 403 }));
+  const client = service({ auth, fetch: fetcher, validateStatus: (status) => status === 403 });
+  expect((await client.get({}, { responseType: "text" })).data).toBe('{"denied":true}');
+  const result = await client.get(
+    {},
+    { validateStatus: (status) => status === 503, responseType: "stream" },
+  );
+  expect(await new Response(result.data).json()).toEqual({ busy: true });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(auth.getRequestHeadersForRetry).not.toHaveBeenCalled();
+});
+
+it.each([200, 304])("reports a custom rejection of %i through the callback", async (status) => {
+  const client = service({ fetch: async () => new Response(null, { status }) });
+  const error = await new Promise((resolve) =>
+    client.get({}, { validateStatus: () => false }, (err) => resolve(err)),
+  );
+  expect(error).toMatchObject({ name: "ApiError", status });
+});
+
+it("propagates a thrown validator without retrying", async () => {
+  const cancel = vi.fn();
+  const fetcher = vi.fn(async () => new Response(new ReadableStream({ cancel }), { status: 503 }));
+  const cause = new TypeError("validator");
+  await expect(
+    service({
+      fetch: fetcher,
+      validateStatus: () => {
+        throw cause;
+      },
+    }).get(),
+  ).rejects.toBe(cause);
+  expect(cancel).toHaveBeenCalledOnce();
+  expect(fetcher).toHaveBeenCalledOnce();
+});
+
+it.each(["get", "head"] as const)(
+  "replays %s once with renewed headers despite disabled transient retries",
+  async (method) => {
+    const auth = recoveringAuth();
+    const fetcher = vi
+      .fn(async (_url: URL, _init: RequestInit) => new Response(null, { status: 403 }))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }));
+    await expect(
+      service({ auth, fetch: fetcher, retry: false })[method]({ headers: { trace: "keep" } }),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(
+      fetcher.mock.calls.map(([, init]) => Object.fromEntries(new Headers(init.headers))),
+    ).toEqual([
+      { trace: "keep", authorization: "Bearer first" },
+      { trace: "keep", authorization: "Bearer second" },
+    ]);
+    expect(auth.getRequestHeadersForRetry).toHaveBeenCalledOnce();
+    expect(auth.getRequestHeadersForRetry.mock.calls[0][1]).toBe(await auth.getRequestHeaders());
+  },
+);
+
+it("keeps the transient retry budget across recovery", async () => {
+  const fetcher = vi
+    .fn(async () => new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response(null, { status: 403 }));
+  const client = service({
+    auth: recoveringAuth(),
+    fetch: fetcher,
+    retryConfig: { retry: 1, retryDelay: 0 },
+  });
+  await expect(client.get()).rejects.toMatchObject({ status: 503 });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+});
+
+it("skips recovery for writes, bodies and explicit authorization", async () => {
+  const auth = recoveringAuth();
+  const fetcher = vi.fn(async () => new Response(null, { status: 401 }));
+  const client = service({ auth, fetch: fetcher });
+  await expect(client.create()).rejects.toMatchObject({ status: 401 });
+  await expect(client.get({ requestBody: {} })).rejects.toMatchObject({ status: 401 });
+  await expect(client.get({ headers: { Authorization: "explicit" } })).rejects.toMatchObject({
+    status: 401,
+  });
+  expect(auth.getRequestHeadersForRetry).not.toHaveBeenCalled();
+});
+
+it("preserves the rejected response when recovery declines or fails on 403", async () => {
+  const auth = recoveringAuth();
+  const cause = new Error("refresh");
+  auth.getRequestHeadersForRetry.mockResolvedValueOnce(undefined).mockRejectedValue(cause);
+  const fetcher = vi.fn(async () =>
+    Response.json({ error: { message: "denied" } }, { status: 403 }),
+  );
+  const client = service({ auth, fetch: fetcher });
+  await expect(client.get()).rejects.toMatchObject({ status: 403, message: "denied" });
+  await expect(client.get()).rejects.toMatchObject({ status: 403, message: "denied", cause });
+  fetcher.mockResolvedValueOnce(new Response(null, { status: 401 }));
+  await expect(client.get()).rejects.toBe(cause);
+  expect(fetcher).toHaveBeenCalledTimes(3);
+});
+
+it("aborts while waiting for recovery", async () => {
+  const auth = recoveringAuth();
+  const controller = new AbortController();
+  auth.getRequestHeadersForRetry.mockImplementation(async () => {
+    queueMicrotask(() => controller.abort());
+    return new Promise<Headers>(() => {});
+  });
+  const fetcher = vi.fn(async () => new Response(null, { status: 403 }));
+  await expect(
+    service({ auth, fetch: fetcher, signal: controller.signal }).get(),
+  ).rejects.toMatchObject({ name: "AbortError" });
+  expect(fetcher).toHaveBeenCalledOnce();
+});
+
+function recoveringAuth() {
+  const initial = new Headers({ authorization: "Bearer first" });
+  return {
+    getRequestHeaders: async () => initial,
+    getRequestHeadersForRetry: vi.fn(
+      async (_url: URL, _previous: Headers): Promise<Headers | undefined> =>
+        new Headers({ authorization: "Bearer second" }),
+    ),
+  };
+}

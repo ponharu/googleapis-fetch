@@ -22,6 +22,10 @@ Uploads use `media.mimeType` first, then a typed Blob's content type, then `requ
 
 For conditional reads, pass `If-None-Match` and check `response.status` before using `response.data`. A 304 response resolves with the server headers and an empty string in default or JSON mode. Reuse your cached data in this case. The SDK does not cache resources for you.
 
+Set `validateStatus` on a client or request to replace the default success rule (2xx and 304). An accepted status uses the selected `responseType` and skips retries and credential recovery. A rejected status follows the usual retry and error handling rules.
+
+After a rejected 401 or 403, an authentication client that supports credential recovery can replay a bodyless GET or HEAD once. This is independent of `retry` and leaves the remaining transient retry count unchanged. Supplying an explicit `Authorization` header disables recovery, even though the authentication client's credentials still take precedence on the initial request. If recovery fails on 403, the original `ApiError` includes the recovery error as its `cause`. On 401, the recovery error is returned directly.
+
 JavaScript callers can pass `Date` objects as query values. The client converts them to ISO strings. For typed date-time parameters, pass an ISO string directly.
 
 After building, run `node scripts/compare-core.mjs` to compare Drive uploads and Calendar requests, including conditional reads, with the pinned Node.js client.
