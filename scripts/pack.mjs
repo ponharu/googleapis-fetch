@@ -67,11 +67,23 @@ try {
     execFileSync(process.execPath, ["--input-type=" + type, "-e", code], { cwd, stdio: "inherit" });
   }
   copyFileSync("fixtures/consumer.ts", join(cwd, "consumer.ts"));
+  copyFileSync("fixtures/strict.ts", join(cwd, "strict.ts"));
+  copyFileSync("fixtures/strict.ts", join(cwd, "strict.cts"));
+  const calls = ['import { google, type StrictClient } from "googleapis";'];
+  for (const file of readdirSync("discovery/generated")) {
+    const service = JSON.parse(readFileSync(join("discovery/generated", file), "utf8"));
+    const { name, version } = service;
+    calls.push(
+      `const ${name}: StrictClient<ReturnType<typeof google.${name}>> = google.${name}("${version}");`,
+    );
+    checkRequired(calls, name, service);
+  }
+  writeFileSync(join(cwd, "required.ts"), calls.join("\n"));
   writeFileSync(join(cwd, "entry.ts"), namespace.join("\n"));
   writeFileSync(join(cwd, "entry.cts"), namespace.join("\n"));
   execFileSync(
     resolve("node_modules/.bin/tsc"),
-    ["--noEmit", "--strict", "--target", "ES2022", "--module", "Node16", "entry.cts"],
+    ["--noEmit", "--strict", "--target", "ES2022", "--module", "Node16", "entry.cts", "strict.cts"],
     { cwd, stdio: "inherit" },
   );
   execFileSync(
@@ -87,6 +99,8 @@ try {
       "NodeNext",
       "entry.ts",
       "consumer.ts",
+      "strict.ts",
+      "required.ts",
     ],
     { cwd, stdio: "inherit" },
   );
@@ -97,4 +111,25 @@ try {
   );
 } finally {
   rmSync(cwd, { recursive: true, force: true });
+}
+
+function checkRequired(calls, path, resource) {
+  for (const [name, method] of Object.entries(resource.methods ?? {})) {
+    const required = Object.entries(method.parameters ?? {}).filter(([, field]) => field.required);
+    const args = required.map(([key, field]) => {
+      const value = { string: "value", integer: 1, boolean: true }[field.type];
+      assert.notEqual(value, undefined);
+      return [key, field.repeated ? [value] : value];
+    });
+    const call = path + "." + name;
+    calls.push(`${call}(${JSON.stringify(Object.fromEntries(args))});`);
+    if (!args.length) calls.push(`${call}();`);
+    for (const [key] of args) {
+      const rest = Object.fromEntries(args.filter(([other]) => other !== key));
+      calls.push(`// @ts-expect-error Missing ${key}`, `${call}(${JSON.stringify(rest)});`);
+    }
+  }
+  for (const [key, child] of Object.entries(resource.resources ?? {})) {
+    checkRequired(calls, path + "." + key, child);
+  }
 }
