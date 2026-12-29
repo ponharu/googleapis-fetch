@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import { google as reference } from "googleapis";
+import { google as candidate } from "../packages/googleapis-fetch/dist/index.js";
+
+const server = createServer(async (request, response) => {
+  const url = new URL(request.url, "http://localhost");
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  const body = Buffer.concat(chunks).toString();
+  const type = request.headers["content-type"];
+  const multipart = url.searchParams.get("uploadType") === "multipart";
+  const media = multipart
+    ? body.match(/\r\ncontent-type: (?!application\/json)([^\r\n]+)\r\n\r\n([^\r\n]*)\r\n--/i)
+    : null;
+  response.setHeader("Content-Type", "application/json");
+  response.end(
+    JSON.stringify({
+      path: url.pathname,
+      query: [...url.searchParams].sort(([a], [b]) => a.localeCompare(b)),
+      ifMatch: request.headers["if-match"],
+      contentType: type?.split(";")[0],
+      mediaType: media?.[1],
+      body: multipart ? media?.[2] : body,
+    }),
+  );
+});
+server.listen(0, "127.0.0.1");
+await once(server, "listening");
+try {
+  const expected = await exercise(reference);
+  assert.deepEqual(
+    expected.slice(2).map(({ mediaType }) => mediaType),
+    ["text/plain", "text/csv", "text/html"],
+  );
+  assert.deepEqual(await exercise(candidate), expected);
+  console.log("Core parameter, header, API key and upload comparisons passed.");
+} finally {
+  server.close();
+  server.closeAllConnections();
+}
+
+async function exercise(google) {
+  const rootUrl = "http://127.0.0.1:" + server.address().port + "/";
+  const drive = google.drive({ version: "v3", auth: "default", params: { fields: "id" } });
+  const results = [];
+  const list = await drive.files.list(
+    {
+      headers: { "If-Match": "input" },
+      key: "caller",
+      fields: undefined,
+      pageSize: 0,
+      prettyPrint: false,
+    },
+    { rootUrl, headers: { "If-Match": "option" } },
+  );
+  results.push(list.data);
+  for (const [requestBody, mimeType] of [
+    [undefined, undefined],
+    [{ name: "test" }, undefined],
+    [{ mimeType: "text/csv" }, undefined],
+    [{ mimeType: "text/csv" }, "text/html"],
+  ]) {
+    const created = await drive.files.create(
+      { requestBody, media: { body: "sample", mimeType } },
+      { rootUrl },
+    );
+    results.push(created.data);
+  }
+  return results;
+}

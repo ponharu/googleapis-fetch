@@ -4,7 +4,10 @@ import { createService, type ClientOptions, type Method, type MediaUpload } from
 
 function files(fetch: ClientOptions["fetch"]) {
   return createService<{
-    create: Method<{ media: MediaUpload; requestBody?: { name: string } }, unknown>;
+    create: Method<
+      { media: MediaUpload; requestBody?: { name: string; mimeType?: string } },
+      unknown
+    >;
     get: Method<{ alt: string }, unknown>;
   }>(
     {
@@ -108,3 +111,57 @@ it.each([false, true])(
     });
   },
 );
+
+it.each([
+  { body: "", expected: "text/plain" },
+  { body: "text", mimeType: "text/html", expected: "text/html" },
+  { body: new Blob([bytes], { type: "image/png" }), expected: "image/png" },
+  { body: new Blob([bytes]), expected: "application/octet-stream" },
+])("chooses $expected for a simple upload", async ({ body, mimeType, expected }) => {
+  await files(async (_, init) => {
+    expect(new Headers(init.headers).get("content-type")).toBe(expected);
+    expect(init.body).toBe(body);
+    return Response.json({});
+  }).create({ media: { body, mimeType } });
+});
+
+it.each([
+  { body: "text", expected: "text/plain" },
+  { body: bytes, expected: "application/octet-stream" },
+  { body: new Blob([bytes], { type: "image/png" }), expected: "image/png" },
+  {
+    body: new Blob(["html"], { type: "text/html" }),
+    metadataType: "application/vnd.google-apps.document",
+    expected: "text/html",
+  },
+  { body: new Blob([bytes]), metadataType: "image/png", expected: "image/png" },
+  { body: "text", metadataType: "text/csv", expected: "text/csv" },
+  { body: "text", metadataType: "text/csv", mimeType: "text/html", expected: "text/html" },
+])(
+  "chooses $expected for the multipart media part",
+  async ({ body, mimeType, metadataType, expected }) => {
+    await files(async (_, init) => {
+      expect(await new Response(init.body).text()).toContain(
+        "\r\nContent-Type: " + expected + "\r\n\r\n",
+      );
+      return Response.json({});
+    }).create({ media: { body, mimeType }, requestBody: { name: "file", mimeType: metadataType } });
+  },
+);
+
+it("rejects missing bodies and unsafe metadata before sending", async () => {
+  const fetch = vi.fn();
+  const client = files(fetch);
+  for (const body of [null, undefined]) {
+    await expect(client.create({ media: { body } as unknown as MediaUpload })).rejects.toThrow(
+      "Missing media body",
+    );
+  }
+  await expect(
+    client.create({
+      media: { body: "text" },
+      requestBody: { name: "file", mimeType: "text/plain\r\nX-Other: injected" },
+    }),
+  ).rejects.toThrow("Invalid media MIME type");
+  expect(fetch).not.toHaveBeenCalled();
+});

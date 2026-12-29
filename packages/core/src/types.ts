@@ -5,6 +5,7 @@ export type ClientAuth =
     };
 
 export interface StandardParameters {
+  headers?: HeadersInit;
   auth?: ClientAuth;
   access_token?: string;
   alt?: string;

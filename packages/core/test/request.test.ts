@@ -156,3 +156,78 @@ it("supports a legacy resource body without consuming named resource parameters"
     body: JSON.stringify(resource),
   });
 });
+
+it("merges parameter headers above options and applies credentials last", async () => {
+  const client = service({
+    headers: { "X-Client": "client", "If-Match": "default" },
+    params: { headers: { "X-Default": "default" } },
+    auth: {
+      async getRequestHeaders() {
+        return new Headers({ authorization: "Bearer synthetic" });
+      },
+    },
+    fetch: async (url, init) => {
+      expect(url.search).toBe("");
+      expect(Object.fromEntries(new Headers(init.headers))).toMatchObject({
+        "x-client": "client",
+        "x-option": "option",
+        "x-default": "default",
+        "x-param": "param",
+        "if-match": "input",
+        authorization: "Bearer synthetic",
+      });
+      return Response.json({});
+    },
+  });
+  await client.items.list(
+    { headers: new Headers({ "IF-MATCH": "input", authorization: "ignored" }) },
+    {
+      headers: { "If-Match": "option", "X-Option": "option" },
+      params: { headers: [["X-Param", "param"]] },
+    },
+  );
+});
+
+it("keeps named path and repeated query parameters called headers", async () => {
+  const client = createService<{
+    get: Method<{ headers: string }, unknown>;
+    list: Method<{ headers: string[] }, unknown>;
+  }>(
+    {
+      rootUrl: "https://api.example/",
+      methods: {
+        get: { path: "items/{headers}", httpMethod: "GET", required: ["headers"] },
+        list: { path: "items", httpMethod: "GET" },
+      },
+    },
+    { fetch: async () => Response.json({}) },
+  );
+  expect((await client.get({ headers: "value" })).config.url.pathname).toBe("/items/value");
+  expect(
+    (await client.list({ headers: ["a", "b"] })).config.url.searchParams.getAll("headers"),
+  ).toEqual(["a", "b"]);
+});
+
+it("only skips undefined parameters and uses the string auth key as a fallback", async () => {
+  const client = service({
+    auth: "default",
+    params: { fields: "id", prettyPrint: true, quotaUser: "old", limit: 3, alt: "json" },
+    fetch: async () => Response.json({}),
+  });
+  const { config } = await client.items.list(
+    { fields: undefined, prettyPrint: false, quotaUser: "", alt: undefined, key: "caller" },
+    { params: { fields: undefined, limit: 0, alt: "media" } },
+  );
+  expect(Object.fromEntries(config.url.searchParams)).toEqual({
+    fields: "id",
+    prettyPrint: "false",
+    quotaUser: "",
+    limit: "0",
+    alt: "media",
+    key: "caller",
+  });
+  expect((await client.items.list({ key: "" })).config.url.searchParams.get("key")).toBe("");
+  expect((await client.items.list({ key: undefined })).config.url.searchParams.get("key")).toBe(
+    "default",
+  );
+});

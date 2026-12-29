@@ -18,7 +18,11 @@ test("aggregate factories keep their own defaults and accept local overrides", a
     fields: "items",
   };
   await first
-    .calendar({ version: "v3", params: { fields: "summary" }, headers: { "X-Test": "local" } })
+    .calendar({
+      version: "v3",
+      params: { fields: "summary", quotaUser: undefined },
+      headers: { "X-Test": "local" },
+    })
     .events.list(params);
   await second.calendar("v3").events.list({ calendarId: "primary" });
   await existing.events.list({ calendarId: "primary" });
