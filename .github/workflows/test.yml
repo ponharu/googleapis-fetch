@@ -40,9 +40,65 @@ jobs:
         with:
           node: ${{ matrix.node }}
       - run: bun run test
+  distribution:
+    name: Package / ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [pack, compatibility, workers, node, deno, bun, bundle]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
+        if: matrix.target == 'deno'
+        with:
+          deno-version: v2.x
+      - run: bun run build
+      - name: Exercise built clients
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          case "$TARGET" in
+            pack|compatibility) node "scripts/$TARGET.mjs" ;;
+            *) node scripts/runtime.mjs "$TARGET" ;;
+          esac
+  services:
+    name: Client / ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          [
+            auth,
+            core,
+            calendar,
+            chat,
+            docs,
+            drive,
+            forms,
+            gmail,
+            meet,
+            people,
+            sheets,
+            slides,
+            tasks,
+            googleapis-fetch,
+          ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run test packages/${{ matrix.service }}/test
   passed:
     name: CI passed
-    needs: [quality, unit]
+    needs: [quality, unit, distribution, services]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2

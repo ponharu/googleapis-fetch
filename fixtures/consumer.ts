@@ -1,0 +1,69 @@
+import { google, type calendar_v3 } from "googleapis";
+import { calendar } from "@googleapis/calendar";
+
+export async function exercise(rootUrl: string) {
+  const auth = new google.auth.OAuth2();
+  auth.setCredentials({ access_token: "synthetic" });
+  const options = { rootUrl, auth };
+  const api = google.calendar({ version: "v3", ...options });
+  const request: calendar_v3.Params$Resource$Events$List = {
+    calendarId: "work@example.org",
+    q: "late lunch",
+    singleEvents: true,
+    maxResults: 3,
+  };
+  const standalone = calendar({ version: "v3", rootUrl });
+  const event: calendar_v3.Schema$Event = {
+    summary: "test",
+    start: { date: "2026-03-01" },
+    end: { date: "2026-03-02" },
+  };
+  const results = [
+    await api.events.list(request),
+    await standalone.events.insert({ calendarId: "primary", requestBody: event }),
+    await google
+      .gmail({ version: "v1", ...options })
+      .users.messages.list({ userId: "me", labelIds: ["INBOX", "STARRED"] }),
+    await google
+      .drive({ version: "v3", ...options })
+      .files.get({ fileId: "file", fields: "id,name" }),
+    await google
+      .sheets({ version: "v4", ...options })
+      .spreadsheets.values.get({ spreadsheetId: "sheet", range: "A1:B2" }),
+    await google.docs({ version: "v1", ...options }).documents.get({ documentId: "doc" }),
+    await google
+      .slides({ version: "v1", ...options })
+      .presentations.get({ presentationId: "slide" }),
+    await google
+      .forms({ version: "v1", ...options })
+      .forms.responses.list({ formId: "form", pageSize: 5 }),
+    await google
+      .chat({ version: "v1", ...options })
+      .spaces.messages.list({ parent: "spaces/space" }),
+    await google.meet({ version: "v2", ...options }).spaces.get({ name: "spaces/room" }),
+    await google
+      .people({ version: "v1", ...options })
+      .people.get({ resourceName: "people/me", personFields: "names" }),
+    await google
+      .tasks({ version: "v1", ...options })
+      .tasks.list({ tasklist: "work", showCompleted: false }),
+  ];
+  let failure;
+  try {
+    await api.events.get({ calendarId: "primary", eventId: "missing" });
+  } catch (error) {
+    const e = error as { response?: { status: number; data: unknown } };
+    failure = { status: e.response?.status, data: e.response?.data };
+  }
+  return {
+    results: results.map(({ data, status, headers }) => ({
+      data,
+      status,
+      test:
+        typeof headers.get === "function"
+          ? (headers as unknown as Headers).get("x-test")
+          : Reflect.get(headers, "x-test"),
+    })),
+    failure,
+  };
+}
