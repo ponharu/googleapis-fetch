@@ -14,7 +14,8 @@
     "format:check": "oxfmt --check .",
     "test": "vitest run",
     "verify": "bun run check && bun run test && bun run build",
-    "hooks": "lefthook install"
+    "hooks": "lefthook install",
+    "generate:check": "bun scripts/discovery.ts --check"
   },
   "devDependencies": {
     "@types/bun": "^1.3.0",
