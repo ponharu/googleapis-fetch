@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { manifest, services } from "./packages.ts";
@@ -118,7 +118,7 @@ function metadata(latest) {
   };
 }
 
-it("runs the release CLI through registry failures and writes the full summary", () => {
+it("reports a missing release tag alongside registry failures and writes the full summary", () => {
   const cwd = mkdtempSync(join(tmpdir(), "verify-cli-"));
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
@@ -126,20 +126,27 @@ it("runs the release CLI through registry failures and writes the full summary",
   try {
     const git = (...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
     git("init", "-q");
-    git(
-      "-c",
-      "user.name=Test",
-      "-c",
-      "user.email=test@example.org",
-      "-c",
-      "commit.gpgsign=false",
-      "commit",
-      "--allow-empty",
-      "-qm",
-      "feat: initial",
-    );
-    for (const dir of [...services, "googleapis-fetch"])
-      git("tag", manifest(dir, false).name + "@" + version);
+    git("config", "tag.gpgSign", "false");
+    const commit = (message) =>
+      git(
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.org",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--allow-empty",
+        "-qm",
+        message,
+      );
+    commit("chore: initial");
+    git("tag", "googleapis-fetch@1.2.0");
+    mkdirSync(join(cwd, "packages/googleapis-fetch"), { recursive: true });
+    writeFileSync(join(cwd, "packages/googleapis-fetch/index.js"), "export {}");
+    git("add", "packages");
+    commit("feat: update aggregate client");
+    for (const dir of services) git("tag", manifest(dir, false).name + "@" + version);
     writeFileSync(
       join(cwd, "mock.mjs"),
       `
@@ -148,7 +155,7 @@ it("runs the release CLI through registry failures and writes the full summary",
  timers.setTimeout=async()=>{};
  syncBuiltinESMExports();
  let count=0;
- globalThis.fetch=async()=>new Response(null,{status:++count>12?503:404});
+ globalThis.fetch=async()=>new Response(null,{status:++count>11?503:404});
  `,
     );
     const result = spawnSync(
@@ -166,7 +173,8 @@ it("runs the release CLI through registry failures and writes the full summary",
       },
     );
     expect(result.status, result.stderr).toBe(1);
-    expect(result.stdout.match(/Registry HTTP 503/g)).toHaveLength(12);
+    expect(result.stdout.match(/Registry HTTP 503/g)).toHaveLength(11);
+    expect(result.stdout).toContain("| googleapis-fetch | Missing tag | Missing Git tag |");
     expect(readFileSync(join(cwd, "summary"), "utf8")).toBe(result.stdout);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
