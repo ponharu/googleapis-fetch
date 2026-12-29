@@ -18,3 +18,12 @@ export function createClients(accessToken: string) {
 
 Use a token authorized for both services. For standalone packages, examples and compatibility
 limits, see the [SDK guide](https://github.com/ponharu/googleapis-fetch#readme).
+
+## Switch from `googleapis`
+
+```diff
+- import { google } from "googleapis";
++ import { google } from "googleapis-fetch";
+```
+
+Check [authentication and transport differences](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md#3-check-authentication-and-transport) before switching.

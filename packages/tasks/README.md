@@ -15,4 +15,11 @@ export function createClient(accessToken: string) {
 
 Use a token with the scopes required by your Tasks operation.
 
-[Authentication](https://github.com/ponharu/googleapis-fetch/blob/main/docs/auth.md) · [API coverage](https://github.com/ponharu/googleapis-fetch/blob/main/docs/coverage.md) · [Migration](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md)
+## Switch from `@googleapis/tasks`
+
+```diff
+- import { tasks } from "@googleapis/tasks";
++ import { tasks } from "@ponharu/googleapis-fetch-tasks";
+```
+
+[Authentication](https://github.com/ponharu/googleapis-fetch/blob/main/docs/auth.md) · [API coverage](https://github.com/ponharu/googleapis-fetch/blob/main/docs/coverage.md) · [Migration guide](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md)

@@ -6,18 +6,44 @@ A lightweight, zero-dependency drop-in replacement for googleapis, built on Fetc
 
 Full compatibility is a work in progress.
 
-Use [npm aliases](docs/migration.md) to keep existing imports. Check [compatibility](docs/compatibility.md) before switching.
+Use one of [11 Google Workspace clients](#choose-a-client) or import the `google` namespace
+for all 11. Try the [offline examples](examples/README.md) in Node.js, Cloudflare Workers, Bun or Deno.
 
-This independent TypeScript SDK provides 11 Google Workspace clients. Choose one service or use
-the `google` namespace for all 11. Both expose the same generated resources and use Fetch for HTTP.
+## Switch from googleapis
 
-Install [googleapis-fetch](https://www.npmjs.com/package/googleapis-fetch) from npm or try the
-[offline examples](examples/README.md) in Node.js, Cloudflare Workers, Bun or Deno.
+Install [googleapis-fetch](https://www.npmjs.com/package/googleapis-fetch) and change the import.
+For supported calls, the rest of your code can stay the same.
+
+```sh
+npm install googleapis-fetch
+```
+
+```diff
+- import { google } from "googleapis";
++ import { google } from "googleapis-fetch";
+
+ const calendar = google.calendar("v3");
+```
+
+Using `@googleapis/calendar`? Install just the Calendar client instead.
+
+```sh
+npm install @ponharu/googleapis-fetch-calendar
+```
+
+```diff
+- import { calendar } from "@googleapis/calendar";
++ import { calendar } from "@ponharu/googleapis-fetch-calendar";
+
+ const client = calendar({ version: "v3" });
+```
+
+You can migrate one file at a time. Check the [migration guide](docs/migration.md) if you
+use automatic credentials, Node.js streams or other Node-specific features.
 
 ## Read a calendar
 
-Install the Calendar package in your application with `npm install @ponharu/googleapis-fetch-calendar`.
-Pass an OAuth access token authorized to read the current user's events.
+With the standalone Calendar client, pass an OAuth access token authorized to read the current user's events.
 
 ```ts
 import { auth, calendar } from "@ponharu/googleapis-fetch-calendar";
@@ -38,18 +64,6 @@ export async function firstPage(accessToken: string) {
 Read events from `data.items`. If `data.nextPageToken` is present, pass it as `pageToken` in the
 next call. This example uses an existing token. See [authentication](docs/auth.md) for consent,
 refresh tokens, service accounts and API keys. A string passed directly as `auth` is an API key.
-
-For several services, run `npm install googleapis-fetch` and use the aggregate entry point.
-
-```ts
-import { google } from "googleapis-fetch";
-
-const calendar = google.calendar("v3");
-const drive = google.drive("v3");
-```
-
-Pass credentials to each factory or request before accessing private data. Already using
-`googleapis` or `@googleapis/*`? See the [npm alias migration guide](docs/migration.md).
 
 ## Choose a client
 
