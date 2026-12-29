@@ -15,4 +15,11 @@ export function createClient(accessToken: string) {
 
 Use a token with the scopes required by your Meet operation.
 
-[Authentication](https://github.com/ponharu/googleapis-fetch/blob/main/docs/auth.md) · [API coverage](https://github.com/ponharu/googleapis-fetch/blob/main/docs/coverage.md) · [Migration](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md)
+## Switch from `@googleapis/meet`
+
+```diff
+- import { meet } from "@googleapis/meet";
++ import { meet } from "@ponharu/googleapis-fetch-meet";
+```
+
+[Authentication](https://github.com/ponharu/googleapis-fetch/blob/main/docs/auth.md) · [API coverage](https://github.com/ponharu/googleapis-fetch/blob/main/docs/coverage.md) · [Migration guide](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md)

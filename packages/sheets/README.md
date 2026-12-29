@@ -15,4 +15,11 @@ export function createClient(accessToken: string) {
 
 Use a token with the scopes required by your Sheets operation.
 
-[Authentication](https://github.com/ponharu/googleapis-fetch/blob/main/docs/auth.md) · [API coverage](https://github.com/ponharu/googleapis-fetch/blob/main/docs/coverage.md) · [Migration](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md)
+## Switch from `@googleapis/sheets`
+
+```diff
+- import { sheets } from "@googleapis/sheets";
++ import { sheets } from "@ponharu/googleapis-fetch-sheets";
+```
+
+[Authentication](https://github.com/ponharu/googleapis-fetch/blob/main/docs/auth.md) · [API coverage](https://github.com/ponharu/googleapis-fetch/blob/main/docs/coverage.md) · [Migration guide](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md)

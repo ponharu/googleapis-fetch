@@ -15,4 +15,11 @@ export function createClient(accessToken: string) {
 
 Use a token with the scopes required by your Drive operation.
 
-[Authentication](https://github.com/ponharu/googleapis-fetch/blob/main/docs/auth.md) · [API coverage](https://github.com/ponharu/googleapis-fetch/blob/main/docs/coverage.md) · [Migration](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md)
+## Switch from `@googleapis/drive`
+
+```diff
+- import { drive } from "@googleapis/drive";
++ import { drive } from "@ponharu/googleapis-fetch-drive";
+```
+
+[Authentication](https://github.com/ponharu/googleapis-fetch/blob/main/docs/auth.md) · [API coverage](https://github.com/ponharu/googleapis-fetch/blob/main/docs/coverage.md) · [Migration guide](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md)

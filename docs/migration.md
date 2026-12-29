@@ -1,54 +1,92 @@
 # Migrating from the Google Node.js clients
 
-An npm alias keeps your import name while changing the package npm installs. It does not translate
-calls or provide the entire Google Node.js API.
+Install the Fetch client alongside the Google client. Change the import in one file, run
+your tests, then move the next file. Each import shows which implementation the file uses.
+You can keep unsupported services on the Google client.
 
-## 1. Check your calls
+## 1. Choose the matching package
 
-Match every service and version to the [coverage table](coverage.md). Check the
-[compatibility guide](compatibility.md) for behavioral differences. Inventory deep imports,
-credential sources, stream consumers and code that inspects errors. Keep any unsupported
-services on the existing client. If you need both implementations, install the Fetch package
-under its own name and migrate individual imports.
+Check the [supported services and versions](../README.md#choose-a-client) and the
+[compatibility guide](compatibility.md). Choose the example that matches your current import.
 
-## 2. Replace a dependency
-
-Start with a clean commit containing your existing manifest and lockfile. Choose the command
-that matches the import in your application. Run it from that application's package directory.
-
-For `import { google } from "googleapis"`, install the aggregate client.
+### From `googleapis`
 
 ```sh
-npm install --save-exact googleapis@npm:googleapis-fetch
+npm install googleapis-fetch
 ```
 
-For `import { calendar } from "@googleapis/calendar"`, install the standalone client.
+```diff
+- import { google } from "googleapis";
++ import { google } from "googleapis-fetch";
+
+ const calendar = google.calendar({ version: "v3", auth });
+ const { data } = await calendar.events.list({ calendarId: "primary" });
+```
+
+### From `@googleapis/calendar`
 
 ```sh
-npm install --save-exact @googleapis/calendar@npm:@ponharu/googleapis-fetch-calendar
+npm install @ponharu/googleapis-fetch-calendar
 ```
 
-For another supported service, replace `calendar` on both sides with its lowercase name from
-the [package list](../README.md#choose-a-client). Inspect the manifest and lockfile to confirm
-the alias and resolved version. Check each package version independently.
+```diff
+- import { calendar } from "@googleapis/calendar";
++ import { calendar } from "@ponharu/googleapis-fetch-calendar";
 
-## 3. Adapt authentication and transport
+ const client = calendar({ version: "v3", auth });
+ const { data } = await client.events.list({ calendarId: "primary" });
+```
 
-For example, keep the Calendar import and supply an explicit OAuth client for each user.
+Both examples assume you already have a compatible [auth client](#3-check-authentication-and-transport).
+For other services, use the [package list](../README.md#choose-a-client) to find the matching
+package and API version. For example, a Drive app can import `drive` from
+`@ponharu/googleapis-fetch-drive` and keep calling `drive({ version: "v3", auth }).files.list()`.
+
+## 2. Update imports in the files you want to migrate
+
+Use your editor's find and replace on the **exact quoted package name**. For example,
+replace `"googleapis"` with `"googleapis-fetch"`. Check single-quoted imports, type imports,
+re-exports, dynamic imports and `require()` calls too. Review deep imports separately.
+Paths inside the Google client may have no matching export.
+
+If a file uses both supported and unsupported services, give the Fetch import a local name
+and switch only the calls you have checked.
 
 ```ts
-import { auth, calendar } from "@googleapis/calendar";
+import { google } from "googleapis";
+import { google as fetchGoogle } from "googleapis-fetch";
+
+const calendar = fetchGoogle.calendar("v3");
+const youtube = google.youtube("v3");
+```
+
+The two clients have separate defaults. Calling `google.options({ auth })` configures only the
+Google client in this example. Pass `auth` to `fetchGoogle.calendar({ version: "v3", auth })`
+or configure `fetchGoogle.options({ auth })` separately.
+
+When moving a handler to Cloudflare Workers, keep Node-only dependencies out of the Worker's
+import graph. You can leave the YouTube code in a separate Node.js entry point.
+
+## 3. Check authentication and transport
+
+The Fetch client does not discover credentials automatically, even in Node.js. Pass credentials
+explicitly. To reuse an existing auth client, check that `getRequestHeaders(url)` returns a
+promise that resolves to a Fetch `Headers` instance. A plain object of header values won't work.
+
+Here is a complete Calendar request using an existing OAuth access token.
+
+```ts
+import { google } from "googleapis-fetch";
 
 export async function listEvents(accessToken: string) {
-  const user = new auth.OAuth2();
-  user.setCredentials({ access_token: accessToken });
-  const client = calendar({ version: "v3", auth: user });
-  return (await client.events.list({ calendarId: "primary" })).data;
+  const auth = new google.auth.OAuth2();
+  auth.setCredentials({ access_token: accessToken });
+  const calendar = google.calendar({ version: "v3", auth });
+  return (await calendar.events.list({ calendarId: "primary" })).data;
 }
 ```
 
-With the aggregate alias, import `{ google }` from `googleapis` and use `new google.auth.OAuth2()`
-and `google.calendar({ version: "v3", auth: user })`.
+For the standalone client, see the [Calendar example](../README.md#read-a-calendar).
 
 | Existing dependency                               | Migration check                                                                                                                                                 |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -59,11 +97,33 @@ and `google.calendar({ version: "v3", auth: user })`.
 | Response headers and HTTP error classes           | Read headers with `headers.get(name)`. Check HTTP status and response data instead of relying on a Gaxios class identity.                                       |
 | Application retries                               | Review bodyless GET and HEAD retries. Set `retry: false` if another layer owns retries.                                                                         |
 
-## 4. Verify and roll back
+## 4. Verify the migration and remove unused dependencies
 
-Run your type checker and tests against the changed lockfile. Compare request URLs, bodies,
-pagination and failure handling with synthetic responses before trying a read-only operation
-in your target runtime. Check token refresh and any stream adapters separately.
+Run your type checker and tests. Compare pagination, error handling and token refresh.
+Try a read-only call in the target runtime and check any stream adapters.
 
-Keep the dependency changes and related application edits in one migration commit. To roll back,
-revert that commit, run `npm ci` with the restored lockfile and rerun the original tests.
+Once the last use of an original package is gone, remove that package with
+`npm uninstall googleapis` or `npm uninstall @googleapis/calendar`, as appropriate.
+Run the tests again after removal. Commit the manifest, lockfile and application edits
+together so you can revert the change and run `npm ci` to restore the previous installation.
+
+## Optional: keep existing imports with an npm alias
+
+If every use of a package can switch together, an npm alias lets you keep the old import
+name. Choose one of these commands **instead of** installing the new package under its own name.
+
+For `googleapis` run
+
+```sh
+npm install --save-exact googleapis@npm:googleapis-fetch
+```
+
+For `@googleapis/calendar` run
+
+```sh
+npm install --save-exact @googleapis/calendar@npm:@ponharu/googleapis-fetch-calendar
+```
+
+Check the alias in `package.json` and the resolved version in the lockfile. The old import
+name now resolves to the Fetch client in this application. The same compatibility checks
+still apply. Keep separate package names if you need both clients side by side.
