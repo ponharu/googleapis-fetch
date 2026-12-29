@@ -1,6 +1,9 @@
 # googleapis-fetch
 
-Our goal is to make familiar Google API calls work wherever Fetch runs.
+[![Test](https://github.com/ponharu/googleapis-fetch/actions/workflows/test.yml/badge.svg)](https://github.com/ponharu/googleapis-fetch/actions/workflows/test.yml)
+
+A lightweight, zero-dependency replacement for supported `googleapis` calls, powered by the Fetch API.
+Use [npm aliases](docs/migration.md) to keep existing imports. Check [compatibility](docs/compatibility.md) before switching.
 
 This independent TypeScript SDK provides 11 Google Workspace clients. Choose one service or use
 the `google` namespace for all 11. Both expose the same generated resources and use Fetch for HTTP.
