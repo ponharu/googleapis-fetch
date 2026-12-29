@@ -1,0 +1,159 @@
+import assert from "node:assert/strict";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const marker = "<!-- googleapis-fetch:performance -->";
+const packages = [
+  "calendar",
+  "chat",
+  "docs",
+  "drive",
+  "forms",
+  "gmail",
+  "googleapis-fetch",
+  "meet",
+  "people",
+  "sheets",
+  "slides",
+  "tasks",
+];
+const consumers = [
+  "Calendar standalone (esbuild)",
+  "Calendar aggregate (esbuild)",
+  "Calendar standalone (Bun)",
+  "Calendar aggregate (Bun)",
+];
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [, , command, file] = process.argv;
+  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+  assert.ok(statSync(file).size < 32768);
+  const data = JSON.parse(readFileSync(file, "utf8"));
+  if (command === "prepare") {
+    const { number, base, head } = event.pull_request;
+    const report = {
+      number,
+      base: base.sha,
+      head: head.sha,
+      sizes: data.sizes,
+      latencies: data.latencies,
+    };
+    console.log(render(report));
+    writeFileSync("report.json", JSON.stringify(report));
+  } else {
+    assert.equal(command, "publish");
+    await publish(data, event.workflow_run, github);
+  }
+}
+
+export async function publish(report, run, api) {
+  const body = render(report);
+  assert.equal(run.event, "pull_request");
+  assert.equal(run.conclusion, "success");
+  assert.equal(run.path, ".github/workflows/performance.yml");
+  assert.equal(report.head, run.head_sha);
+  const pr = await api("pulls/" + report.number);
+  if (
+    pr.state !== "open" ||
+    pr.head.sha !== report.head ||
+    pr.base.sha !== report.base ||
+    pr.base.ref !== "main" ||
+    pr.head.repo?.id !== run.head_repository.id ||
+    pr.head.ref !== run.head_branch
+  ) {
+    console.log("Skipping a stale comparison.");
+    return;
+  }
+  const path = "issues/" + report.number + "/comments";
+  for (let page = 1; ; page++) {
+    const comments = await api(path + "?per_page=100&page=" + page);
+    const previous = comments.find(
+      (c) => c.user.login === "github-actions[bot]" && c.body?.startsWith(marker),
+    );
+    if (previous) return api("issues/comments/" + previous.id, "PATCH", body);
+    if (comments.length < 100) return api(path, "POST", body);
+  }
+}
+
+export function render(report) {
+  const { number, base, head, sizes, latencies } = report;
+  assert.ok(Number.isSafeInteger(number) && number > 0);
+  for (const sha of [base, head]) assert.match(sha, /^[a-f0-9]{40}$/);
+  const bundles = validate(sizes, [...packages, ...consumers], true);
+  const times = validate(latencies, consumers, false);
+  return [
+    marker,
+    "## Bundle size and request performance",
+    "Comparing main `" +
+      base.slice(0, 8) +
+      "` with PR `" +
+      head.slice(0, 8) +
+      "` on the same runner.",
+    "### Calendar consumer",
+    "| Bundle | Main gzip | PR gzip | Change | Main latency | PR latency | Change |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...consumers.map(
+      (name, i) =>
+        "| " +
+        name +
+        " | " +
+        columns(bundles[packages.length + i], true) +
+        " | " +
+        columns(times[i], false) +
+        " |",
+    ),
+    "",
+    "Latency is the median time per synthetic request in Node.js. Lower is better. Timing varies between runs and does not block merging.",
+    "",
+    "<details><summary>All package entry points (minified browser ESM, gzip)</summary>",
+    "",
+    "| Package | Main | PR | Change |",
+    "| --- | ---: | ---: | ---: |",
+    ...packages.map((name, i) => "| " + name + " | " + columns(bundles[i], true) + " |"),
+    "",
+    "</details>",
+    "",
+    "[Methodology](https://github.com/ponharu/googleapis-fetch/blob/main/docs/benchmarks.md)",
+  ].join("\n");
+}
+
+function validate(rows, names, integer) {
+  assert.ok(Array.isArray(rows) && rows.length === names.length);
+  return names.map((name) => {
+    const row = rows.find((r) => r.name === name);
+    assert.ok(row, "Missing " + name);
+    for (const value of [row.base, row.head]) {
+      assert.ok(Number.isFinite(value) && value >= 0.0001 && value < 1e9);
+      if (integer) assert.ok(Number.isSafeInteger(value));
+    }
+    return row;
+  });
+}
+
+function columns({ base, head }, size) {
+  const format = (value) => (size ? value + " B" : value.toFixed(2) + " µs");
+  const delta = head - base;
+  const sign = delta > 0 ? "+" : "";
+  return [
+    format(base),
+    format(head),
+    sign + format(delta) + " (" + sign + ((delta / base) * 100).toFixed(1) + "%)",
+  ].join(" | ");
+}
+
+async function github(path, method = "GET", body) {
+  const response = await fetch(
+    "https://api.github.com/repos/" + process.env.GITHUB_REPOSITORY + "/" + path,
+    {
+      method,
+      headers: {
+        authorization: "Bearer " + process.env.GH_TOKEN,
+        "content-type": "application/json",
+        "user-agent": "googleapis-fetch-performance",
+      },
+      body: body === undefined ? undefined : JSON.stringify({ body }),
+    },
+  );
+  if (!response.ok) throw new Error("GitHub API returned " + response.status);
+  return response.json();
+}
