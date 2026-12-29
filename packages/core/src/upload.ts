@@ -40,23 +40,38 @@ export function upload(
   if (!(body instanceof ReadableStream)) {
     return new Blob([prefix, body, suffix]);
   }
-  const reader = body.getReader();
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let cancelled = false;
   const encoder = new TextEncoder();
   return new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(encoder.encode(prefix));
     },
     async pull(controller) {
-      const chunk = await reader.read();
-      if (chunk.done) {
-        controller.enqueue(encoder.encode(suffix));
-        controller.close();
-      } else {
-        controller.enqueue(chunk.value);
+      reader ??= body.getReader();
+      try {
+        const chunk = await reader.read();
+        if (cancelled) return;
+        if (chunk.done) {
+          reader.releaseLock();
+          controller.enqueue(encoder.encode(suffix));
+          controller.close();
+        } else {
+          controller.enqueue(chunk.value);
+        }
+      } catch (error) {
+        reader.releaseLock();
+        throw error;
       }
     },
-    cancel(reason) {
-      return reader.cancel(reason);
+    async cancel(reason) {
+      cancelled = true;
+      if (!reader) return body.cancel(reason);
+      try {
+        await reader.cancel(reason);
+      } finally {
+        reader.releaseLock();
+      }
     },
   });
 }

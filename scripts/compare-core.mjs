@@ -6,6 +6,11 @@ import { google as candidate } from "../packages/googleapis-fetch/dist/index.js"
 
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
+  if (request.headers["if-none-match"] === '"sample"') {
+    response.writeHead(304, { etag: '"sample"' });
+    response.end();
+    return;
+  }
   const chunks = [];
   for await (const chunk of request) chunks.push(chunk);
   const body = Buffer.concat(chunks).toString();
@@ -32,7 +37,7 @@ await once(server, "listening");
 try {
   const expected = await exercise(reference);
   assert.deepEqual(
-    expected.slice(2).map(({ mediaType }) => mediaType),
+    expected.slice(2, 5).map(({ mediaType }) => mediaType),
     ["text/plain", "text/csv", "text/html"],
   );
   assert.deepEqual(await exercise(candidate), expected);
@@ -69,5 +74,22 @@ async function exercise(google) {
     );
     results.push(created.data);
   }
+  google.options({ auth: "inherited" });
+  const calendar = google.calendar({ version: "v3", auth: undefined });
+  const events = await calendar.events.list(
+    { calendarId: "primary", timeMin: new Date(0) },
+    { rootUrl },
+  );
+  assert.deepEqual(events.data.query, [
+    ["key", "inherited"],
+    ["timeMin", "1970-01-01T00:00:00.000Z"],
+  ]);
+  results.push(events.data);
+  const cached = await calendar.events.list(
+    { calendarId: "primary" },
+    { rootUrl, headers: { "If-None-Match": '"sample"' } },
+  );
+  assert.equal(cached.status, 304);
+  results.push([cached.status, cached.data, cached.headers.get("etag")]);
   return results;
 }

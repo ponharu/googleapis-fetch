@@ -47,3 +47,15 @@ test("preserves iterable headers from JavaScript callers at each request layer",
     expect(calls[0].headers.get(name)).toBe("kept");
   }
 });
+
+test("undefined service options inherit live global options", async () => {
+  const { fetch, calls } = recordRequests();
+  const api = new GoogleApis({ fetch, auth: "first", rootUrl: "https://example.org/" });
+  const drive = api.drive({ version: "v3", auth: undefined, rootUrl: undefined, fetch: undefined });
+  await drive.files.list();
+  expect(calls[0].url.origin).toBe("https://example.org");
+  expect(calls[0].url.searchParams.get("key")).toBe("first");
+  api.options({ fetch, auth: "second" });
+  await drive.files.list();
+  expect(calls[1].url.searchParams.get("key")).toBe("second");
+});

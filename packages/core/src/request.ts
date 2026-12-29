@@ -1,4 +1,4 @@
-import { isHeaderBag, mergeParams, toHeaders } from "./params.js";
+import { definedOptions, isHeaderBag, mergeParams, toHeaders } from "./params.js";
 import { upload } from "./upload.js";
 import { send } from "./response.js";
 import type {
@@ -19,7 +19,7 @@ export async function request(
 ) {
   const settings: RequestOptions = {
     ...defaults,
-    ...Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined)),
+    ...definedOptions(options),
   };
   const signal = requestSignal(settings);
   signal?.throwIfAborted();
@@ -94,7 +94,8 @@ function buildUrl(root: string, template: string, params: Record<string, unknown
   for (const [name, value] of Object.entries(params)) {
     if (used.has(name) || value == null) continue;
     for (const item of Array.isArray(value) ? value : [value]) {
-      if (item != null) url.searchParams.append(name, String(item));
+      if (item != null)
+        url.searchParams.append(name, item instanceof Date ? item.toISOString() : String(item));
     }
   }
   return url;
