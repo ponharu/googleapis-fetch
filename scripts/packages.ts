@@ -1,0 +1,55 @@
+import { existsSync, readdirSync } from "node:fs";
+
+export const project = "https://github.com/ponharu/googleapis-fetch";
+export const services = [
+  "calendar",
+  "chat",
+  "docs",
+  "drive",
+  "forms",
+  "gmail",
+  "meet",
+  "people",
+  "sheets",
+  "slides",
+  "tasks",
+];
+export const packages = existsSync("packages")
+  ? readdirSync("packages")
+      .sort()
+      .filter((name) => existsSync(`packages/${name}/src/index.ts`))
+  : [];
+
+export function manifest(name: string, helpers: boolean) {
+  const aggregate = name === "googleapis-fetch";
+  const internal = name === "core" || name === "auth";
+  return {
+    name: aggregate ? name : `@ponharu/googleapis-fetch-${name}`,
+    version: "0.0.0-semantic-release",
+    ...(internal ? { private: true } : {}),
+    description: aggregate
+      ? "Google API clients built on Fetch"
+      : `Google ${name} client for Fetch runtimes`,
+    license: "Apache-2.0",
+    repository: { type: "git", url: `git+${project}.git`, directory: `packages/${name}` },
+    type: "module",
+    sideEffects: false,
+    files: ["dist", "LICENSE", "README.md"],
+    main: "./dist/index.cjs",
+    module: "./dist/index.js",
+    types: `./dist/types/${name}/src/index.d.ts`,
+    exports: {
+      ".": entry(name, "index"),
+      ...(helpers ? { "./helpers": entry(name, "helpers") } : {}),
+      "./package.json": "./package.json",
+    },
+    ...(!internal ? { publishConfig: { access: "public" as const } } : {}),
+  };
+}
+function entry(name: string, part: string) {
+  return {
+    types: `./dist/types/${name}/src/${part}.d.ts`,
+    import: `./dist/${part}.js`,
+    require: `./dist/${part}.cjs`,
+  };
+}
