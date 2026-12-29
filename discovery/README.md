@@ -11,5 +11,6 @@ and other fields that do not contribute to the client are omitted.
   The weekly and manual workflow uses this read-only mode. Review failed jobs for
   changes to revisions, schema counts or operations.
 - Run `bun scripts/discovery.ts --update` to refresh snapshots and clients together.
-  Review the changes to routes and declarations, run `bun run verify` and submit
+  Run `bun run build` and `node scripts/routes.mjs --write` after updating snapshots
+  or googleapis. Review the route matrix and declarations, run `bun run verify` and submit
   the changes for review.

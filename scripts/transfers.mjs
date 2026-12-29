@@ -15,6 +15,7 @@ const server = createServer(async (req, res) => {
   captures.push({
     method: req.method,
     path: url.pathname,
+    alt: url.searchParams.get("alt"),
     mode: url.searchParams.get("uploadType"),
     mime: req.headers["content-type"],
     data,
@@ -61,6 +62,7 @@ async function exercise(client) {
   assert.deepEqual(Buffer.from(download.data), bytes);
   assert.equal(captures.length, 3);
   const [simple, multipart, read] = captures.splice(0);
+  assert.equal(read.alt, "media");
   assert.equal(simple.mode, "media");
   assert.deepEqual(simple.data, bytes);
   assert.equal(multipart.mode, "multipart");
