@@ -1,0 +1,76 @@
+import { it, expect, vi } from "vitest";
+import { publish, render } from "./performance-report.mjs";
+const consumers = [
+  "Calendar standalone (esbuild)",
+  "Calendar aggregate (esbuild)",
+  "Calendar standalone (Bun)",
+  "Calendar aggregate (Bun)",
+];
+const packages =
+  "calendar chat docs drive forms gmail googleapis-fetch meet people sheets slides tasks".split(
+    " ",
+  );
+const metric = (name) => ({ name, base: 100, head: 110, baseMad: 1, headMad: 2 });
+const report = {
+  number: 42,
+  base: "a".repeat(40),
+  head: "b".repeat(40),
+  merge: "c".repeat(40),
+  sizes: [...packages, ...consumers].map(metric),
+  latencies: consumers.map(metric),
+};
+const run = {
+  event: "pull_request",
+  conclusion: "success",
+  path: ".github/workflows/performance.yml",
+  head_repository: { id: 99 },
+  head_branch: "example",
+  head_sha: report.head,
+};
+const pr = {
+  state: "open",
+  head: { sha: report.head, ref: "example", repo: { id: 99 } },
+  base: { ref: "main", sha: report.base },
+};
+it("shows base, head and deltas and posts a single comment", async () => {
+  const api = vi.fn().mockResolvedValueOnce(pr).mockResolvedValueOnce([]);
+  await publish(report, run, api);
+  const text = render(report);
+  expect(text).toContain("proposed merge `cccccccc`");
+  expect(text).toContain("100 B | 110 B | +10 B (+10.0%)");
+  expect(text).toContain("100.00 ± 1.00 µs | 110.00 ± 2.00 µs | +10.00 µs (+10.0%)");
+  expect(api).toHaveBeenLastCalledWith("issues/42/comments", "POST", text);
+});
+it("updates only the bot report across pages", async () => {
+  const comment = { body: render(report), user: { login: "someone" }, id: 7 };
+  const api = vi
+    .fn()
+    .mockResolvedValueOnce(pr)
+    .mockResolvedValueOnce(Array(100).fill(comment))
+    .mockResolvedValueOnce([{ ...comment, id: 8, user: { login: "github-actions[bot]" } }]);
+  await publish(report, run, api);
+  expect(api).toHaveBeenLastCalledWith("issues/comments/8", "PATCH", render(report));
+});
+it.each([
+  { state: "closed" },
+  { base: { ...pr.base, sha: "c".repeat(40) } },
+  { head: { ...pr.head, sha: "c".repeat(40) } },
+  { head: { ...pr.head, repo: { id: 5 } } },
+])("ignores outdated comparisons %j", async (updates) => {
+  const api = vi.fn().mockResolvedValue({ ...pr, ...updates });
+  await publish(report, run, api);
+  expect(api).toHaveBeenCalledTimes(1);
+});
+it.each([
+  { head: "f".repeat(40) },
+  { number: "1/2" },
+  { base: "invalid" },
+  { sizes: [] },
+  { latencies: consumers.map(() => metric("@invalid")) },
+  { latencies: consumers.map((name) => ({ ...metric(name), base: 0 })) },
+  { sizes: report.sizes.map((row) => ({ ...row, head: "@invalid" })) },
+])("rejects invalid artifacts %j", async (updates) => {
+  const api = vi.fn();
+  await expect(publish({ ...report, ...updates }, run, api)).rejects.toThrow();
+  expect(api).not.toHaveBeenCalled();
+});
