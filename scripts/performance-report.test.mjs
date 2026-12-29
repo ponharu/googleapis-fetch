@@ -10,11 +10,12 @@ const packages =
   "calendar chat docs drive forms gmail googleapis-fetch meet people sheets slides tasks".split(
     " ",
   );
-const metric = (name) => ({ name, base: 100, head: 110 });
+const metric = (name) => ({ name, base: 100, head: 110, baseMad: 1, headMad: 2 });
 const report = {
   number: 42,
   base: "a".repeat(40),
   head: "b".repeat(40),
+  merge: "c".repeat(40),
   sizes: [...packages, ...consumers].map(metric),
   latencies: consumers.map(metric),
 };
@@ -35,8 +36,9 @@ it("shows base, head and deltas and posts a single comment", async () => {
   const api = vi.fn().mockResolvedValueOnce(pr).mockResolvedValueOnce([]);
   await publish(report, run, api);
   const text = render(report);
+  expect(text).toContain("proposed merge `cccccccc`");
   expect(text).toContain("100 B | 110 B | +10 B (+10.0%)");
-  expect(text).toContain("100.00 µs | 110.00 µs | +10.00 µs (+10.0%)");
+  expect(text).toContain("100.00 ± 1.00 µs | 110.00 ± 2.00 µs | +10.00 µs (+10.0%)");
   expect(api).toHaveBeenLastCalledWith("issues/42/comments", "POST", text);
 });
 it("updates only the bot report across pages", async () => {

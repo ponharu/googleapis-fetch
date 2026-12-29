@@ -35,6 +35,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       number,
       base: base.sha,
       head: head.sha,
+      merge: process.env.GITHUB_SHA,
       sizes: data.sizes,
       latencies: data.latencies,
     };
@@ -76,9 +77,9 @@ export async function publish(report, run, api) {
 }
 
 export function render(report) {
-  const { number, base, head, sizes, latencies } = report;
+  const { number, base, head, merge, sizes, latencies } = report;
   assert.ok(Number.isSafeInteger(number) && number > 0);
-  for (const sha of [base, head]) assert.match(sha, /^[a-f0-9]{40}$/);
+  for (const sha of [base, head, merge]) assert.match(sha, /^[a-f0-9]{40}$/);
   const bundles = validate(sizes, [...packages, ...consumers], true);
   const times = validate(latencies, consumers, false);
   return [
@@ -86,7 +87,9 @@ export function render(report) {
     "## Bundle size and request performance",
     "Comparing main `" +
       base.slice(0, 8) +
-      "` with PR `" +
+      "` with proposed merge `" +
+      merge.slice(0, 8) +
+      "` of PR commit `" +
       head.slice(0, 8) +
       "` on the same runner.",
     "### Calendar consumer",
@@ -103,7 +106,7 @@ export function render(report) {
         " |",
     ),
     "",
-    "Latency is the median time per synthetic request in Node.js. Lower is better. Timing varies between runs and does not block merging.",
+    "Latency shows the median ± median absolute deviation of round averages for synthetic requests in Node.js. Lower is better. Timing varies between runs and does not block merging.",
     "",
     "<details><summary>All package entry points (minified browser ESM, gzip)</summary>",
     "",
@@ -126,17 +129,20 @@ function validate(rows, names, integer) {
       assert.ok(Number.isFinite(value) && value >= 0.0001 && value < 1e9);
       if (integer) assert.ok(Number.isSafeInteger(value));
     }
+    if (!integer)
+      for (const spread of [row.baseMad, row.headMad])
+        assert.ok(Number.isFinite(spread) && spread >= 0 && spread < 1e9);
     return row;
   });
 }
 
-function columns({ base, head }, size) {
+function columns({ base, head, baseMad, headMad }, size) {
   const format = (value) => (size ? value + " B" : value.toFixed(2) + " µs");
   const delta = head - base;
   const sign = delta > 0 ? "+" : "";
   return [
-    format(base),
-    format(head),
+    size ? format(base) : base.toFixed(2) + " ± " + format(baseMad),
+    size ? format(head) : head.toFixed(2) + " ± " + format(headMad),
     sign + format(delta) + " (" + sign + ((delta / base) * 100).toFixed(1) + "%)",
   ].join(" | ");
 }

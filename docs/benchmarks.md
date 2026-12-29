@@ -1,10 +1,10 @@
 # Measuring package size and Calendar requests
 
-Pull requests to main run the same comparison in CI. The job summary and a single updated PR comment show the exact base and head commits, size deltas and timing deltas. The report is skipped if either commit has changed by the time it is ready. The existing bundle budgets still apply.
+CI compares the main commit at the time of the pull request event with the proposed merge of that commit and the PR head. This keeps unrelated changes on main in both builds. The job summary and a single updated PR comment show the exact base and head commits, size deltas and timing deltas. The report is skipped if either commit has changed by the time it is ready. The existing bundle budgets still apply.
 
 ## Compare two revisions
 
-Use two trusted checkouts on the same machine. Set `BASE` and `HEAD` to their absolute paths. Use Node 24 and the Bun version in the head checkout's `packageManager` for both builds.
+Use two trusted checkouts on the same machine. To reproduce CI, use the main commit and the proposed merge shown in the comment. Set `BASE` and `HEAD` to their absolute paths. Use Node 24 and the Bun version in the head checkout's `packageManager` for both builds.
 
 ```sh
 (cd "$BASE" && bun install --frozen-lockfile --ignore-scripts && bun run build) &&
@@ -16,7 +16,7 @@ Read `results.json` in the head checkout. Each row pairs the two revisions. A la
 
 - **Package sizes** measure gzip bytes for each complete public browser ESM entry point, bundled and minified by esbuild targeting ES2022. These sizes exclude declarations, helpers and npm packaging.
 - **Calendar consumer sizes** measure gzip bytes for one minified browser ESM function that lists events. Compare the standalone Calendar import with `google.calendar` from the aggregate package within each bundler. Differences between esbuild and Bun can reflect how much unused code they remove and their target defaults.
-- **Latencies** measure the same four consumer bundles in one Node process. Bun and esbuild label the bundlers. Each call creates a client, builds a request and parses ten events from an in-memory Fetch response. The harness checks the request and response before timing. After two warm-up rounds, it reports the median of 16 round averages in microseconds per call, with 200 sequential calls per round. Consumer order rotates and each revision runs first equally often.
+- **Latencies** measure the same four consumer bundles in one Node process. Bun and esbuild label the bundlers. Each call creates a client, builds a request and parses ten events from an in-memory Fetch response. The harness checks the request and response before timing. After eight warm-up rounds, the report shows the median of 32 round averages in microseconds per call, with 500 sequential calls per round. The ± value is the median absolute deviation of the round averages, which describes spread around the median. Consumer order rotates and each revision runs first equally often.
 
 Timing is informational. Repeat measurements before interpreting small changes, since compilation, garbage collection and machine load affect the results. The comparison excludes authentication, network traffic and startup. It does not predict browser runtime or end-to-end API latency.
 

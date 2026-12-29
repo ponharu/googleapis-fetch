@@ -78,9 +78,9 @@ async function measure(roots, directory) {
       tasks.push({ name, pair });
     }
   }
-  const calls = 200;
-  for (let round = -2; round < 16; round++) {
-    for (const task of order(tasks, round + 2)) {
+  const calls = 500;
+  for (let round = -8; round < 32; round++) {
+    for (const task of order(tasks, round + 8)) {
       const start = performance.now();
       for (let i = 0; i < calls; i++) await task.list(respond);
       const elapsed = performance.now() - start;
@@ -90,6 +90,7 @@ async function measure(roots, directory) {
   const latencies = tasks.map(({ name, pair }) => ({
     name,
     ...Object.fromEntries(pair.map(({ side, samples }) => [side, median(samples)])),
+    ...Object.fromEntries(pair.map(({ side, samples }) => [side + "Mad", deviation(samples)])),
   }));
   return { sizes, latencies };
 }
@@ -149,4 +150,9 @@ export function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+export function deviation(values) {
+  const center = median(values);
+  return median(values.map((value) => Math.abs(value - center)));
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkRequest, median, order } from "./measure.mjs";
+import { checkRequest, median, order, deviation } from "./measure.mjs";
 
 test("median uses numeric order and averages the middle pair", () => {
   expect(median([10, 2, 1, 6])).toBe(4);
@@ -30,4 +30,8 @@ test("the benchmark rejects a missing request or incorrect response", async () =
       return { items: [] };
     }),
   ).rejects.toThrow();
+});
+
+test("median absolute deviation limits the influence of outliers", () => {
+  expect(deviation([2, 3, 4, 5, 900])).toBe(1);
 });
