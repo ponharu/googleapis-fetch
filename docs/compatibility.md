@@ -12,6 +12,16 @@ Run `node scripts/transfers.mjs` after building to check Drive uploads and downl
 
 Run `bun run test:coverage` for statements, branches, functions and lines in package source. The V8 report includes the shared runtime, authentication and optional helpers. It excludes generated clients, whose route coverage is tracked separately. Open `coverage/index.html` for the per-file report. CI checks minimum coverage of 90% for statements, lines and functions and 80% for branches. These numbers describe unit tests, excluding the separate HTTP comparison scripts.
 
+## Request defaults and media
+
+A parameter set to `undefined` inherits the configured value. Explicit values such as `false`, `0` and `""` override defaults. An explicit `key` takes precedence over a string API key supplied through `auth`.
+
+Pass conditional headers such as `If-Match` in the first argument's `headers` object or in the second argument. Parameter headers take precedence over option headers. Credentials from an authentication client are applied last.
+
+Uploads use `media.mimeType` first, then a typed Blob's content type, then `requestBody.mimeType`. With none of these, strings use `text/plain` and other bodies use `application/octet-stream`. Specify `media.mimeType` when converting a file to a different format.
+
+After building, run `node scripts/compare-core.mjs` to compare Drive request defaults, headers, keys and upload types with the pinned Node.js client.
+
 ## Shared tests
 
 After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the [same consumer](../fixtures/consumer.ts) against both sets of clients and executes each against a loopback HTTP server. It compares the HTTP method, decoded path, query pairs, JSON body, bearer credentials, response data including unknown fields, status and a response header. One missing Calendar event exercises the error response.

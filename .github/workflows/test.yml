@@ -56,7 +56,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [pack, compatibility, routes, transfers, workers, node, deno, bun, bundle]
+        target:
+          [pack, compatibility, routes, transfers, compare-core, workers, node, deno, bun, bundle]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -72,7 +73,7 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           case "$TARGET" in
-            pack|compatibility|routes|transfers) node "scripts/$TARGET.mjs" ;;
+            pack|compatibility|routes|transfers|compare-core) node "scripts/$TARGET.mjs" ;;
             *) node scripts/runtime.mjs "$TARGET" ;;
           esac
   services:
