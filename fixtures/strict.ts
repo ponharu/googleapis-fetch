@@ -132,3 +132,13 @@ export async function checkAuth(client: Common.ClientAuth) {
   // @ts-expect-error Header records require string values.
   google.options({ auth: { getRequestHeaders: async () => ({ count: 1 }) } });
 }
+
+export async function retryOptions() {
+  const drive = google.drive({
+    version: "v3",
+    retryConfig: { httpMethodsToRetry: ["GET"] as const },
+  });
+  await drive.files.list({}, { retryConfig: { httpMethodsToRetry: [] } });
+  // @ts-expect-error The filter cannot enable write retries
+  await drive.files.list({}, { retryConfig: { httpMethodsToRetry: ["PUT"] } });
+}

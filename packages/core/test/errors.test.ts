@@ -344,3 +344,66 @@ function broken(status = 200) {
     { status },
   );
 }
+
+it.each(["get", "head"] as const)(
+  "shares the %s retry budget across connection, status and body failures",
+  async (method) => {
+    const lost = () => Object.assign(new Error("disconnected"), { retryable: true });
+    const fetch = vi
+      .fn()
+      .mockRejectedValueOnce(lost())
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.error(lost());
+            },
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+    await expect(
+      service({ fetch, retryConfig: { retry: 2, retryDelay: 0 } })[method](),
+    ).rejects.toThrow("disconnected");
+    expect(fetch).toHaveBeenCalledTimes(3);
+  },
+);
+
+it.each([
+  new Error("ordinary"),
+  Object.assign(new Error("string"), { retryable: "true" }),
+  Object.assign(new TypeError("disabled"), { retryable: false }),
+  Object.assign(new Error("busy"), { retryable: true, overloaded: true }),
+  Object.assign(new DOMException("timeout", "TimeoutError"), { retryable: true }),
+  Object.assign(new DOMException("aborted", "AbortError"), { retryable: true }),
+])("does not retry non-transient failures (%s)", async (error) => {
+  const fetch = vi.fn().mockRejectedValue(error);
+  await expect(service({ fetch, retryConfig: { retryDelay: 0 } }).get()).rejects.toBe(error);
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+it("only narrows the safe method list even when JavaScript passes other methods", async () => {
+  const error = Object.assign(new Error("lost"), { retryable: true });
+  const fetch = vi.fn().mockRejectedValue(error);
+  const client = service({
+    fetch,
+    retryConfig: { retry: 1, retryDelay: 0, httpMethodsToRetry: JSON.parse('["PUT","POST"]') },
+  });
+  await expect(client.create({ requestBody: {} })).rejects.toBe(error);
+  await expect(client.get()).rejects.toBe(error);
+  await expect(client.head()).rejects.toBe(error);
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it("keeps credential recovery separate from transient retry filters", async () => {
+  const auth = recoveringAuth();
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 401 }))
+    .mockResolvedValueOnce(Response.json({ ok: true }));
+  expect(
+    (await service({ auth, fetch, retryConfig: { httpMethodsToRetry: [] } }).get()).status,
+  ).toBe(200);
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
