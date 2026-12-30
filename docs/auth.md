@@ -141,3 +141,27 @@ parameters, headers, a JSON `data` body on writes, signal, timeout, retry settin
 and `validateStatus`. A callback receives `(error, response)`. The response type
 argument describes the expected data without runtime schema validation. Use a
 service client for media, uploads and streaming.
+
+The same JSON request options work with `await googleAuth.request<T>(options)` on
+a configured `GoogleAuth` instance. This method returns a promise.
+`await googleAuth.authorizeRequest({ url, headers })` prepares the supplied options
+without sending a request. It sets Fetch headers on the same options object and
+updates an existing Headers instance in place. Credentials override matching
+header names. Only use trusted destinations and control redirects yourself
+when sending the resulting headers.
+
+## Credential lifetimes in Workers
+
+Create the OAuth client inside the request handler and share it only among calls
+for the same user in that invocation. Load that user's stored credentials with
+`setCredentials`. If the provider rotates a refresh token, persist the update
+from the `tokens` event before the handler finishes. Keep asynchronous saves
+alive with [the execution context](https://developers.cloudflare.com/workers/runtime-apis/context/)
+or await them before responding. Avoid putting user credentials in module-level
+clients or global defaults.
+
+A Worker can stop a fetch and its timer when the originating request ends. If a
+client is shared, each caller waiting for token renewal or signing keys enforces
+the remaining deadline independently. A waiter can receive `TimeoutError`.
+A subsequent call after expiry starts fresh work. The SDK does not automatically
+resend the token request. A new client also starts with an empty signing-key cache.

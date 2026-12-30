@@ -146,3 +146,25 @@ async function sign(changes: object = {}, kid = "one", alg = "RS256") {
 function encode(value: object) {
   return base64url(encoder.encode(JSON.stringify(value)));
 }
+
+it("a late key download cannot clear a replacement or replace its cache", async () => {
+  const first = Promise.withResolvers<Response>();
+  const second = Promise.withResolvers<Response>();
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValueOnce(second.promise);
+  const clock = vi.spyOn(Date, "now").mockReturnValue(now * 1000);
+  const client = new OAuth2Client({ clientId: "client", fetch: fetcher, tokenTimeoutMillis: 1000 });
+  const options = { idToken: await sign() };
+  const original = client.verifyIdToken(options);
+  clock.mockReturnValue(now * 1000 + 1100);
+  const fresh = client.verifyIdToken(options);
+  first.resolve(keys("retired"));
+  await expect(original).rejects.toThrow("superseded");
+  const joined = client.verifyIdToken(options);
+  second.resolve(keys());
+  for (const result of await Promise.all([fresh, joined])) expect(result.getUserId()).toBe("123");
+  expect((await client.verifyIdToken(options)).getUserId()).toBe("123");
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});

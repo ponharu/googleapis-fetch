@@ -25,7 +25,7 @@ export const serviceConsumers = [
           if (style === "namespace")
             return `
           import { ${namespace} } from "googleapis-fetch";
-          export const ${service}Client = new ${namespace}.${client}({version: "${version}"});`;
+          export const ${service}Client = new ${namespace}.${client}({});`;
           if (style === "subpath")
             return `
           import { ${service} } from "googleapis-fetch/${service}";
@@ -33,5 +33,20 @@ export const serviceConsumers = [
           return `export const ${service}Client = google.${service}("${version}");`;
         })
         .join("\n"),
+  })),
+);
+
+export const calendarProfiles = [
+  { name: "No auth" },
+  { name: "API key", credential: "key" },
+  { name: "OAuth2", credential: "OAuth2" },
+  { name: "OAuth2Client (direct)", credential: "OAuth2", direct: true },
+  { name: "JWT", credential: "JWT" },
+  { name: "Auth.OAuth2 (namespace)", credential: "OAuth2", namespace: true },
+].flatMap((profile) =>
+  [false, true].map((reuse) => ({
+    ...profile,
+    reuse,
+    name: profile.name + (reuse ? " · reused" : " · new"),
   })),
 );

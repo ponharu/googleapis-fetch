@@ -1,4 +1,4 @@
-import { withDeadline } from "./deadline.js";
+import { withDeadline, joinPending, type Pending } from "./deadline.js";
 import { apiRequest, type GoogleRequestOptions } from "./api-request.js";
 import { GoogleTokenVerifier, type VerifyIdTokenOptions, type LoginTicket } from "./login.js";
 import type { ApiResponse, BodyResponseCallback } from "../../core/src/types.js";
@@ -81,7 +81,7 @@ export class OAuth2Client {
   private current: Credentials = {};
   private snapshot: Credentials = {};
   private readonly options: OAuth2ClientOptions;
-  private pending?: Promise<{ credentials: Credentials; res: Response }>;
+  private pending?: Pending<{ credentials: Credentials; res: Response }>;
   private readonly timeout: number;
   private retryable = new WeakMap<Headers, Credentials>();
   private readonly listeners = new Set<(tokens: Credentials) => void>();
@@ -231,11 +231,14 @@ export class OAuth2Client {
 
   private refreshAccessTokenAsync() {
     this.syncCredentials();
-    if (this.pending) return this.pending;
-    const operation = this.requestRefresh()
+    const shared = joinPending(this.pending, this.timeout);
+    if (shared) return shared;
+    const expires = Date.now() + this.timeout;
+    const operation = withDeadline(this.timeout, (signal) => this.requestRefresh(signal))
       .then(({ tokens, res }) => {
         this.syncCredentials();
-        if (this.pending !== operation) throw new Error("Credentials changed during token refresh");
+        if (this.pending?.promise !== operation)
+          throw new Error("Credentials changed during token refresh");
         this.current = {
           ...tokens,
           refresh_token: tokens.refresh_token ?? this.credentials.refresh_token,
@@ -246,9 +249,9 @@ export class OAuth2Client {
         return { credentials, res };
       })
       .finally(() => {
-        if (this.pending === operation) this.pending = undefined;
+        if (this.pending?.promise === operation) this.pending = undefined;
       });
-    this.pending = operation;
+    this.pending = { promise: operation, expires };
     return operation;
   }
 
@@ -262,7 +265,7 @@ export class OAuth2Client {
     }
   }
 
-  protected async requestRefresh() {
+  protected async requestRefresh(signal?: AbortSignal) {
     const refresh_token = this.credentials.refresh_token;
     if (!refresh_token) throw new Error("No refresh token available");
     return this.exchange(
@@ -272,6 +275,7 @@ export class OAuth2Client {
         grant_type: "refresh_token",
         refresh_token,
       }),
+      signal,
     );
   }
 
@@ -350,8 +354,14 @@ export class OAuth2Client {
     return res;
   }
 
-  protected async exchange(body: URLSearchParams): Promise<{ tokens: Credentials; res: Response }> {
-    const { data, res } = await this.post(tokenEndpoint, { body });
+  protected async exchange(
+    body: URLSearchParams,
+    signal?: AbortSignal,
+  ): Promise<{ tokens: Credentials; res: Response }> {
+    signal?.throwIfAborted();
+    const { data, res } = signal
+      ? await this.send(tokenEndpoint, { body }, signal)
+      : await this.post(tokenEndpoint, { body });
     if (typeof data?.access_token !== "string" || !data.access_token)
       throw new OAuth2Error("invalid_token_response", res.status);
     const { expires_in, ...tokens } = data;

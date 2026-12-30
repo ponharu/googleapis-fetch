@@ -35,3 +35,19 @@ test("the benchmark rejects a missing request or incorrect response", async () =
 test("median absolute deviation limits the influence of outliers", () => {
   expect(deviation([2, 3, 4, 5, 900])).toBe(1);
 });
+
+test("authenticated measurements require the expected key or bearer token", async () => {
+  const list = (query, authorization) => async (fetch) =>
+    (
+      await fetch(
+        new URL(
+          "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=10" + query,
+        ),
+        { method: "GET", headers: authorization ? { authorization } : {} },
+      )
+    ).json();
+  await checkRequest(list("&key=example-key"), "key");
+  await checkRequest(list("", "Bearer example-token"), "OAuth2");
+  await expect(checkRequest(list(""), "JWT")).rejects.toThrow();
+  await expect(checkRequest(list("", "Bearer example-token"), "key")).rejects.toThrow();
+});

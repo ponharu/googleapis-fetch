@@ -1,4 +1,4 @@
-import { withDeadline } from "./deadline.js";
+import { withDeadline, joinPending, type Pending } from "./deadline.js";
 export interface VerifyIdTokenOptions {
   idToken: string;
   audience?: string | string[];
@@ -49,7 +49,7 @@ type Keys = { keys: GoogleKey[]; expires: number; fetched: number };
 
 export class GoogleTokenVerifier {
   private cached?: Keys;
-  private pending?: Promise<Keys>;
+  private pending?: Pending<Keys>;
 
   constructor(
     private readonly fetcher: typeof fetch,
@@ -109,12 +109,19 @@ export class GoogleTokenVerifier {
       // Bound extra downloads when many tokens reference an unknown key.
       if (known || now - this.cached.fetched < 60000) return known;
     }
-    this.pending ??= withDeadline(this.timeout, (signal) => this.download(signal)).finally(() => {
-      this.pending = undefined;
-    });
-    const result = await this.pending;
-    this.cached = result;
-    return result.keys.find(match);
+    const shared = joinPending(this.pending, this.timeout);
+    if (shared) return (await shared).keys.find(match);
+    const promise = withDeadline(this.timeout, (signal) => this.download(signal))
+      .then((keys) => {
+        if (this.pending?.promise !== promise) throw new Error("Signing key request superseded");
+        this.cached = keys;
+        return keys;
+      })
+      .finally(() => {
+        if (this.pending?.promise === promise) this.pending = undefined;
+      });
+    this.pending = { promise, expires: now + this.timeout };
+    return (await promise).keys.find(match);
   }
 
   private async download(signal: AbortSignal): Promise<Keys> {

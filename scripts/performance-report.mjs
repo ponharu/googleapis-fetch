@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-import { serviceConsumers } from "./service-consumers.mjs";
+import { calendarProfiles, serviceConsumers } from "./service-consumers.mjs";
 
 const marker = "<!-- googleapis-fetch:performance -->";
 const packages = [
@@ -41,6 +41,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       sizes: data.sizes,
       focused: data.focused,
       latencies: data.latencies,
+      profiles: data.profiles,
     };
     console.log(render(report));
     writeFileSync("report.json", JSON.stringify(report));
@@ -116,6 +117,7 @@ export function render(report) {
     "",
     "Latency shows the median ± median absolute deviation of round averages for synthetic requests in Node.js. Lower is better. Timing varies between runs and does not block merging.",
     "",
+    ...profileTables(report.profiles),
     "### Service consumers (esbuild, minified browser ESM)",
     "| Import | Main gzip | PR gzip | Change |",
     "| --- | ---: | ---: | ---: |",
@@ -135,18 +137,44 @@ export function render(report) {
   ].join("\n");
 }
 
+function profileTables({ sizes, latencies, workers }) {
+  const names = calendarProfiles.map(({ name }) => name);
+  const bundles = validate(sizes, names, true);
+  const node = validate(latencies, names, false);
+  const local = validate(workers, names, false);
+  return [
+    "### Calendar authentication and reuse (esbuild)",
+    "| Client | Main gzip | PR gzip | Change | Main Node | PR Node | Change |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...names.map(
+      (name, i) => `| ${name} | ${columns(bundles[i], true)} | ${columns(node[i], false)} |`,
+    ),
+    "",
+    "New clients include construction. Reused clients are created once. OAuth2 and JWT use cached access tokens, excluding signing and token exchange.",
+    "",
+    "### Local Workers (Miniflare)",
+    "| Client | Main latency | PR latency | Change |",
+    "| --- | ---: | ---: | ---: |",
+    ...local.map((row) => `| ${row.name} | ${columns(row, false)} |`),
+    "",
+    "One local Worker dispatch per 500 calls. Includes dispatch overhead and excludes cold starts and Google network traffic.",
+    "",
+  ];
+}
+
 function validate(rows, names, integer) {
   assert.ok(Array.isArray(rows) && rows.length === names.length);
   return names.map((name) => {
     const row = rows.find((r) => r.name === name);
     assert.ok(row, "Missing " + name);
-    const newSubpath = name.endsWith("(subpath)") && row.base === null;
-    for (const value of newSubpath ? [row.head] : [row.base, row.head]) {
+    const missingBase =
+      (name.endsWith("(subpath)") || name.startsWith("OAuth2Client (direct)")) && row.base === null;
+    for (const value of missingBase ? [row.head] : [row.base, row.head]) {
       assert.ok(Number.isFinite(value) && value >= 0.0001 && value < 1e9);
       if (integer) assert.ok(Number.isSafeInteger(value));
     }
     if (!integer)
-      for (const spread of [row.baseMad, row.headMad])
+      for (const spread of missingBase ? [row.headMad] : [row.baseMad, row.headMad])
         assert.ok(Number.isFinite(spread) && spread >= 0 && spread < 1e9);
     return row;
   });
