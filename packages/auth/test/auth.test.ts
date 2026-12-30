@@ -44,6 +44,28 @@ it("generates a consent URL and exchanges the corresponding PKCE verifier", asyn
   });
 });
 
+it.each([-60000, NaN, Infinity, -Infinity])(
+  "rejects an invalid refresh threshold of %s",
+  (threshold) => {
+    expect(() => new OAuth2Client({ eagerRefreshThresholdMillis: threshold })).toThrow(RangeError);
+  },
+);
+
+it.each([undefined, 0])("refreshes at the configured boundary (%s ms)", async (threshold) => {
+  const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+  const fetcher = mockExchange();
+  const options = { eagerRefreshThresholdMillis: threshold };
+  const client = new OAuth2Client(options);
+  client.setCredentials({ access_token: "cached", expiry_date: 301001, refresh_token: "refresh" });
+  options.eagerRefreshThresholdMillis = -60000;
+  const boundary = threshold === undefined ? 1001 : 301001;
+  now.mockReturnValue(boundary - 1);
+  expect((await client.getAccessToken()).token).toBe("cached");
+  now.mockReturnValue(boundary);
+  expect((await client.getAccessToken()).token).toBe("issued");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
 it("shares refresh in flight, caches to the threshold, and retains the refresh token", async () => {
   const now = vi.spyOn(Date, "now").mockReturnValue(1000);
   const fetcher = mockExchange();

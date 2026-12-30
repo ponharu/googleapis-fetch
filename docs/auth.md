@@ -53,7 +53,8 @@ Persist the refresh token securely. Google may omit it on subsequent exchanges. 
 request, restore the user's credentials with `client.setCredentials({ refresh_token })`.
 The client refreshes tokens within five minutes of expiry by default and shares concurrent
 refreshes. Set `eagerRefreshThresholdMillis` in the object form of the constructor to change
-the interval. An access token without `expiry_date` (Unix milliseconds) is used as supplied.
+the interval. Use a finite, non-negative number of milliseconds. Zero defers refresh
+until expiry. An access token without `expiry_date` (Unix milliseconds) is used as supplied.
 If a bodyless GET or HEAD using that token fails with 401 or 403 and a refresh token is available,
 the client can refresh and replay the request once. Concurrent failures share the refresh.
 Explicit authorization headers and responses accepted by `validateStatus` bypass recovery.

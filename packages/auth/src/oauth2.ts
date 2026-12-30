@@ -83,6 +83,7 @@ export class OAuth2Client {
   private readonly options: OAuth2ClientOptions;
   private pending?: Pending<{ credentials: Credentials; res: Response }>;
   private readonly timeout: number;
+  private readonly refreshThreshold: number;
   private retryable = new WeakMap<Headers, Credentials>();
   private readonly listeners = new Set<(tokens: Credentials) => void>();
 
@@ -92,6 +93,9 @@ export class OAuth2Client {
     this.timeout = this.options.tokenTimeoutMillis ?? 30000;
     if (!Number.isInteger(this.timeout) || this.timeout <= 0 || this.timeout > 2147483647)
       throw new RangeError("tokenTimeoutMillis must be an integer from 1 to 2147483647");
+    this.refreshThreshold = this.options.eagerRefreshThresholdMillis ?? 300000;
+    if (!Number.isFinite(this.refreshThreshold) || this.refreshThreshold < 0)
+      throw new RangeError("eagerRefreshThresholdMillis must be a finite non-negative number");
   }
 
   get credentials(): Credentials {
@@ -209,11 +213,7 @@ export class OAuth2Client {
 
   protected async getAccessTokenAsync(): Promise<{ token: string; res?: Response }> {
     const { access_token, expiry_date } = this.credentials;
-    if (
-      access_token &&
-      (expiry_date == null ||
-        expiry_date > Date.now() + (this.options.eagerRefreshThresholdMillis ?? 300000))
-    ) {
+    if (access_token && (expiry_date == null || expiry_date > Date.now() + this.refreshThreshold)) {
       return { token: access_token };
     }
     const { credentials, res } = await this.refreshAccessToken();
