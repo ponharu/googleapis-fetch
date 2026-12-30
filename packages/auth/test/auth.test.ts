@@ -208,3 +208,23 @@ function mockExchange() {
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
+
+it.each([
+  ["-----BEGIN RSA PRIVATE KEY-----", "PKCS#1"],
+  ["-----BEGIN ENCRYPTED PRIVATE KEY-----", "Encrypted"],
+  ["-----BEGIN PRIVATE KEY-----\\n", "line breaks"],
+  ["-----BEGIN PRIVATE KEY-----\n!", "PKCS#8"],
+  ["", "PKCS#8"],
+])("diagnoses invalid key format %s without exposing key material", async (prefix, hint) => {
+  const fetcher = vi.fn<typeof fetch>();
+  const client = new JWT({
+    email: "app@example.org",
+    scopes: ["scope"],
+    key: prefix + "sensitiveDataAAA",
+    fetch: fetcher,
+  });
+  const result = client.authorize();
+  await expect(result).rejects.toThrow(hint);
+  await expect(result).rejects.not.toThrow("sensitiveDataAAA");
+  expect(fetcher).not.toHaveBeenCalled();
+});

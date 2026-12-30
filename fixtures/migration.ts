@@ -111,3 +111,31 @@ export async function listCourses(authClient: Auth.OAuth2Client) {
   const first: string | null | undefined = data.courses?.[0]?.name;
   return { typed, first };
 }
+
+export async function serviceAccount(client_email: string, private_key: string) {
+  const auth = new google.auth.GoogleAuth({
+    credentials: {
+      type: "service_account",
+      client_email,
+      private_key,
+      universe_domain: "googleapis.com",
+    },
+    scopes: ["https://www.googleapis.com/auth/drive.readonly"],
+  });
+  const credentials = await auth.getCredentials();
+  const typed: NotAny<typeof credentials> = true;
+  const email: string | undefined = credentials.client_email;
+  const domain: string | undefined = credentials.universe_domain;
+  return { typed, email, domain, matchesKey: credentials.private_key === private_key };
+}
+
+export async function analyzeSentiment(auth: Auth.GoogleAuth, content: string) {
+  const { data } = await auth.request<{ documentSentiment?: { score?: number } }>({
+    method: "POST",
+    url: "https://language.googleapis.com/v1/documents:analyzeSentiment",
+    data: { document: { type: "PLAIN_TEXT", content } },
+  });
+  const typed: NotAny<typeof data> = true;
+  const score: number | undefined = data.documentSentiment?.score;
+  return { typed, score };
+}

@@ -14,11 +14,15 @@ export {
   type OAuth2ClientOptions,
 } from "./oauth2.js";
 
-export interface JWTInput {
-  type?: string;
-  private_key?: string;
-  private_key_id?: string;
+export interface CredentialBody {
   client_email?: string;
+  private_key?: string;
+  universe_domain?: string;
+}
+
+export interface JWTInput extends CredentialBody {
+  type?: string;
+  private_key_id?: string;
   client_id?: string;
   client_secret?: string;
   refresh_token?: string;
@@ -78,6 +82,22 @@ export class GoogleAuth {
 
   async getAccessToken() {
     return (await (await this.getClient()).getAccessToken()).token;
+  }
+
+  getCredentials(): Promise<CredentialBody>;
+  getCredentials(callback: (error: Error | null, credentials?: CredentialBody) => void): void;
+  getCredentials(callback?: (error: Error | null, credentials?: CredentialBody) => void) {
+    const result = this.getCredentialsAsync();
+    if (!callback) return result;
+    void result.then((credentials) => callback(null, credentials), callback);
+  }
+
+  private async getCredentialsAsync(): Promise<CredentialBody> {
+    await this.getClient();
+    const { credentials } = this.options;
+    if (!credentials) throw new Error("getCredentials requires explicit JSON credentials");
+    const { client_email, private_key, universe_domain } = credentials;
+    return { client_email, private_key, universe_domain };
   }
 
   async getProjectId() {
