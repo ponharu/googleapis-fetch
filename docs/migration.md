@@ -38,9 +38,12 @@ npm install @ponharu/googleapis-fetch-calendar
 ```
 
 Both examples assume you already have a compatible [auth client](#3-check-authentication-and-transport).
-For services marked aggregate only, import `google` from `googleapis-fetch` and call the matching factory. For standalone clients, use the [package list](../README.md#choose-a-client) to find the matching
-package and API version. For example, a Drive app can import `drive` from
-`@ponharu/googleapis-fetch-drive` and keep calling `drive({ version: "v3", auth }).files.list()`.
+Use the [package list](../README.md#choose-a-client) to match your service and version.
+
+- For Drive, import `drive` from `@ponharu/googleapis-fetch-drive` and keep calling
+  `drive({ version: "v3", auth }).files.list()`.
+- For Classroom, Drive Activity and OAuth2, install `googleapis-fetch`. Use `google` or
+  import a single factory from a subpath such as `googleapis-fetch/classroom`.
 
 ## 2. Update imports in the files you want to migrate
 

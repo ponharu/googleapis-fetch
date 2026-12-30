@@ -4,10 +4,10 @@
 
 A lightweight, zero-dependency drop-in replacement for googleapis, built on Fetch.
 
-Full compatibility is a work in progress.
+Use the same Google API calls in Cloudflare Workers, Node.js, Bun and Deno.
+Full compatibility is a work in progress. Check [what changes](docs/compatibility.md#differences-to-check-before-switching) before migrating.
 
-Choose a [standalone package](#choose-a-client) for one service or use the `google` namespace
-for all 14 clients. Try the [offline examples](examples/README.md) in Node.js, Cloudflare Workers, Bun or Deno.
+[Quick start](#read-a-calendar) · [14 services](#choose-a-client) · [Migration](docs/migration.md) · [Examples](examples/README.md) · [Benchmarks](docs/benchmarks.md)
 
 ## Switch from googleapis
 
@@ -25,26 +25,18 @@ npm install googleapis-fetch
  const calendar = google.calendar("v3");
 ```
 
-Using `@googleapis/calendar`? Install just the Calendar client instead.
+You can [migrate one file at a time](docs/migration.md). If you use a service package
+such as `@googleapis/calendar`, [switch its import](docs/migration.md#from-googleapiscalendar)
+and install the matching standalone package below.
+
+## Read a calendar
+
+For a single service, install just its client. This example reads up to ten events
+from the user's primary calendar with an existing OAuth access token.
 
 ```sh
 npm install @ponharu/googleapis-fetch-calendar
 ```
-
-```diff
-- import { calendar } from "@googleapis/calendar";
-+ import { calendar } from "@ponharu/googleapis-fetch-calendar";
-
- const client = calendar({ version: "v3" });
-```
-
-You can migrate one file at a time. Check [compatibility](docs/compatibility.md) before
-switching. The [migration guide](docs/migration.md) covers credentials, streams and how
-to use both clients side by side.
-
-## Read a calendar
-
-With the standalone Calendar client, pass an OAuth access token authorized to read the current user's events.
 
 ```ts
 import { auth, calendar } from "@ponharu/googleapis-fetch-calendar";
@@ -62,13 +54,20 @@ export async function firstPage(accessToken: string) {
 }
 ```
 
-Read events from `data.items`. If `data.nextPageToken` is present, pass it as `pageToken` in the
-next call. This example uses an existing token. See [authentication](docs/auth.md) for consent,
-refresh tokens, service accounts and API keys. A string passed directly as `auth` is an API key.
+Read events from `data.items`. Pass `data.nextPageToken` as `pageToken` for the next page.
+
+**Authentication** — Use `setCredentials` for a bearer token. A string passed directly
+as `auth` is an API key. See [authentication](docs/auth.md) for consent, refresh tokens
+and service accounts.
 
 ## Choose a client
 
-The aggregate package includes every client below. Install `googleapis-fetch` for Classroom, Drive Activity or OAuth2. Import a factory from the subpath in the table to use a single service. For example, `import { classroom } from "googleapis-fetch/classroom"` lets you call `classroom({ version: "v1", auth }).courses.list()`. The OAuth2 API exposes user information and token metadata. Use `google.auth.OAuth2` to obtain credentials.
+- **Several services** — Install `googleapis-fetch` and use `google` for all 14 clients.
+- **One service** — Install its `@ponharu/` package. For Classroom, Drive Activity or OAuth2,
+  install `googleapis-fetch` and use the import path below, such as
+  `import { classroom } from "googleapis-fetch/classroom"`.
+
+The OAuth2 API provides user information and token metadata. Use `google.auth.OAuth2` to obtain credentials.
 
 | Service        | Version | Package or import path                                              |
 | -------------- | ------- | ------------------------------------------------------------------- |
@@ -87,74 +86,15 @@ The aggregate package includes every client below. Install `googleapis-fetch` fo
 | Slides         | v1      | [`@ponharu/googleapis-fetch-slides`](packages/slides/README.md)     |
 | Tasks          | v1      | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
 
-[API coverage](docs/coverage.md) lists the pinned Discovery revisions and generated routes.
-Compare generated requests in the [route matrix](docs/matrix.md). The [compatibility guide](docs/compatibility.md)
-explains which behaviors have been compared with the Google Node.js clients.
+## Guides
 
-## TypeScript options and callbacks
-
-The aggregate and standalone packages export `GlobalOptions` for client defaults,
-`MethodOptions` for individual calls, `StreamMethodOptions` for streaming responses
-and `BodyResponseCallback<T>` for callbacks. Import them directly or through the
-type-only `Common` namespace. These types describe the supported Fetch options.
-Response headers use `Headers` and streams use Web Streams.
-
-```ts
-import type { Common, StreamMethodOptions } from "googleapis-fetch";
-
-const options: StreamMethodOptions = { responseType: "stream" };
-const callback: Common.BodyResponseCallback<ReadableStream<Uint8Array> | null> = (
-  error,
-  response,
-) => {
-  if (error) return console.error(error);
-  const reader = response?.data?.getReader();
-};
-```
-
-## Check required parameters in TypeScript
-
-Import `StrictClient` from the same package as your service. Annotate the service instance
-to require the path and query parameters marked required by the pinned Discovery document.
-
-```ts
-import { google, type StrictClient } from "googleapis-fetch";
-
-const client = google.calendar("v3");
-const calendar: StrictClient<typeof client> = client;
-
-await calendar.events.get({ calendarId: "primary", eventId: "event" });
-// TypeScript rejects calendar.events.get({ calendarId: "primary" }) without eventId.
-```
-
-Standalone packages export the same type. Methods with no required parameters still accept
-calls with no arguments or just a callback.
-
-```ts
-import { drive, type StrictClient } from "@ponharu/googleapis-fetch-drive";
-
-const client = drive("v3");
-const api: StrictClient<typeof client> = client;
-await api.files.list();
-const file = await api.files.get({ fileId: "item" });
-const bytes = await api.files.get(
-  { fileId: "item", alt: "media" },
-  { responseType: "arraybuffer" },
-);
-```
-
-For methods that support downloads, `StrictClient` infers the metadata schema when
-the first argument omits `alt` or specifies `"json"`. With `alt: "media"` or a general
-string, the content is `unknown` unless you request `"arraybuffer"`, `"blob"`, `"stream"`
-or `"text"` as the response type. This also applies to media-only methods such as
-`files.export`. Pass `alt` directly for downloads because the type checker cannot see
-values supplied through `params` defaults.
-
-This annotation has no runtime cost. It checks the first argument even if you supply defaults
-through `params`. Use the original client for calls that rely on those defaults and for helpers
-that expect the default service type. At runtime the
-client still checks for missing or null parameters after merging defaults. Validate dynamic
-input and request bodies separately. Google enforces service-specific constraints.
+| I want to…                              | Start here                                                                        |
+| --------------------------------------- | --------------------------------------------------------------------------------- |
+| Move a Node.js handler to Workers       | [Migration checklist](docs/migration.md) · [Offline examples](examples/README.md) |
+| Require parameters at compile time      | [StrictClient, request options and callbacks](docs/typescript.md)                 |
+| Paginate, sync events or resume uploads | [Service helpers](docs/helpers.md)                                                |
+| Check a specific API call               | [API coverage](docs/coverage.md) · [Route comparison](docs/matrix.md)             |
+| Compare bundle size and request time    | [Benchmarks](docs/benchmarks.md)                                                  |
 
 ## Request behavior
 
@@ -169,13 +109,14 @@ input and request bodies separately. Google enforces service-specific constraint
 - Use Web streams for streaming downloads and uploads. Check your runtime's support for streaming
   request bodies. Node.js HTTP agents and automatic credential discovery are unsupported.
 
-See [optional helpers](docs/helpers.md) for higher-level operations and
-[benchmarks](docs/benchmarks.md) for measurements and methodology.
-
 ## Support
 
 For a reproducible bug, [open an issue](https://github.com/ponharu/googleapis-fetch/issues/new)
 with the package version, runtime and a synthetic example. Follow the
 [security policy](SECURITY.md) for private reports and the supported release policy.
 
-[Contributing](CONTRIBUTING.md) · [Apache-2.0 license](LICENSE)
+[Contributing](CONTRIBUTING.md)
+
+## License
+
+Copyright 2026 ponharu. Licensed under the [Apache License, Version 2.0](LICENSE).
