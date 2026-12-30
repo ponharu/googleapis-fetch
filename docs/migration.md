@@ -67,6 +67,20 @@ or configure `fetchGoogle.options({ auth })` separately.
 When moving a handler to Cloudflare Workers, keep Node-only dependencies out of the Worker's
 import graph. You can leave the YouTube code in a separate Node.js entry point.
 
+### Reading Sheets values
+
+The [type comparison](types.md) lists field differences. Sheets cells are `unknown`
+because the API can return different value types. Check each value before using string methods.
+
+```ts
+const { data } = await fetchGoogle.sheets("v4").spreadsheets.values.get({
+  spreadsheetId,
+  range: "Sheet1!A1",
+});
+const cell = data.values?.[0]?.[0];
+const text = typeof cell === "string" ? cell.trim() : undefined;
+```
+
 ## 3. Check authentication and transport
 
 The Fetch client does not discover credentials automatically, even in Node.js. Pass credentials

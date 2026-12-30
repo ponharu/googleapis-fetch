@@ -39,7 +39,26 @@ export class GoogleApis {
 
   constructor(private defaults: ClientOptions = {}) {}
 
-  options(options: ClientOptions) {
+  getSupportedAPIs(): Record<string, string[]> {
+    return {
+      calendar: ["v3"],
+      chat: ["v1"],
+      classroom: ["v1"],
+      docs: ["v1"],
+      drive: ["v3"],
+      driveactivity: ["v2"],
+      forms: ["v1"],
+      gmail: ["v1"],
+      meet: ["v2"],
+      oauth2: ["v2"],
+      people: ["v1"],
+      sheets: ["v4"],
+      slides: ["v1"],
+      tasks: ["v1"],
+    };
+  }
+
+  options(options: ClientOptions = {}) {
     this.defaults = options;
   }
 
