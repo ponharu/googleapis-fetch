@@ -2,7 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
-export { auth } from "../../auth/src/index.js";
+export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
   "rootUrl": "https://tasks.googleapis.com/",

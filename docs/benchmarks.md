@@ -33,8 +33,21 @@ Using `Auth.OAuth2` with `calendar_v3.Calendar` from the aggregate package retai
 classes too (8,626 bytes). The exported OAuth2 class also carries its public methods, including
 ID token verification, even when a consumer only sets credentials.
 
-Reuse a service instance for repeated
-requests with the same configuration. Keep per-user credentials isolated and avoid changing
+For a standalone OAuth client, import the constructor directly so a bundler can
+drop unused JWT and GoogleAuth code. The direct import is also available on the
+aggregate package and its service subpaths.
+
+```ts
+import { calendar, OAuth2Client } from "@ponharu/googleapis-fetch-calendar";
+
+export function createCalendar(accessToken: string) {
+  const auth = new OAuth2Client();
+  auth.setCredentials({ access_token: accessToken });
+  return calendar({ version: "v3", auth });
+}
+```
+
+Reuse a service instance for repeated requests with the same configuration. Keep per-user credentials isolated and avoid changing
 global defaults in a shared Worker.
 
 ## Compare two revisions
@@ -61,9 +74,10 @@ the same transport. Compare rows within this table. A new client constructs both
 and any credential object on each call. A reused client keeps both across calls. API keys use
 the query string. OAuth2 and JWT use synthetic cached access tokens. The harness validates the
 outgoing URL, authorization header and parsed events in Node before timing. It measures the
-cached request path only, excluding JWT signing, token exchange and refresh.
+cached request path only, excluding JWT signing, token exchange and refresh. The direct
+OAuth2Client rows omit the baseline when the earlier version lacks that export.
 
-Node and local Workers run the same bundles, eight warm-up rounds and 40 measured rounds of
+Node and local Workers run the same bundles, eight warm-up rounds and 48 measured rounds of
 500 calls each. Both use the median and spread described above. Each revision and profile
 has a separate Miniflare Worker without Node compatibility. The host times one dispatch per
 batch through receipt of the final result, so the per-call average includes a share of local

@@ -142,6 +142,14 @@ and `validateStatus`. A callback receives `(error, response)`. The response type
 argument describes the expected data without runtime schema validation. Use a
 service client for media, uploads and streaming.
 
+The same JSON request options work with `await googleAuth.request<T>(options)` on
+a configured `GoogleAuth` instance. This method returns a promise.
+`await googleAuth.authorizeRequest({ url, headers })` prepares the supplied options
+without sending a request. It sets Fetch headers on the same options object and
+updates an existing Headers instance in place. Credentials override matching
+header names. Only use trusted destinations and control redirects yourself
+when sending the resulting headers.
+
 ## Credential lifetimes in Workers
 
 Create the OAuth client inside the request handler and share it only among calls

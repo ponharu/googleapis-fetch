@@ -40,6 +40,7 @@ export const calendarProfiles = [
   { name: "No auth" },
   { name: "API key", credential: "key" },
   { name: "OAuth2", credential: "OAuth2" },
+  { name: "OAuth2Client (direct)", credential: "OAuth2", direct: true },
   { name: "JWT", credential: "JWT" },
   { name: "Auth.OAuth2 (namespace)", credential: "OAuth2", namespace: true },
 ].flatMap((profile) =>

@@ -167,13 +167,14 @@ function validate(rows, names, integer) {
   return names.map((name) => {
     const row = rows.find((r) => r.name === name);
     assert.ok(row, "Missing " + name);
-    const newSubpath = name.endsWith("(subpath)") && row.base === null;
-    for (const value of newSubpath ? [row.head] : [row.base, row.head]) {
+    const missingBase =
+      (name.endsWith("(subpath)") || name.startsWith("OAuth2Client (direct)")) && row.base === null;
+    for (const value of missingBase ? [row.head] : [row.base, row.head]) {
       assert.ok(Number.isFinite(value) && value >= 0.0001 && value < 1e9);
       if (integer) assert.ok(Number.isSafeInteger(value));
     }
     if (!integer)
-      for (const spread of [row.baseMad, row.headMad])
+      for (const spread of missingBase ? [row.headMad] : [row.baseMad, row.headMad])
         assert.ok(Number.isFinite(spread) && spread >= 0 && spread < 1e9);
     return row;
   });

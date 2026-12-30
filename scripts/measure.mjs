@@ -107,6 +107,10 @@ async function measureProfiles(roots, directory) {
     for (const [side, root] of Object.entries(roots)) {
       const id = `profile-${tasks.length}-${side}`;
       const path = entry(root, namespace ? "googleapis-fetch" : "calendar");
+      if (side === "base" && profile.direct && !(await import(pathToFileURL(path))).OAuth2Client) {
+        row.base = null;
+        continue;
+      }
       const code = await serviceBundle(root, profileSource(path, profile));
       row[side] = gzipSync(code).length;
       const file = join(directory, id + ".mjs");
@@ -138,7 +142,7 @@ async function measureProfiles(roots, directory) {
     sizes.push(row);
     tasks.push({ name, pair });
   }
-  const latencies = await time(tasks, 40);
+  const latencies = await time(tasks, 48);
   const { Miniflare } = await import("miniflare");
   const mf = new Miniflare({ workers });
   try {
@@ -153,22 +157,22 @@ async function measureProfiles(roots, directory) {
         assert.deepEqual(await task.run(), events);
       }
     }
-    return { sizes, latencies, workers: await time(tasks, 40) };
+    return { sizes, latencies, workers: await time(tasks, 48) };
   } finally {
     await mf.dispose();
   }
 }
 
-function profileSource(path, { credential, namespace, reuse }) {
+function profileSource(path, { credential, namespace, reuse, direct }) {
   const setup =
     credential === "key"
       ? 'const user = "example-key";'
       : credential
-        ? `const user = new auth.${credential}();
+        ? `const user = new ${direct ? "OAuth2Client" : "auth." + credential}();
       user.setCredentials({ access_token: "example-token" });`
         : "";
   return `
-    import { ${namespace ? "calendar_v3, Auth as auth" : "calendar, auth"} } from ${JSON.stringify(path)};
+    import { ${namespace ? "calendar_v3, Auth as auth" : direct ? "calendar, OAuth2Client" : "calendar, auth"} } from ${JSON.stringify(path)};
     function create() {
       ${setup}
       return ${namespace ? "new calendar_v3.Calendar({" : 'calendar({version:"v3",'}${credential ? "auth:user" : ""}});
@@ -192,6 +196,7 @@ async function time(tasks, rounds) {
   }
   return tasks.map(({ name, pair }) => ({
     name,
+    base: null,
     ...Object.fromEntries(pair.map(({ side, samples }) => [side, median(samples)])),
     ...Object.fromEntries(pair.map(({ side, samples }) => [side + "Mad", deviation(samples)])),
   }));

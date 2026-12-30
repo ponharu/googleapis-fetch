@@ -99,3 +99,19 @@ it.each([
   await expect(publish({ ...report, ...updates }, run, api)).rejects.toThrow();
   expect(api).not.toHaveBeenCalled();
 });
+
+it("accepts a missing baseline only for newly introduced direct profiles", () => {
+  const missing = (name) =>
+    profiles.map((row) =>
+      row.name === name ? { name, head: row.head, headMad: row.headMad, base: null } : row,
+    );
+  const show = (name) =>
+    render({
+      ...report,
+      profiles: { sizes: missing(name), latencies: missing(name), workers: missing(name) },
+    });
+  expect(show("OAuth2Client (direct) · new")).toContain(
+    "OAuth2Client (direct) · new | — | 110 B | —",
+  );
+  expect(() => show("JWT · new")).toThrow();
+});

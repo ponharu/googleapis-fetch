@@ -136,7 +136,19 @@ try {
 }
 
 async function checkServices() {
-  const source = ['import { google } from "googleapis-fetch";'];
+  const source = [
+    'import { google, OAuth2Client } from "googleapis-fetch";',
+    'if (OAuth2Client !== google.auth.OAuth2) throw Error("Different OAuth constructors");',
+  ];
+  const code = Buffer.from(
+    await serviceBundle(
+      cwd,
+      'import {OAuth2Client} from "@ponharu/googleapis-fetch-calendar";export const client=new OAuth2Client();',
+    ),
+  ).toString();
+  assert.ok(code.includes("oauth2.googleapis.com/token"));
+  assert.ok(!code.includes("JWT requires"));
+  assert.ok(!code.includes("Automatic credential discovery"));
   for (const { service, version, client } of focusedServices) {
     const namespace = service + "_" + version;
     source.push(`
