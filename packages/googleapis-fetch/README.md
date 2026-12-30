@@ -45,5 +45,3 @@ const client = classroom("v1");
 See the [bundle comparison](https://github.com/ponharu/googleapis-fetch/blob/main/docs/benchmarks.md#choose-a-bundle).
 For standalone packages, examples and compatibility
 limits, see the [SDK guide](https://github.com/ponharu/googleapis-fetch#readme).
-
-Copyright 2026 ponharu. Licensed under [Apache-2.0](https://github.com/ponharu/googleapis-fetch/blob/main/LICENSE).
