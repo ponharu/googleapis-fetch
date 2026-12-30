@@ -115,8 +115,4 @@ For a reproducible bug, [open an issue](https://github.com/ponharu/googleapis-fe
 with the package version, runtime and a synthetic example. Follow the
 [security policy](SECURITY.md) for private reports and the supported release policy.
 
-[Contributing](CONTRIBUTING.md)
-
-## License
-
-Copyright 2026 ponharu. Licensed under the [Apache License, Version 2.0](LICENSE).
+[Contributing](CONTRIBUTING.md) · [Apache-2.0 license](LICENSE)
