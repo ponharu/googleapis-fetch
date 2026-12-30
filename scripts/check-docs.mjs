@@ -22,7 +22,12 @@ try {
   }
 
   const files = [];
-  for (const path of globSync(["README.md", "docs/**/*.md", "packages/*/README.md"])) {
+  for (const path of globSync([
+    "README.md",
+    "examples/README.md",
+    "docs/**/*.md",
+    "packages/*/README.md",
+  ])) {
     const markdown = readFileSync(path, "utf8");
     const examples = Array.from(
       markdown.matchAll(/^```(?:ts|typescript)\s*\n([\s\S]*?)^```$/gm),

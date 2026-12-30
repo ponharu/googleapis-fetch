@@ -37,8 +37,11 @@ export interface GoogleAuthOptions {
 }
 
 class ApiKeyClient extends OAuth2Client {
-  constructor(private readonly apiKey: string) {
-    super();
+  constructor(
+    private readonly apiKey: string,
+    options?: JWTOptions,
+  ) {
+    super(options);
   }
   override async getRequestHeaders() {
     return new Headers({ "x-goog-api-key": this.apiKey });
@@ -93,7 +96,7 @@ export class GoogleAuth {
         "Supply exactly one of credentials, authClient or apiKey. Automatic credential discovery is unsupported.",
       );
     if (authClient) this.client = authClient;
-    else if (apiKey) this.client = new ApiKeyClient(apiKey);
+    else if (apiKey) this.client = new ApiKeyClient(apiKey, this.options.clientOptions);
     else if (credentials) this.client = this.fromJSON(credentials);
     else throw new Error("Missing credentials");
     return this.client;

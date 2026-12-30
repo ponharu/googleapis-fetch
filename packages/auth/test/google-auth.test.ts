@@ -33,3 +33,12 @@ it("requires explicit credentials for both methods", async () => {
   await expect(auth.request({ url })).rejects.toThrow("Supply exactly one");
   await expect(auth.authorizeRequest()).rejects.toThrow("Supply exactly one");
 });
+
+it("uses the configured transport with API key credentials", async () => {
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ files: [] }));
+  const auth = new GoogleAuth({ apiKey: "current", clientOptions: { fetch: fetcher } });
+  const { data } = await auth.request<{ files: unknown[] }>({ url });
+  expect(data.files).toEqual([]);
+  expect(fetcher).toHaveBeenCalledOnce();
+  expect(new Headers(fetcher.mock.calls[0][1]?.headers).get("x-goog-api-key")).toBe("current");
+});
