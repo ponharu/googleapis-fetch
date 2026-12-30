@@ -77,8 +77,7 @@ export function forward(
   userId = "me",
 ) {
   if (!original.raw) throw new TypeError("Forward requires a raw message");
-  const bytes = atob(original.raw.replaceAll("-", "+").replaceAll("_", "/"));
-  const raw = encodeMessage(mail, [], bytes);
+  const raw = encodeMessage(mail, [], original.raw);
   return client.users.messages.send({ userId, requestBody: { raw } });
 }
 
@@ -93,21 +92,54 @@ function encodeMessage(mail: Mail, extra: string[] = [], attachment?: string) {
   let content = textPart("plain", mail.text);
   if (mail.html !== undefined)
     content = multipart("alternative", [content, textPart("html", mail.html)]);
-  if (attachment !== undefined)
-    content = multipart("mixed", [
-      content,
-      [
-        "Content-Type: application/octet-stream",
-        'Content-Disposition: attachment; filename="forwarded.eml"',
-        "Content-Transfer-Encoding: base64",
-        "",
-        wrap(btoa(attachment)),
-      ].join("\r\n"),
-    ]);
-  return base64([...headers, content, ""].join("\r\n"))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
+  if (attachment === undefined) return base64url(binary([...headers, content, ""].join("\r\n")));
+
+  const boundary = crypto.randomUUID();
+  const prefix = [
+    ...headers,
+    'Content-Type: multipart/mixed; boundary="' + boundary + '"',
+    "",
+    "--" + boundary,
+    content,
+    "--" + boundary,
+    "Content-Type: application/octet-stream",
+    'Content-Disposition: attachment; filename="forwarded.eml"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    "",
+  ].join("\r\n");
+  return encodeForward(binary(prefix), attachment, "--" + boundary + "--\r\n");
+}
+
+function encodeForward(prefix: string, raw: string, suffix: string) {
+  const data = raw.replace(/[\t\n\f\r ]/g, "");
+  const end = Math.max(0, Math.floor((data.length - 1) / 4) * 4);
+  if (/[^A-Za-z0-9+/_-]/.test(data.slice(0, end))) throw new TypeError("Invalid raw message");
+  const chunks: string[] = [];
+  // Each full MIME line occupies 78 bytes including CRLF. Carry only the
+  // incomplete outer base64 group across blocks to avoid interior padding.
+  const block = 76 * 256;
+  let pending = prefix;
+  for (let start = 0; start < data.length; start += block) {
+    let part = data
+      .slice(start, start + block)
+      .replaceAll("-", "+")
+      .replaceAll("_", "/");
+    if (start + block >= data.length) {
+      // Validate and canonicalize the last quartet, including omitted padding.
+      part = part.slice(0, end - start) + btoa(atob(part.slice(end - start)));
+    }
+    pending += wrap(part) + "\r\n";
+    const complete = pending.length - (pending.length % 3);
+    chunks.push(base64url(pending.slice(0, complete)));
+    pending = pending.slice(complete);
+  }
+  chunks.push(base64url(pending + (data ? "" : "\r\n") + suffix));
+  return chunks.join("");
+}
+
+function base64url(value: string) {
+  return btoa(value).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
 function header(name: string, value: string) {
@@ -138,9 +170,12 @@ function wrap(encoded: string) {
   return encoded.match(/.{1,76}/g)?.join("\r\n") ?? "";
 }
 function base64(value: string) {
+  return btoa(binary(value));
+}
+function binary(value: string) {
   const bytes = new TextEncoder().encode(value);
   let binary = "";
   for (let i = 0; i < bytes.length; i += 8192)
     binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  return btoa(binary);
+  return binary;
 }

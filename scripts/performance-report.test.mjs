@@ -15,6 +15,7 @@ const metric = (name) => ({ name, base: 100, head: 110, baseMad: 1, headMad: 2 }
 const profiles = calendarProfiles.map(({ name }) => metric(name));
 const report = {
   profiles: { sizes: profiles, latencies: profiles, workers: profiles },
+  forwarding: { base: 204800, head: 153600 },
   number: 42,
   base: "a".repeat(40),
   head: "b".repeat(40),
@@ -41,6 +42,7 @@ it("shows base, head and deltas and posts a single comment", async () => {
   await publish(report, run, api);
   const text = render(report);
   expect(text).toContain("JWT · reused | 100 B");
+  expect(text).toContain("8 MiB | 200.0 MiB | 150.0 MiB | -50.0 MiB (-25.0%)");
   expect(text).toContain("Local Workers (Miniflare)");
   expect(text).toContain("OAuth2 · new | 100.00 ± 1.00 µs");
   expect(text).toContain("proposed merge `cccccccc`");
@@ -80,6 +82,11 @@ it.each([
   { head: "f".repeat(40) },
   { number: "1/2" },
   { base: "invalid" },
+  { forwarding: null },
+  { forwarding: { base: 0, head: 1 } },
+  { forwarding: { base: 1, head: "@invalid" } },
+  { forwarding: { base: 1.5, head: 1 } },
+  { forwarding: { base: 1, head: 1e9 } },
   { sizes: [] },
   { focused: [] },
   { profiles: { ...report.profiles, sizes: profiles.map(() => metric("@invalid")) } },

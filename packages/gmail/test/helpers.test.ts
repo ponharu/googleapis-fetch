@@ -83,3 +83,52 @@ it("filters unread messages and updates system labels", async () => {
     { addLabelIds: ["UNREAD"] },
   ]);
 });
+
+it.each([1, 2, 3, 57, 14591, 14592, 14593, 32768])(
+  "forwards %i binary bytes unchanged",
+  async (length) => {
+    const bytes = Buffer.alloc(length);
+    for (let i = 0; i < length; i++) bytes[i] = (255 - i) & 255;
+    const client = gmail({
+      version: "v1",
+      fetch: async (url, init) => {
+        expect(url.pathname).toMatch(/\/users\/other\/messages\/send$/);
+        expect(init.method).toBe("POST");
+        const { raw } = JSON.parse(init.body as string);
+        expect(raw).toMatch(/^[\w-]+$/);
+        const mime = decode(raw);
+        const boundary = mime.match(/multipart\/mixed; boundary="([^"]+)"/)?.[1];
+        expect(mime).toContain("multipart/alternative");
+        expect(mime).toContain(btoa("line\r\ntwo"));
+        const attachment = mime.split(
+          'filename="forwarded.eml"\r\nContent-Transfer-Encoding: base64\r\n\r\n',
+        )[1];
+        expect(attachment).toBe(
+          bytes
+            .toString("base64")
+            .match(/.{1,76}/g)
+            ?.join("\r\n") +
+            "\r\n--" +
+            boundary +
+            "--\r\n",
+        );
+        return Response.json({});
+      },
+    });
+    const raw = length % 2 ? bytes.toString("base64url") : bytes.toString("base64");
+    await forward(
+      client,
+      { raw: raw.slice(0, 2) + "\r\n" + raw.slice(2) },
+      { ...mail, to: "a".repeat(length % 3) + mail.to, html: "Hi" },
+      "other",
+    );
+  },
+);
+
+it.each(["a", "a?", "a===", "YQ==YQ==", "a".repeat(19456) + "!b"])(
+  "rejects malformed forwarded messages before sending",
+  (raw) => {
+    const client = gmail({ version: "v1" });
+    expect(() => forward(client, { raw }, mail)).toThrow();
+  },
+);
