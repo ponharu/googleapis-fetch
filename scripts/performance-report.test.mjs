@@ -50,6 +50,11 @@ it("shows base, head and deltas and posts a single comment", async () => {
   expect(text).toContain("100.00 ± 1.00 µs | 110.00 ± 2.00 µs | +10.00 µs (+10.0%)");
   expect(api).toHaveBeenLastCalledWith("issues/42/comments", "POST", text);
 });
+it("renders earlier artifacts without a forwarding measurement", () => {
+  const text = render({ ...report, forwarding: undefined });
+  expect(text).not.toContain("Gmail forwarding");
+  expect(text).toContain("Calendar consumer");
+});
 it("shows sizes for new imports without inventing a baseline", () => {
   const focused = report.focused.map((row) =>
     row.name.endsWith("(subpath)") ? { ...row, base: null } : row,

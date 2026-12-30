@@ -73,7 +73,9 @@ Each revision forwards the same 8 MiB synthetic message through the built Gmail 
 client to an in-memory Fetch response. The harness alternates revision order and runs each
 sample in a fresh Node process. It records peak resident memory (RSS) in KiB immediately
 after sending, then checks the attached bytes against the original. The report converts
-the median of three peaks per revision to MiB.
+the median of three peaks per revision to MiB. On Linux the sample comes from
+`VmHWM` in `/proc/self/status` to exclude memory inherited before exec. Other platforms
+use Node’s `process.resourceUsage().maxRSS`.
 
 This measures the whole process, including Node startup, input construction, MIME encoding
 and JSON serialization. The input and outgoing request still occupy memory. Garbage

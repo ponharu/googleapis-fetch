@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -28,7 +29,12 @@ await forward(
   },
 );
 // Exclude the decoder and verification buffers from the high-water mark.
-const peakKiB = process.resourceUsage().maxRSS;
+// Linux maxRSS can include the parent before exec. VmHWM belongs to this process image.
+const peakKiB =
+  process.platform === "linux"
+    ? Number(/^VmHWM:\s+(\d+) kB$/m.exec(readFileSync("/proc/self/status", "utf8"))?.[1])
+    : process.resourceUsage().maxRSS;
+assert.ok(Number.isSafeInteger(peakKiB) && peakKiB > 0);
 const mime = Buffer.from(JSON.parse(body).raw, "base64url").toString("latin1");
 const attachment = mime.split(
   'filename="forwarded.eml"\r\nContent-Transfer-Encoding: base64\r\n\r\n',

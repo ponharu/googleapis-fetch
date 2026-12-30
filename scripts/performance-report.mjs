@@ -118,7 +118,7 @@ export function render(report) {
     "",
     "Latency shows the median ± median absolute deviation of round averages for synthetic requests in Node.js. Lower is better. Timing varies between runs and does not block merging.",
     "",
-    ...forwardTable(report.forwarding),
+    ...(report.forwarding === undefined ? [] : forwardTable(report.forwarding)),
     ...profileTables(report.profiles),
     "### Service consumers (esbuild, minified browser ESM)",
     "| Import | Main gzip | PR gzip | Change |",
