@@ -191,6 +191,17 @@ export async function listSharedFiles(env: { SERVICE_ACCOUNT_JSON: string }) {
 }
 ```
 
+For a **fixed service account** reading the same shared files, you can reuse the client
+across requests in one isolate. The [Worker example](../examples/worker-service-account.ts)
+exports a reader with one fixed scope. It replaces the client when the secret changes.
+Use a separate reader per scope and delegated subject. Keep user-specific OAuth credentials
+inside the handler. A new isolate starts with an empty cache.
+
+In local workerd, five sequential requests with a valid token lifetime used five token
+exchanges with fresh clients and one with the shared reader. Run `bun run build` and
+`node scripts/runtime.mjs workers` to repeat the comparison with simulated endpoints.
+The test also switches accounts, scopes and subjects to check isolation.
+
 Parsing once converts JSON newline escapes into real line breaks. If the key still
 contains literal `\n`, correct the secret's encoding. Use an unencrypted RSA PKCS#8
 PEM beginning with `-----BEGIN PRIVATE KEY-----`. PKCS#1 (`BEGIN RSA PRIVATE KEY`)

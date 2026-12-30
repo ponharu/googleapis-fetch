@@ -1,3 +1,4 @@
+import { checkServiceAccountReuse } from "./worker-service-account.mjs";
 import { checkWorkerReads } from "./worker-reads.mjs";
 import { checkWorkerAuth } from "./worker-auth.mjs";
 import { build } from "esbuild";
@@ -10,6 +11,7 @@ const runtime = process.argv[2] ?? "workers";
 if (runtime === "workers") {
   await checkWorkerAuth();
   await checkWorkerReads();
+  await checkServiceAccountReuse();
   const result = await build({
     entryPoints: ["fixtures/runtime.mjs"],
     write: false,
