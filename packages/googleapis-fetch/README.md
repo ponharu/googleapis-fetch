@@ -1,7 +1,21 @@
 # googleapis-fetch
 
-Use Calendar, Chat, Classroom, Docs, Drive, Drive Activity, Forms, Gmail, Meet, OAuth2,
-People, Sheets, Slides and Tasks through one TypeScript entry point. Install with `npm install googleapis-fetch`.
+A lightweight, zero-dependency drop-in replacement for googleapis, built on Fetch.
+
+Full compatibility is a work in progress. Check [supported services](https://github.com/ponharu/googleapis-fetch#choose-a-client) and [migration differences](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md) before switching.
+
+```sh
+npm install googleapis-fetch
+```
+
+## Switch from `googleapis`
+
+```diff
+- import { google } from "googleapis";
++ import { google } from "googleapis-fetch";
+```
+
+## Use Calendar and Drive
 
 ```ts
 import { google } from "googleapis-fetch";
@@ -32,11 +46,4 @@ See the [bundle comparison](https://github.com/ponharu/googleapis-fetch/blob/mai
 For standalone packages, examples and compatibility
 limits, see the [SDK guide](https://github.com/ponharu/googleapis-fetch#readme).
 
-## Switch from `googleapis`
-
-```diff
-- import { google } from "googleapis";
-+ import { google } from "googleapis-fetch";
-```
-
-Check [authentication and transport differences](https://github.com/ponharu/googleapis-fetch/blob/main/docs/migration.md#3-check-authentication-and-transport) before switching.
+Copyright 2026 ponharu. Licensed under [Apache-2.0](https://github.com/ponharu/googleapis-fetch/blob/main/LICENSE).
