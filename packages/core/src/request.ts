@@ -1,4 +1,4 @@
-import { definedOptions, isHeaderBag, mergeParams, toHeaders } from "./params.js";
+import { mergeOptions, isHeaderBag, mergeParams, toHeaders } from "./params.js";
 import { upload } from "./upload.js";
 import { send } from "./response.js";
 import type {
@@ -17,12 +17,7 @@ export async function request(
   input: Params,
   options?: RequestOptions,
 ) {
-  const settings: RequestOptions = options
-    ? {
-        ...defaults,
-        ...definedOptions(options),
-      }
-    : defaults;
+  const settings = options ? mergeOptions(defaults, options) : defaults;
   const signal = requestSignal(settings);
   signal?.throwIfAborted();
   const params = mergeParams(defaults.params, options?.params, input) as Params;

@@ -36,7 +36,9 @@ export async function send(
   const config = { url, method: init.method! };
   const fetcher = options.fetch ?? fetch;
   const safe = ["GET", "HEAD"].includes(config.method) && init.body == null;
-  const retries = safe && options.retry !== false ? (options.retryConfig?.retry ?? 3) : 0;
+  const methods = options.retryConfig?.httpMethodsToRetry;
+  const eligible = safe && (!methods || methods.some((method) => method === config.method));
+  const retries = eligible && options.retry !== false ? (options.retryConfig?.retry ?? 3) : 0;
   if (!Number.isSafeInteger(retries) || retries < 0) throw new RangeError("Invalid retry count");
   for (let attempt = 0; ;) {
     const signal = init.signal;
@@ -46,7 +48,7 @@ export async function send(
       response = await fetcher(url, init);
     } catch (error) {
       signal?.throwIfAborted();
-      if (attempt >= retries || !(error instanceof TypeError)) throw error;
+      if (attempt >= retries || !retryable(error)) throw error;
       await delay(backoff(attempt, options), signal);
       attempt++;
       continue;
@@ -74,8 +76,7 @@ export async function send(
         return { data, headers, status, statusText, config };
       } catch (error) {
         signal?.throwIfAborted();
-        if (!buffered || !response.ok || attempt >= retries || !(error instanceof TypeError))
-          throw error;
+        if (!buffered || !response.ok || attempt >= retries || !retryable(error)) throw error;
         await delay(backoff(attempt++, options), signal);
         continue;
       }
@@ -138,6 +139,13 @@ export async function send(
     void reader.closed.then(cleanup, cleanup);
     return new Response(body, { headers: response.headers, status: response.status });
   }
+}
+
+function retryable(error: unknown) {
+  if (!(error instanceof Error) || error.name === "AbortError" || error.name === "TimeoutError")
+    return false;
+  if ("overloaded" in error && error.overloaded === true) return false;
+  return "retryable" in error ? error.retryable === true : error instanceof TypeError;
 }
 
 function backoff(attempt: number, options: RequestOptions) {

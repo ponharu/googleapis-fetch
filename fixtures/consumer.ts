@@ -1,6 +1,8 @@
 import { google, type calendar_v3 } from "googleapis";
 import { calendar } from "@googleapis/calendar";
 
+import { serviceAccount } from "./migration.js";
+
 export async function exercise(rootUrl: string) {
   const auth = new google.auth.OAuth2();
   auth.setCredentials({ access_token: "synthetic" });
@@ -65,6 +67,7 @@ export async function exercise(rootUrl: string) {
     failure = { status: e.response?.status, data: e.response?.data };
   }
   return {
+    account: await serviceAccount("app@example.org", "synthetic"),
     results: results.map(({ data, status, headers }) => ({
       data,
       status,

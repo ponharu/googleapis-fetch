@@ -32,13 +32,26 @@ export async function move(client: Drive, fileId: string, parent: string) {
   });
 }
 
+export interface RangeSource {
+  readonly size: number;
+  readonly type?: string;
+  readonly version: string;
+  /** Read [start, end) and return the version observed with these bytes. */
+  read(
+    start: number,
+    end: number,
+    signal?: AbortSignal,
+  ): Promise<{ bytes: ArrayBuffer; version: string }>;
+}
+
 /** Retain the returned session URL privately to resume an interrupted upload. */
 export async function startResumable(
   client: Drive,
   metadata: Metadata,
-  body: Blob,
+  body: Blob | RangeSource,
   uploadRoot = "https://www.googleapis.com/upload/",
 ) {
+  validateSource(body);
   const response = await client.files.create(
     { supportsAllDrives: true, uploadType: "resumable", requestBody: metadata },
     {
@@ -63,29 +76,42 @@ export interface ResumeOptions {
 /** Probe before writing and after ambiguous failures. A new invocation can continue the same session. */
 export async function resumeUpload(
   session: string,
-  body: Blob,
+  body: Blob | RangeSource,
   { chunkSize = 8 * 1024 * 1024, signal, fetch: send = globalThis.fetch }: ResumeOptions = {},
 ): Promise<Metadata> {
   if (!Number.isSafeInteger(chunkSize) || chunkSize <= 0 || chunkSize % 262144)
     throw new RangeError("Chunk size must be a positive multiple of 256 KiB");
+  validateSource(body);
+  const { size } = body;
+  const version = "read" in body ? body.version : undefined;
+  let limit = size;
   let offset = 0;
-  let probe = body.size > 0;
+  let probe = size > 0;
   let stalls = 0;
   for (;;) {
     signal?.throwIfAborted();
-    const end = Math.min(body.size, offset + chunkSize);
+    const end = Math.min(size, offset + chunkSize);
     const range =
-      probe || !body.size
-        ? "bytes */" + body.size
-        : "bytes " + offset + "-" + (end - 1) + "/" + body.size;
+      probe || !size ? "bytes */" + size : "bytes " + offset + "-" + (end - 1) + "/" + size;
+    const chunk = probe
+      ? null
+      : size === 0
+        ? new Blob([], { type: body.type })
+        : await readChunk(body, version, offset, end, signal);
+    signal?.throwIfAborted();
+    if (body.size !== size) throw new Error("Upload source changed");
+    if (!probe) limit = end;
     let response: Response;
     try {
       response = await send(session, {
         method: "PUT",
         redirect: "follow",
         signal,
-        headers: { "Content-Range": range },
-        body: probe ? null : body.slice(offset, end, body.type),
+        headers: {
+          "Content-Range": range,
+          ...(chunk && body.type ? { "Content-Type": body.type } : {}),
+        },
+        body: chunk,
       });
     } catch (error) {
       signal?.throwIfAborted();
@@ -105,13 +131,34 @@ export async function resumeUpload(
     const ack = response.headers.get("range");
     const match = ack === null ? null : /^bytes=0-(\d+)$/i.exec(ack);
     const next = match ? Number(match[1]) + 1 : 0;
-    if ((ack !== null && !match) || next < offset || next >= body.size || (!probe && next > end))
+    if ((ack !== null && !match) || next < offset || next >= size || next > limit)
       throw new Error("Invalid upload acknowledgement");
     if (next > offset) stalls = 0;
     else if (!probe) await waitForRetry(stalls++, new Error("Upload made no progress"), signal);
     offset = next;
     probe = false;
   }
+}
+
+function validateSource(body: Blob | RangeSource) {
+  if (!Number.isSafeInteger(body.size) || body.size < 0)
+    throw new RangeError("Invalid upload size");
+  if ("read" in body && !body.version) throw new Error("Missing source version");
+}
+
+async function readChunk(
+  body: Blob | RangeSource,
+  version: string | undefined,
+  start: number,
+  end: number,
+  signal?: AbortSignal,
+) {
+  if (!("read" in body)) return body.slice(start, end, body.type);
+  const result = await body.read(start, end, signal);
+  if (result.version !== version || body.version !== version)
+    throw new Error("Upload source changed");
+  if (result.bytes.byteLength !== end - start) throw new RangeError("Invalid upload range length");
+  return result.bytes;
 }
 
 async function waitForRetry(

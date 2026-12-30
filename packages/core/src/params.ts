@@ -1,3 +1,5 @@
+import type { ClientOptions, RequestOptions } from "./types.js";
+
 export function mergeParams(...layers: (Record<string, unknown> | undefined)[]) {
   const params: Record<string, unknown> = Object.create(null);
   for (const layer of layers) {
@@ -33,7 +35,15 @@ export function toHeaders(input?: HeadersInit): Headers {
   );
 }
 
-export function definedOptions<T extends object>(options: T): Partial<T> {
+export function mergeOptions(defaults: ClientOptions, overrides: RequestOptions): RequestOptions {
+  const merged = { ...defaults, ...definedOptions(overrides) };
+  if (defaults.retryConfig && overrides.retryConfig) {
+    merged.retryConfig = { ...defaults.retryConfig, ...definedOptions(overrides.retryConfig) };
+  }
+  return merged;
+}
+
+function definedOptions<T extends object>(options: T): Partial<T> {
   const copy = { ...options };
   for (const name of Object.keys(copy) as (keyof T)[]) {
     if (copy[name] === undefined) delete copy[name];

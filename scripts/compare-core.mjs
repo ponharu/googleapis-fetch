@@ -4,8 +4,15 @@ import { createServer } from "node:http";
 import { google as reference } from "googleapis";
 import { google as candidate } from "../packages/googleapis-fetch/dist/index.js";
 
+let calls = 0;
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
+  if (request.headers["x-check-retries"]) {
+    request.resume();
+    response.writeHead(++calls === 1 ? 503 : 200, { "content-type": "application/json" });
+    response.end("{}");
+    return;
+  }
   if (request.headers["if-none-match"] === '"sample"') {
     response.writeHead(304, { etag: '"sample"' });
     response.end();
@@ -41,6 +48,7 @@ try {
     ["text/plain", "text/csv", "text/html"],
   );
   assert.deepEqual(await exercise(candidate), expected);
+  for (const google of [reference, candidate]) await compareRetries(google);
   console.log("Core parameter, header, API key and upload comparisons passed.");
 } finally {
   server.close();
@@ -92,4 +100,25 @@ async function exercise(google) {
   assert.equal(cached.status, 304);
   results.push([cached.status, cached.data, cached.headers.get("etag")]);
   return results;
+}
+
+async function compareRetries(google) {
+  const rootUrl = "http://127.0.0.1:" + server.address().port + "/";
+  for (const [retryConfig, expected] of [
+    [{ retry: 0 }, 1],
+    [{ httpMethodsToRetry: [] }, 1],
+    [{ httpMethodsToRetry: ["PUT"] }, 1],
+    [{ httpMethodsToRetry: ["GET"] }, 2],
+  ]) {
+    calls = 0;
+    const drive = google.drive({ version: "v3", rootUrl, retryConfig });
+    const status = await drive.files
+      .list({}, { headers: { "x-check-retries": "1" }, retryConfig: { retryDelay: 1 } })
+      .then(
+        (r) => r.status,
+        (e) => e.response?.status,
+      );
+    assert.equal(calls, expected);
+    assert.equal(status, expected === 1 ? 503 : 200);
+  }
 }

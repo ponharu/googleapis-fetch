@@ -56,7 +56,12 @@ export interface ClientOptions {
   timeout?: number;
   validateStatus?: (status: number) => boolean;
   retry?: boolean;
-  retryConfig?: { retry?: number; retryDelay?: number };
+  retryConfig?: {
+    retry?: number;
+    retryDelay?: number;
+    /** Restricts transient retries to a subset of bodyless GET and HEAD requests. */
+    httpMethodsToRetry?: readonly ("GET" | "HEAD")[];
+  };
 }
 
 interface ResponseTypes {

@@ -66,6 +66,35 @@ fresh signal. For [HTTP 4xx errors](https://developers.google.com/workspace/driv
 including an expired session (404) or a rate limit (429), resolve the cause and use `startResumable`
 to start over. These retries apply only to `resumeUpload`.
 
+### Resuming from object storage
+
+Both helpers also accept a `RangeSource`. Supply a nonnegative safe integer
+`size` in bytes, an optional MIME `type`, a stable nonempty `version` and an
+async `read(start, end, signal)`. Return `{ bytes, version }` with an
+`ArrayBuffer` covering start (inclusive) through end (exclusive) and the
+version observed when reading. Each read must be repeatable at any byte
+offset. The helper reads one chunk at a time (8 MiB by default). It never
+reads for probes or empty objects. Source errors, wrong lengths and changed
+versions stop the transfer before the affected PUT, without a Drive retry.
+
+For Workers, use the [R2 adapter](../examples/r2-upload.ts). Get a snapshot
+with `await bucket.head(key)`, check for a missing object, then pass
+`r2Source(bucket, snapshot)` to both helpers. Save the bucket identity and
+original snapshot privately alongside the session URL. Reconstruct the
+source from that same snapshot after interruption. A session URL cannot
+identify the source for you. The adapter uses
+[conditional range reads](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
+and checks the object version even when the ETag matches. After a transient
+read error, resume against the original version. If the object changed,
+start a new session for the replacement.
+
+After `bun run build`, run `node scripts/range-upload.mjs` for the local
+Miniflare R2 checks and a synthetic upload. For 1,073,741,841 bytes with
+1 MiB chunks, peak outstanding source data was 1,048,576 bytes. The counter
+adds each allocated range and subtracts it when the mock transport consumes
+it. This excludes runtime and network copies, allocator overhead and
+garbage collection. Process memory may be higher.
+
 ## Calendar
 
 `watch(client, calendarId, { id, address })` starts a webhook channel.

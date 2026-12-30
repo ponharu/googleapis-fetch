@@ -66,6 +66,8 @@ jobs:
             compare-types,
             compare-core,
             compare-auth,
+            compare-failures,
+            range-upload,
             workers,
             node,
             deno,
@@ -87,7 +89,7 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           case "$TARGET" in
-            pack|compatibility|check-docs|routes|transfers|compare-types|compare-core|compare-auth) node "scripts/$TARGET.mjs" ;;
+            pack|compatibility|check-docs|routes|transfers|compare-types|compare-core|compare-auth|compare-failures|range-upload) node "scripts/$TARGET.mjs" ;;
             *) node scripts/runtime.mjs "$TARGET" ;;
           esac
   services:

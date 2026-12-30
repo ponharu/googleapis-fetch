@@ -175,3 +175,26 @@ test("reports only generated versions and returns independent objects and arrays
   expect(fresh.other).toBeUndefined();
   expect(new GoogleApis().getSupportedAPIs()).toEqual(fresh);
 });
+
+test("merges retry fields across live defaults, services and calls", async () => {
+  let calls = 0;
+  const fetch = async () =>
+    ++calls % 2 === 1 ? new Response(null, { status: 503 }) : Response.json({ files: [] });
+  const client = new GoogleApis({ fetch, retryConfig: { retry: 0 } });
+  const drive = client.drive({ version: "v3", retryConfig: { retryDelay: 0 } });
+  await expect(drive.files.list({}, { retryConfig: { retry: undefined } })).rejects.toMatchObject({
+    status: 503,
+  });
+  expect(calls).toBe(1);
+  calls = 0;
+  client.options({ fetch, retryConfig: { retry: 1, httpMethodsToRetry: [] } });
+  await expect(drive.files.list({}, { retryConfig: { retryDelay: 1 } })).rejects.toMatchObject({
+    status: 503,
+  });
+  expect(calls).toBe(1);
+  calls = 0;
+  expect(
+    (await drive.files.list({}, { retryConfig: { httpMethodsToRetry: ["GET"] } })).data.files,
+  ).toEqual([]);
+  expect(calls).toBe(2);
+});

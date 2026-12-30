@@ -163,7 +163,9 @@ input and request bodies separately. Google enforces service-specific constraint
 - Await the response or supply a callback. Responses include `data`, `status` and Fetch `Headers`.
   HTTP failures expose the status and response on an `ApiError`.
 - Bodyless GET and HEAD requests can retry transient failures up to three times by default.
-  Set `retry: false` to handle retries yourself.
+  Set `retry: false` to handle transient retries yourself, or limit them to one method with
+  `retryConfig: { httpMethodsToRetry: ["GET"] }`. See the [failure comparison](docs/failures.md)
+  for differences in write behavior, credential recovery and empty responses.
 - Use Web streams for streaming downloads and uploads. Check your runtime's support for streaming
   request bodies. Node.js HTTP agents and automatic credential discovery are unsupported.
 

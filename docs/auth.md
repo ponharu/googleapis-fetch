@@ -95,6 +95,14 @@ For domain-wide delegation, set `clientOptions: { subject }` to an authorized us
 Alternatively use `new google.auth.JWT({ email, key, scopes, subject })`. The runtime needs
 Web Crypto for signing and Fetch for the token exchange. Keep private keys on the server.
 
+With explicit JSON credentials, `await auth.getCredentials()` returns a fresh object with
+`client_email`, `private_key` and `universe_domain`. Treat it as a secret. Read only the
+field you need, for example `const { client_email } = await auth.getCredentials()`.
+Missing fields are `undefined`. An authorized user JSON file can supply `universe_domain`
+even when it omits both service account fields. The method
+also accepts an error-first callback. It rejects API keys and supplied clients because
+there is no credential JSON to inspect. The domain field does not change API endpoints.
+
 File paths, environment or metadata discovery, and external account credentials are unsupported.
 
 ## Verify a Google ID token
@@ -165,3 +173,26 @@ client is shared, each caller waiting for token renewal or signing keys enforces
 the remaining deadline independently. A waiter can receive `TimeoutError`.
 A subsequent call after expiry starts fresh work. The SDK does not automatically
 resend the token request. A new client also starts with an empty signing-key cache.
+
+### Service accounts in Workers
+
+Store the full service account JSON as a [Worker secret](https://developers.cloudflare.com/workers/configuration/secrets/)
+named `SERVICE_ACCOUNT_JSON`. Grant the service account access to the target files.
+Create the client inside the handler and reuse it for that invocation.
+
+```ts
+export async function listSharedFiles(env: { SERVICE_ACCOUNT_JSON: string }) {
+  const auth = new google.auth.GoogleAuth({
+    credentials: JSON.parse(env.SERVICE_ACCOUNT_JSON),
+    scopes: ["https://www.googleapis.com/auth/drive.readonly"],
+  });
+  const drive = google.drive({ version: "v3", auth });
+  return (await drive.files.list({ fields: "files(id,name)" })).data.files;
+}
+```
+
+Parsing once converts JSON newline escapes into real line breaks. If the key still
+contains literal `\n`, correct the secret's encoding. Use an unencrypted RSA PKCS#8
+PEM beginning with `-----BEGIN PRIVATE KEY-----`. PKCS#1 (`BEGIN RSA PRIVATE KEY`)
+and encrypted PEM files cannot be imported by this signer. Never print the secret
+or include the key in an error response.

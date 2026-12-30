@@ -1,3 +1,4 @@
+import { checkWorkerReads } from "./worker-reads.mjs";
 import { checkWorkerAuth } from "./worker-auth.mjs";
 import { build } from "esbuild";
 import { strict as assert } from "node:assert";
@@ -8,6 +9,7 @@ import { readFileSync } from "node:fs";
 const runtime = process.argv[2] ?? "workers";
 if (runtime === "workers") {
   await checkWorkerAuth();
+  await checkWorkerReads();
   const result = await build({
     entryPoints: ["fixtures/runtime.mjs"],
     write: false,

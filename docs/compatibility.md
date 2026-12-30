@@ -30,7 +30,11 @@ For conditional reads, pass `If-None-Match` and check `response.status` before u
 
 Set `validateStatus` on a client or request to replace the default success rule (2xx and 304). An accepted status uses the selected `responseType` and skips status-based retries and credential recovery. A rejected status follows the usual retry and error handling rules.
 
-Bodyless GET and HEAD requests share one retry budget for transport errors, retryable statuses and `TypeError` failures while reading a successful 2xx body. A retry downloads the response again from the beginning. Set `retry: false` to disable these retries. A stream returned with `responseType: "stream"` belongs to the caller and is never replayed after delivery.
+Bodyless GET and HEAD requests share a retry budget across transport failures, HTTP 408, 429, 500, 502, 503 and 504, and interrupted reads of successful buffered responses. Fetch failures qualify on `TypeError` or an explicit `retryable: true` flag, including native Workers disconnects. Explicit non-retryable errors, overload, abort and timeout errors stop the request. A retry starts the download over. Streams already handed to the caller are never replayed.
+
+The default allows three retries. Use `retry: false` or `retryConfig: { httpMethodsToRetry: [] }` to disable transient retries. This list only narrows the supported GET and HEAD methods. Listing writes in JavaScript does not enable them. Retry count, initial delay and method list inherit independently from global, service and per-call settings. A later list replaces the earlier one. The filter does not disable OAuth recovery.
+
+After building, `node scripts/runtime.mjs workers` tests native fetch against a loopback server that disconnects before headers and during JSON transfer.
 
 The request timeout and abort signal bound the wait for credentials, transport, retry delays and buffered bodies. A custom fetch function must honor `init.signal` to stop its own underlying work. If it returns a response after cancellation, the client discards the body.
 
@@ -38,7 +42,9 @@ After a rejected 401 or 403, an authentication client that supports credential r
 
 JavaScript callers can pass `Date` objects as query values. The client converts them to ISO strings. For typed date-time parameters, pass an ISO string directly.
 
-After building, run `node scripts/compare-core.mjs` to compare Drive uploads and Calendar requests, including conditional reads, with the pinned Node.js client.
+After building, run `node scripts/compare-core.mjs` to compare Drive uploads and Calendar requests, including conditional reads and retry filters, with the pinned Node.js client.
+
+See the [failure comparison](failures.md) for observed retries, OAuth recovery and empty responses on Calendar reads and writes.
 
 ## Shared tests
 
