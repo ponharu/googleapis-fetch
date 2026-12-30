@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { drive } from "../src/index.js";
 import {
   upload,
@@ -51,6 +51,92 @@ it("probes after interruption and respects partial acknowledgements", async () =
   expect(result).toEqual({ id: "done" });
   expect(ranges).toEqual(["bytes */6", "bytes 0-5/6", "bytes */6", "bytes 2-5/6", "bytes 4-5/6"]);
   expect(chunks).toEqual(["abcdef", "cdef", "ef"]);
+});
+it("retries probes until Drive confirms which bytes to send", async ({ onTestFinished }) => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const start = Date.UTC(2026, 0, 1);
+  vi.setSystemTime(start);
+  const calls: [number, string][] = [];
+  const result = resumeUpload("https://example.org/upload", new Blob(["abc"]), {
+    fetch: async (_, init) => {
+      calls.push([Date.now() - start, new Headers(init.headers).get("content-range")!]);
+      switch (calls.length) {
+        case 1:
+          throw new TypeError("offline");
+        case 2:
+          return new Response(null, { status: 308 });
+        case 3:
+          return new Response(null, { status: 503, headers: { "Retry-After": "2" } });
+        case 4:
+          return new Response(null, {
+            status: 500,
+            headers: { "Retry-After": new Date(start + 5000).toUTCString() },
+          });
+        case 5:
+          return new Response(null, { status: 308, headers: { range: "bytes=0-1" } });
+        case 6:
+          throw new TypeError("connection lost");
+        default:
+          return Response.json({ id: "done" });
+      }
+    },
+  });
+  await vi.runAllTimersAsync();
+  await expect(result).resolves.toEqual({ id: "done" });
+  expect(calls).toEqual([
+    [0, "bytes */3"],
+    [100, "bytes */3"],
+    [100, "bytes 0-2/3"],
+    [2100, "bytes */3"],
+    [5000, "bytes */3"],
+    [5000, "bytes 2-2/3"],
+    [5100, "bytes */3"],
+  ]);
+});
+it("stops after three failed probe retries", async ({ onTestFinished }) => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const start = Date.now();
+  const fetch = vi.fn(async () => new Response(null, { status: 502 }));
+  const failure = expect(resumeUpload("session", new Blob(["abc"]), { fetch })).rejects.toThrow(
+    "502",
+  );
+  await vi.runAllTimersAsync();
+  await failure;
+  expect(fetch).toHaveBeenCalledTimes(4);
+  expect(Date.now() - start).toBe(700);
+});
+it.each([
+  [404, "0"],
+  [429, "1"],
+  [503, "61"],
+])("stops on HTTP %i without a safe retry", async (status, delay) => {
+  const fetch = vi.fn(
+    async () => new Response(null, { status, headers: { "Retry-After": delay } }),
+  );
+  await expect(resumeUpload("session", new Blob(["abc"]), { fetch })).rejects.toThrow(
+    String(status),
+  );
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+it("cancels a pending retry without sending another probe", async ({ onTestFinished }) => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const controller = new AbortController();
+  const fetch = vi.fn(async () => new Response(null, { status: 503 }));
+  const result = resumeUpload("session", new Blob(["abc"]), { fetch, signal: controller.signal });
+  await vi.advanceTimersByTimeAsync(50);
+  controller.abort(new Error("stop"));
+  await expect(result).rejects.toThrow("stop");
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(vi.getTimerCount()).toBe(0);
 });
 it("bounds retries when no bytes are acknowledged", async () => {
   let count = 0;

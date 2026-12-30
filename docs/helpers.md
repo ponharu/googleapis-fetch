@@ -51,7 +51,20 @@ Only pass trusted session URLs. Initialization uses the client's credentials
 and defaults to Google's upload endpoint. Pass a fourth argument to override
 the upload root. Chunk transfers use Fetch directly with the session URL.
 Pass a custom fetch function in the resume options if needed. Set chunkSize
-in multiples of 256 KiB. An expired session requires a fresh upload.
+in multiples of 256 KiB.
+
+After a network failure or HTTP 5xx, `resumeUpload` checks the session before
+sending more data. It retries failed checks and resumes at the first byte
+Drive has not acknowledged. Failures and chunks that make no progress share
+three retries (100, 200, then 400 ms). Progress resets this limit. A valid
+`Retry-After` in seconds or HTTP date replaces the delay. If it exceeds 60
+seconds, the helper stops so you can wait before calling it again.
+
+Pass an abort signal to cancel transfers and waits. After cancellation or
+retry exhaustion, call `resumeUpload` with the same session and blob and a
+fresh signal. For [HTTP 4xx errors](https://developers.google.com/workspace/drive/api/guides/manage-uploads#errors),
+including an expired session (404) or a rate limit (429), resolve the cause and use `startResumable`
+to start over. These retries apply only to `resumeUpload`.
 
 ## Calendar
 
