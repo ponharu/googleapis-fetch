@@ -62,3 +62,16 @@ export async function credentials() {
   const headers = await client.getRequestHeaders();
   return { typed, headers };
 }
+
+export async function readCell(spreadsheetId: string) {
+  const versions: Record<string, string[]> = google.getSupportedAPIs();
+  google.options();
+  if (!versions.sheets?.includes("v4")) return;
+  const { data } = await google.sheets("v4").spreadsheets.values.get({
+    spreadsheetId,
+    range: "Sheet1!A1",
+  });
+  const typed: NotAny<typeof data> = true;
+  const cell: unknown = data.values?.[0]?.[0];
+  return { typed, text: typeof cell === "string" ? cell.trim() : undefined };
+}

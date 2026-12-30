@@ -122,3 +122,56 @@ test("ignores an absent parameter bag from JavaScript callers", async () => {
   await drive.files.list();
   expect(calls[0].url.searchParams.get("quotaUser")).toBe("default");
 });
+
+test("reset clears live defaults without changing service options or another client", async () => {
+  const { fetch, calls } = recordRequests();
+  const defaults = { auth: "key", headers: { "X-Test": "default" }, params: { fields: "id" } };
+  const api = new GoogleApis(defaults);
+  const other = new GoogleApis(defaults);
+  const drive = api.drive({ version: "v3", fetch, params: { quotaUser: "local" } });
+  await drive.files.list();
+  expect(api.options()).toBeUndefined();
+  await drive.files.list();
+  await api.drive({ version: "v3", fetch }).files.list();
+  await other.drive({ version: "v3", fetch }).files.list();
+  expect(calls.map(({ url }) => url.searchParams.get("key"))).toEqual(["key", null, null, "key"]);
+  expect(calls.map(({ url }) => url.searchParams.get("fields"))).toEqual(["id", null, null, "id"]);
+  expect(calls.map(({ url }) => url.searchParams.get("quotaUser"))).toEqual([
+    "local",
+    "local",
+    null,
+    null,
+  ]);
+  expect(calls.map(({ headers }) => headers.get("X-Test"))).toEqual([
+    "default",
+    null,
+    null,
+    "default",
+  ]);
+});
+
+test("reports only generated versions and returns independent objects and arrays", () => {
+  const supported = google.getSupportedAPIs();
+  expect(supported).toEqual({
+    calendar: ["v3"],
+    chat: ["v1"],
+    classroom: ["v1"],
+    docs: ["v1"],
+    drive: ["v3"],
+    driveactivity: ["v2"],
+    forms: ["v1"],
+    gmail: ["v1"],
+    meet: ["v2"],
+    oauth2: ["v2"],
+    people: ["v1"],
+    sheets: ["v4"],
+    slides: ["v1"],
+    tasks: ["v1"],
+  });
+  supported.drive.push("v2");
+  supported.other = ["v1"];
+  const fresh = google.getSupportedAPIs();
+  expect(fresh.drive).toEqual(["v3"]);
+  expect(fresh.other).toBeUndefined();
+  expect(new GoogleApis().getSupportedAPIs()).toEqual(fresh);
+});

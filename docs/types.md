@@ -1,0 +1,759 @@
+# Service type comparison
+
+Run `bun install --frozen-lockfile`, `bun run build` and `node scripts/compare-types.mjs`.
+Add `--write` to the last command to refresh this report after reviewing differences.
+
+Names count shared names over all names in googleapis 191.0.0, by version namespace.
+Fields are declared directly on Schema$ and Params$ interfaces, excluding inherited defaults.
+Exact counts identical printed annotations and optionality over shared fields.
+Mutual counts shared field values assignable in both directions under strict TypeScript.
+This follows referenced types, but `any` can hide differences. Sheets deliberately uses
+`unknown` for cells so callers narrow values before use. Uploads use the Fetch media
+type. Inline object fields can differ in nullability. Additional names come from the
+[pinned Discovery snapshots](coverage.md).
+
+These checks exclude method overloads and class behavior. See [migration checks](compatibility.md)
+for consumer examples compiled against both clients.
+
+| Namespace        | Export names | Schema fields |     Exact |    Mutual | Parameter fields |     Exact |    Mutual |
+| ---------------- | -----------: | ------------: | --------: | --------: | ---------------: | --------: | --------: |
+| calendar_v3      |      87 / 87 |     215 / 215 | 203 / 215 | 202 / 215 |        173 / 173 | 173 / 173 | 163 / 173 |
+| chat_v1          |    268 / 268 |     613 / 613 | 612 / 613 | 613 / 613 |        142 / 142 | 141 / 142 | 141 / 142 |
+| classroom_v1     |    216 / 216 |     308 / 308 | 308 / 308 | 308 / 308 |        361 / 361 | 361 / 361 | 361 / 361 |
+| docs_v1          |    208 / 208 |     813 / 813 | 813 / 813 | 813 / 813 |            7 / 7 |     7 / 7 |     7 / 7 |
+| drive_v3         |    134 / 134 |     357 / 357 | 335 / 357 | 329 / 357 |        264 / 264 | 262 / 264 | 251 / 264 |
+| driveactivity_v2 |      70 / 70 |     149 / 149 | 149 / 149 | 149 / 149 |            1 / 1 |     1 / 1 |     1 / 1 |
+| forms_v1         |      79 / 79 |     161 / 161 | 161 / 161 | 161 / 161 |          21 / 21 |   21 / 21 |   21 / 21 |
+| gmail_v1         |    153 / 153 |     175 / 175 | 175 / 175 | 175 / 175 |        197 / 197 | 191 / 197 | 191 / 197 |
+| meet_v2          |      71 / 71 |       98 / 98 |   98 / 98 |   98 / 98 |          49 / 49 |   49 / 49 |   49 / 49 |
+| oauth2_v2        |      10 / 10 |       18 / 18 |   18 / 18 |   18 / 18 |            2 / 2 |     2 / 2 |     2 / 2 |
+| people_v1        |    103 / 103 |     282 / 282 | 281 / 282 | 282 / 282 |          79 / 79 |   79 / 79 |   79 / 79 |
+| sheets_v4        |    296 / 296 |     998 / 998 | 996 / 998 | 998 / 998 |          55 / 55 |   55 / 55 |   55 / 55 |
+| slides_v1        |    164 / 164 |     533 / 533 | 533 / 533 | 533 / 533 |          12 / 12 |   12 / 12 |   12 / 12 |
+| tasks_v1         |      25 / 25 |       38 / 38 |   37 / 38 |   36 / 38 |          41 / 41 |   41 / 41 |   38 / 41 |
+
+## Differences (googleapis to Fetch)
+
+```text
+calendar_v3.Schema$Acl.items [Fetch to Google fails]    ?: Schema$AclRule[] -> ?: Schema$AclRule[]
+calendar_v3.Schema$AclRule.scope [Fetch to Google fails]    ?: {
+    type?: string;
+    value?: string;
+} | null -> ?: {
+    "type"?: string | null;
+    "value"?: string | null;
+} | null
+calendar_v3.Schema$Calendar.workingHours [Fetch to Google fails]    ?: {
+    availableTimes?: Array<{
+        dayOfWeek?: string;
+        periodEnd?: number;
+        periodStart?: number;
+    }>;
+    workingHoursEnabled?: boolean;
+} | null -> ?: {
+    "availableTimes"?: {
+        "dayOfWeek"?: string | null;
+        "periodEnd"?: number | null;
+        "periodStart"?: number | null;
+    }[] | null;
+    "workingHoursEnabled"?: boolean | null;
+} | null
+calendar_v3.Schema$CalendarListEntry.notificationSettings    ?: {
+    notifications?: Schema$CalendarNotification[];
+} | null -> ?: {
+    "notifications"?: Schema$CalendarNotification[];
+} | null
+calendar_v3.Schema$Event.creator [Fetch to Google fails]    ?: {
+    displayName?: string;
+    email?: string;
+    id?: string;
+    self?: boolean;
+} | null -> ?: {
+    "displayName"?: string | null;
+    "email"?: string | null;
+    "id"?: string | null;
+    "self"?: boolean | null;
+} | null
+calendar_v3.Schema$Event.extendedProperties [Fetch to Google fails]    ?: {
+    private?: {
+        [key: string]: string;
+    };
+    shared?: {
+        [key: string]: string;
+    };
+} | null -> ?: {
+    "private"?: {
+        [key: string]: string;
+    } | null;
+    "shared"?: {
+        [key: string]: string;
+    } | null;
+} | null
+calendar_v3.Schema$Event.gadget [Fetch to Google fails]    ?: {
+    display?: string;
+    height?: number;
+    iconLink?: string;
+    link?: string;
+    preferences?: {
+        [key: string]: string;
+    };
+    title?: string;
+    type?: string;
+    width?: number;
+} | null -> ?: {
+    "display"?: string | null;
+    "height"?: number | null;
+    "iconLink"?: string | null;
+    "link"?: string | null;
+    "preferences"?: {
+        [key: string]: string;
+    } | null;
+    "title"?: string | null;
+    "type"?: string | null;
+    "width"?: number | null;
+} | null
+calendar_v3.Schema$Event.organizer [Fetch to Google fails]    ?: {
+    displayName?: string;
+    email?: string;
+    id?: string;
+    self?: boolean;
+} | null -> ?: {
+    "displayName"?: string | null;
+    "email"?: string | null;
+    "id"?: string | null;
+    "self"?: boolean | null;
+} | null
+calendar_v3.Schema$Event.reminders [Fetch to Google fails]    ?: {
+    overrides?: Schema$EventReminder[];
+    useDefault?: boolean;
+} | null -> ?: {
+    "overrides"?: Schema$EventReminder[];
+    "useDefault"?: boolean | null;
+} | null
+calendar_v3.Schema$Event.source [Fetch to Google fails]    ?: {
+    title?: string;
+    url?: string;
+} | null -> ?: {
+    "title"?: string | null;
+    "url"?: string | null;
+} | null
+calendar_v3.Schema$Event.workingLocationProperties [Fetch to Google fails]    ?: Schema$EventWorkingLocationProperties -> ?: Schema$EventWorkingLocationProperties
+calendar_v3.Schema$EventWorkingLocationProperties.customLocation [Fetch to Google fails]    ?: {
+    label?: string;
+} | null -> ?: {
+    "label"?: string | null;
+} | null
+calendar_v3.Schema$EventWorkingLocationProperties.homeOffice    ?: any | null -> ?: unknown
+calendar_v3.Schema$EventWorkingLocationProperties.officeLocation [Fetch to Google fails]    ?: {
+    buildingId?: string;
+    deskId?: string;
+    floorId?: string;
+    floorSectionId?: string;
+    label?: string;
+} | null -> ?: {
+    "buildingId"?: string | null;
+    "deskId"?: string | null;
+    "floorId"?: string | null;
+    "floorSectionId"?: string | null;
+    "label"?: string | null;
+} | null
+calendar_v3.Schema$Events.items [Fetch to Google fails]    ?: Schema$Event[] -> ?: Schema$Event[]
+calendar_v3.Params$Resource$Acl$Insert.requestBody [Fetch to Google fails]    ?: Schema$AclRule -> ?: Schema$AclRule
+calendar_v3.Params$Resource$Acl$Patch.requestBody [Fetch to Google fails]    ?: Schema$AclRule -> ?: Schema$AclRule
+calendar_v3.Params$Resource$Acl$Update.requestBody [Fetch to Google fails]    ?: Schema$AclRule -> ?: Schema$AclRule
+calendar_v3.Params$Resource$Calendars$Insert.requestBody [Fetch to Google fails]    ?: Schema$Calendar -> ?: Schema$Calendar
+calendar_v3.Params$Resource$Calendars$Patch.requestBody [Fetch to Google fails]    ?: Schema$Calendar -> ?: Schema$Calendar
+calendar_v3.Params$Resource$Calendars$Update.requestBody [Fetch to Google fails]    ?: Schema$Calendar -> ?: Schema$Calendar
+calendar_v3.Params$Resource$Events$Import.requestBody [Fetch to Google fails]    ?: Schema$Event -> ?: Schema$Event
+calendar_v3.Params$Resource$Events$Insert.requestBody [Fetch to Google fails]    ?: Schema$Event -> ?: Schema$Event
+calendar_v3.Params$Resource$Events$Patch.requestBody [Fetch to Google fails]    ?: Schema$Event -> ?: Schema$Event
+calendar_v3.Params$Resource$Events$Update.requestBody [Fetch to Google fails]    ?: Schema$Event -> ?: Schema$Event
+chat_v1.Params$Resource$Spaces$Streammessages$Appendstreammessagecontent    absent -> present
+chat_v1.Params$Resource$Spaces$Streammessages$Commit    absent -> present
+chat_v1.Params$Resource$Spaces$Streammessages$Create    absent -> present
+chat_v1.Params$Resource$Spaces$Streammessages$Delete    absent -> present
+chat_v1.Params$Resource$Spaces$Streammessages$Patch    absent -> present
+chat_v1.Params$Resource$Spaces$Threads$Get    absent -> present
+chat_v1.Params$Resource$Spaces$Threads$List    absent -> present
+chat_v1.Params$Resource$Spaces$Threads$Patch    absent -> present
+chat_v1.Resource$Spaces$Streammessages    absent -> present
+chat_v1.Resource$Spaces$Threads    absent -> present
+chat_v1.Schema$AppendStreamMessageContentRequest    absent -> present
+chat_v1.Schema$Avatar    absent -> present
+chat_v1.Schema$CancelStream    absent -> present
+chat_v1.Schema$CommitStreamMessageRequest    absent -> present
+chat_v1.Schema$CommitStreamMessageResponse    absent -> present
+chat_v1.Schema$GoogleChatV1Icon    absent -> present
+chat_v1.Schema$ListThreadsResponse    absent -> present
+chat_v1.Schema$Step    absent -> present
+chat_v1.Schema$Steps    absent -> present
+chat_v1.Schema$StreamContentChunk    absent -> present
+chat_v1.Schema$StreamMessage    absent -> present
+chat_v1.Schema$SystemCommandMetadata    absent -> present
+chat_v1.Schema$ThreadMetadata    absent -> present
+chat_v1.Schema$AppendStreamMessageContentRequest.chunkToken    absent -> ?: string | null
+chat_v1.Schema$AppendStreamMessageContentRequest.progressText    absent -> ?: string | null
+chat_v1.Schema$AppendStreamMessageContentRequest.streamContentChunks    absent -> ?: Schema$StreamContentChunk[]
+chat_v1.Schema$Avatar.emoji    absent -> ?: Schema$Emoji
+chat_v1.Schema$CancelStream.streamMessage    absent -> ?: string | null
+chat_v1.Schema$CommitStreamMessageRequest.chunkToken    absent -> ?: string | null
+chat_v1.Schema$CommitStreamMessageRequest.streamContentChunks    absent -> ?: Schema$StreamContentChunk[]
+chat_v1.Schema$CommitStreamMessageResponse.message    absent -> ?: Schema$Message
+chat_v1.Schema$DeprecatedEvent.systemCommandMetadata    absent -> ?: Schema$SystemCommandMetadata
+chat_v1.Schema$Elements.steps    absent -> ?: Schema$Steps
+chat_v1.Schema$GoogleChatV1Icon.altText    absent -> ?: string | null
+chat_v1.Schema$GoogleChatV1Icon.materialIcon    absent -> ?: Schema$GoogleAppsCardV1MaterialIcon
+chat_v1.Schema$ListThreadsResponse.nextPageToken    absent -> ?: string | null
+chat_v1.Schema$ListThreadsResponse.threads    absent -> ?: Schema$Thread[]
+chat_v1.Schema$Space.sessionEnableTime    absent -> ?: string | null
+chat_v1.Schema$Space.sessionState    absent -> ?: string | null
+chat_v1.Schema$SpaceDetails.avatar    absent -> ?: Schema$Avatar
+chat_v1.Schema$Status.details    ?: Array<{
+    [key: string]: any;
+}> | null -> ?: {
+    [key: string]: unknown;
+}[] | null
+chat_v1.Schema$Step.description    absent -> ?: string | null
+chat_v1.Schema$Step.title    absent -> ?: string | null
+chat_v1.Schema$Steps.steps    absent -> ?: Schema$Step[]
+chat_v1.Schema$StreamContentChunk.accessoryWidget    absent -> ?: Schema$AccessoryWidget
+chat_v1.Schema$StreamContentChunk.card    absent -> ?: Schema$CardWithId
+chat_v1.Schema$StreamContentChunk.citation    absent -> ?: Schema$Citation
+chat_v1.Schema$StreamContentChunk.citedSource    absent -> ?: Schema$CitedSource
+chat_v1.Schema$StreamContentChunk.step    absent -> ?: Schema$Step
+chat_v1.Schema$StreamContentChunk.text    absent -> ?: string | null
+chat_v1.Schema$StreamMessage.markupSyntax    absent -> ?: string | null
+chat_v1.Schema$StreamMessage.name    absent -> ?: string | null
+chat_v1.Schema$StreamMessage.nextChunkToken    absent -> ?: string | null
+chat_v1.Schema$StreamMessage.progressText    absent -> ?: string | null
+chat_v1.Schema$StreamMessage.referencedMessage    absent -> ?: string | null
+chat_v1.Schema$StreamMessage.streamContentChunks    absent -> ?: Schema$StreamContentChunk[]
+chat_v1.Schema$SystemCommandMetadata.cancelStream    absent -> ?: Schema$CancelStream
+chat_v1.Schema$Thread.threadMetadata    absent -> ?: Schema$ThreadMetadata
+chat_v1.Schema$ThreadMetadata.icon    absent -> ?: Schema$GoogleChatV1Icon
+chat_v1.Schema$ThreadMetadata.title    absent -> ?: string | null
+chat_v1.Params$Resource$Media$Upload.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+chat_v1.Params$Resource$Spaces$Streammessages$Appendstreammessagecontent.name    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Streammessages$Appendstreammessagecontent.requestBody    absent -> ?: Schema$AppendStreamMessageContentRequest
+chat_v1.Params$Resource$Spaces$Streammessages$Commit.name    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Streammessages$Commit.requestBody    absent -> ?: Schema$CommitStreamMessageRequest
+chat_v1.Params$Resource$Spaces$Streammessages$Create.parent    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Streammessages$Create.requestBody    absent -> ?: Schema$StreamMessage
+chat_v1.Params$Resource$Spaces$Streammessages$Delete.name    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Streammessages$Patch.name    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Streammessages$Patch.requestBody    absent -> ?: Schema$StreamMessage
+chat_v1.Params$Resource$Spaces$Streammessages$Patch.updateMask    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Threads$Get.name    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Threads$List.pageSize    absent -> ?: number
+chat_v1.Params$Resource$Spaces$Threads$List.pageToken    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Threads$List.parent    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Threads$Patch.name    absent -> ?: string
+chat_v1.Params$Resource$Spaces$Threads$Patch.requestBody    absent -> ?: Schema$Thread
+chat_v1.Params$Resource$Spaces$Threads$Patch.updateMask    absent -> ?: string
+drive_v3.Schema$About.driveThemes [Fetch to Google fails]    ?: Array<{
+    backgroundImageLink?: string;
+    colorRgb?: string;
+    id?: string;
+}> | null -> ?: {
+    "backgroundImageLink"?: string | null;
+    "colorRgb"?: string | null;
+    "id"?: string | null;
+}[] | null
+drive_v3.Schema$About.storageQuota [Fetch to Google fails]    ?: {
+    limit?: string;
+    usage?: string;
+    usageInDrive?: string;
+    usageInDriveTrash?: string;
+} | null -> ?: {
+    "limit"?: string | null;
+    "usage"?: string | null;
+    "usageInDrive"?: string | null;
+    "usageInDriveTrash"?: string | null;
+} | null
+drive_v3.Schema$About.teamDriveThemes [Fetch to Google fails]    ?: Array<{
+    backgroundImageLink?: string;
+    colorRgb?: string;
+    id?: string;
+}> | null -> ?: {
+    "backgroundImageLink"?: string | null;
+    "colorRgb"?: string | null;
+    "id"?: string | null;
+}[] | null
+drive_v3.Schema$Change.drive [Fetch to Google fails]    ?: Schema$Drive -> ?: Schema$Drive
+drive_v3.Schema$Change.file [Fetch to Google fails]    ?: Schema$File -> ?: Schema$File
+drive_v3.Schema$Change.teamDrive [Fetch to Google fails]    ?: Schema$TeamDrive -> ?: Schema$TeamDrive
+drive_v3.Schema$ChangeList.changes [Fetch to Google fails]    ?: Schema$Change[] -> ?: Schema$Change[]
+drive_v3.Schema$Comment.quotedFileContent [Fetch to Google fails]    ?: {
+    mimeType?: string;
+    value?: string;
+} | null -> ?: {
+    "mimeType"?: string | null;
+    "value"?: string | null;
+} | null
+drive_v3.Schema$CommentList.comments [Fetch to Google fails]    ?: Schema$Comment[] -> ?: Schema$Comment[]
+drive_v3.Schema$Drive.backgroundImageFile [Fetch to Google fails]    ?: {
+    id?: string;
+    width?: number;
+    xCoordinate?: number;
+    yCoordinate?: number;
+} | null -> ?: {
+    "id"?: string | null;
+    "width"?: number | null;
+    "xCoordinate"?: number | null;
+    "yCoordinate"?: number | null;
+} | null
+drive_v3.Schema$Drive.capabilities [Fetch to Google fails]    ?: {
+    canAddChildren?: boolean;
+    canChangeCopyRequiresWriterPermissionRestriction?: boolean;
+    canChangeDomainUsersOnlyRestriction?: boolean;
+    canChangeDownloadRestriction?: boolean;
+    canChangeDriveBackground?: boolean;
+    canChangeDriveMembersOnlyRestriction?: boolean;
+    canChangeSharingFoldersRequiresOrganizerPermissionRestriction?: boolean;
+    canComment?: boolean;
+    canCopy?: boolean;
+    canDeleteChildren?: boolean;
+    canDeleteDrive?: boolean;
+    canDownload?: boolean;
+    canEdit?: boolean;
+    canListChildren?: boolean;
+    canManageMembers?: boolean;
+    canReadRevisions?: boolean;
+    canRename?: boolean;
+    canRenameDrive?: boolean;
+    canResetDriveRestrictions?: boolean;
+    canShare?: boolean;
+    canTrashChildren?: boolean;
+} | null -> ?: {
+    "canAddChildren"?: boolean | null;
+    "canChangeCopyRequiresWriterPermissionRestriction"?: boolean | null;
+    "canChangeDomainUsersOnlyRestriction"?: boolean | null;
+    "canChangeDownloadRestriction"?: boolean | null;
+    "canChangeDriveBackground"?: boolean | null;
+    "canChangeDriveMembersOnlyRestriction"?: boolean | null;
+    "canChangeSharingFoldersRequiresOrganizerPermissionRestriction"?: boolean | null;
+    "canComment"?: boolean | null;
+    "canCopy"?: boolean | null;
+    "canDeleteChildren"?: boolean | null;
+    "canDeleteDrive"?: boolean | null;
+    "canDownload"?: boolean | null;
+    "canEdit"?: boolean | null;
+    "canListChildren"?: boolean | null;
+    "canManageMembers"?: boolean | null;
+    "canReadRevisions"?: boolean | null;
+    "canRename"?: boolean | null;
+    "canRenameDrive"?: boolean | null;
+    "canResetDriveRestrictions"?: boolean | null;
+    "canShare"?: boolean | null;
+    "canTrashChildren"?: boolean | null;
+} | null
+drive_v3.Schema$Drive.restrictions [Fetch to Google fails]    ?: {
+    adminManagedRestrictions?: boolean;
+    copyRequiresWriterPermission?: boolean;
+    domainUsersOnly?: boolean;
+    downloadRestriction?: Schema$DownloadRestriction;
+    driveMembersOnly?: boolean;
+    sharingFoldersRequiresOrganizerPermission?: boolean;
+} | null -> ?: {
+    "adminManagedRestrictions"?: boolean | null;
+    "copyRequiresWriterPermission"?: boolean | null;
+    "domainUsersOnly"?: boolean | null;
+    "downloadRestriction"?: Schema$DownloadRestriction;
+    "driveMembersOnly"?: boolean | null;
+    "sharingFoldersRequiresOrganizerPermission"?: boolean | null;
+} | null
+drive_v3.Schema$DriveList.drives [Fetch to Google fails]    ?: Schema$Drive[] -> ?: Schema$Drive[]
+drive_v3.Schema$File.capabilities [Fetch to Google fails]    ?: {
+    canAcceptOwnership?: boolean;
+    canAccessViaGenAi?: boolean;
+    canAddChildren?: boolean;
+    canAddFolderFromAnotherDrive?: boolean;
+    canAddMyDriveParent?: boolean;
+    canChangeCopyRequiresWriterPermission?: boolean;
+    canChangeItemDownloadRestriction?: boolean;
+    canChangeSecurityUpdateEnabled?: boolean;
+    canChangeViewersCanCopyContent?: boolean;
+    canComment?: boolean;
+    canCopy?: boolean;
+    canDelete?: boolean;
+    canDeleteChildren?: boolean;
+    canDisableInheritedPermissions?: boolean;
+    canDownload?: boolean;
+    canEdit?: boolean;
+    canEnableInheritedPermissions?: boolean;
+    canListChildren?: boolean;
+    canModifyContent?: boolean;
+    canModifyContentRestriction?: boolean;
+    canModifyEditorContentRestriction?: boolean;
+    canModifyLabels?: boolean;
+    canModifyOwnerContentRestriction?: boolean;
+    canMoveChildrenOutOfDrive?: boolean;
+    canMoveChildrenOutOfTeamDrive?: boolean;
+    canMoveChildrenWithinDrive?: boolean;
+    canMoveChildrenWithinTeamDrive?: boolean;
+    canMoveItemIntoTeamDrive?: boolean;
+    canMoveItemOutOfDrive?: boolean;
+    canMoveItemOutOfTeamDrive?: boolean;
+    canMoveItemWithinDrive?: boolean;
+    canMoveItemWithinTeamDrive?: boolean;
+    canMoveTeamDriveItem?: boolean;
+    canReadDrive?: boolean;
+    canReadLabels?: boolean;
+    canReadRevisions?: boolean;
+    canReadTeamDrive?: boolean;
+    canRemoveChildren?: boolean;
+    canRemoveContentRestriction?: boolean;
+    canRemoveMyDriveParent?: boolean;
+    canRename?: boolean;
+    canShare?: boolean;
+    canStartApproval?: boolean;
+    canTrash?: boolean;
+    canTrashChildren?: boolean;
+    canUntrash?: boolean;
+} | null -> ?: {
+    "canAcceptOwnership"?: boolean | null;
+    "canAccessViaGenAi"?: boolean | null;
+    "canAddChildren"?: boolean | null;
+    "canAddFolderFromAnotherDrive"?: boolean | null;
+    "canAddMyDriveParent"?: boolean | null;
+    "canChangeCopyRequiresWriterPermission"?: boolean | null;
+    "canChangeItemDownloadRestriction"?: boolean | null;
+    "canChangeSecurityUpdateEnabled"?: boolean | null;
+    "canChangeViewersCanCopyContent"?: boolean | null;
+    "canComment"?: boolean | null;
+    "canCopy"?: boolean | null;
+    "canDelete"?: boolean | null;
+    "canDeleteChildren"?: boolean | null;
+    "canDisableInheritedPermissions"?: boolean | null;
+    "canDownload"?: boolean | null;
+    "canEdit"?: boolean | null;
+    "canEnableInheritedPermissions"?: boolean | null;
+    "canListChildren"?: boolean | null;
+    "canModifyContent"?: boolean | null;
+    "canModifyContentRestriction"?: boolean | null;
+    "canModifyEditorContentRestriction"?: boolean | null;
+    "canModifyLabels"?: boolean | null;
+    "canModifyOwnerContentRestriction"?: boolean | null;
+    "canMoveChildrenOutOfDrive"?: boolean | null;
+    "canMoveChildrenOutOfTeamDrive"?: boolean | null;
+    "canMoveChildrenWithinDrive"?: boolean | null;
+    "canMoveChildrenWithinTeamDrive"?: boolean | null;
+    "canMoveItemIntoTeamDrive"?: boolean | null;
+    "canMoveItemOutOfDrive"?: boolean | null;
+    "canMoveItemOutOfTeamDrive"?: boolean | null;
+    "canMoveItemWithinDrive"?: boolean | null;
+    "canMoveItemWithinTeamDrive"?: boolean | null;
+    "canMoveTeamDriveItem"?: boolean | null;
+    "canReadDrive"?: boolean | null;
+    "canReadLabels"?: boolean | null;
+    "canReadRevisions"?: boolean | null;
+    "canReadTeamDrive"?: boolean | null;
+    "canRemoveChildren"?: boolean | null;
+    "canRemoveContentRestriction"?: boolean | null;
+    "canRemoveMyDriveParent"?: boolean | null;
+    "canRename"?: boolean | null;
+    "canShare"?: boolean | null;
+    "canStartApproval"?: boolean | null;
+    "canTrash"?: boolean | null;
+    "canTrashChildren"?: boolean | null;
+    "canUntrash"?: boolean | null;
+} | null
+drive_v3.Schema$File.contentHints [Fetch to Google fails]    ?: {
+    indexableText?: string;
+    thumbnail?: {
+        image?: string;
+        mimeType?: string;
+    };
+} | null -> ?: {
+    "indexableText"?: string | null;
+    "thumbnail"?: {
+        "image"?: string | null;
+        "mimeType"?: string | null;
+    } | null;
+} | null
+drive_v3.Schema$File.imageMediaMetadata [Fetch to Google fails]    ?: {
+    aperture?: number;
+    cameraMake?: string;
+    cameraModel?: string;
+    colorSpace?: string;
+    exposureBias?: number;
+    exposureMode?: string;
+    exposureTime?: number;
+    flashUsed?: boolean;
+    focalLength?: number;
+    height?: number;
+    isoSpeed?: number;
+    lens?: string;
+    location?: {
+        altitude?: number;
+        latitude?: number;
+        longitude?: number;
+    };
+    maxApertureValue?: number;
+    meteringMode?: string;
+    rotation?: number;
+    sensor?: string;
+    subjectDistance?: number;
+    time?: string;
+    whiteBalance?: string;
+    width?: number;
+} | null -> ?: {
+    "aperture"?: number | null;
+    "cameraMake"?: string | null;
+    "cameraModel"?: string | null;
+    "colorSpace"?: string | null;
+    "exposureBias"?: number | null;
+    "exposureMode"?: string | null;
+    "exposureTime"?: number | null;
+    "flashUsed"?: boolean | null;
+    "focalLength"?: number | null;
+    "height"?: number | null;
+    "isoSpeed"?: number | null;
+    "lens"?: string | null;
+    "location"?: {
+        "altitude"?: number | null;
+        "latitude"?: number | null;
+        "longitude"?: number | null;
+    } | null;
+    "maxApertureValue"?: number | null;
+    "meteringMode"?: string | null;
+    "rotation"?: number | null;
+    "sensor"?: string | null;
+    "subjectDistance"?: number | null;
+    "time"?: string | null;
+    "whiteBalance"?: string | null;
+    "width"?: number | null;
+} | null
+drive_v3.Schema$File.labelInfo    ?: {
+    labels?: Schema$Label[];
+} | null -> ?: {
+    "labels"?: Schema$Label[];
+} | null
+drive_v3.Schema$File.linkShareMetadata [Fetch to Google fails]    ?: {
+    securityUpdateEligible?: boolean;
+    securityUpdateEnabled?: boolean;
+} | null -> ?: {
+    "securityUpdateEligible"?: boolean | null;
+    "securityUpdateEnabled"?: boolean | null;
+} | null
+drive_v3.Schema$File.permissions [Fetch to Google fails]    ?: Schema$Permission[] -> ?: Schema$Permission[]
+drive_v3.Schema$File.shortcutDetails [Fetch to Google fails]    ?: {
+    targetId?: string;
+    targetMimeType?: string;
+    targetResourceKey?: string;
+} | null -> ?: {
+    "targetId"?: string | null;
+    "targetMimeType"?: string | null;
+    "targetResourceKey"?: string | null;
+    "targetUrl"?: string | null;
+} | null
+drive_v3.Schema$File.videoMediaMetadata [Fetch to Google fails]    ?: {
+    durationMillis?: string;
+    height?: number;
+    width?: number;
+} | null -> ?: {
+    "durationMillis"?: string | null;
+    "height"?: number | null;
+    "width"?: number | null;
+} | null
+drive_v3.Schema$FileList.files [Fetch to Google fails]    ?: Schema$File[] -> ?: Schema$File[]
+drive_v3.Schema$Operation.metadata    ?: {
+    [key: string]: any;
+} | null -> ?: {
+    [key: string]: unknown;
+} | null
+drive_v3.Schema$Operation.response    ?: {
+    [key: string]: any;
+} | null -> ?: {
+    [key: string]: unknown;
+} | null
+drive_v3.Schema$Permission.permissionDetails [Fetch to Google fails]    ?: Array<{
+    inherited?: boolean;
+    inheritedFrom?: string;
+    permissionType?: string;
+    role?: string;
+}> | null -> ?: {
+    "inherited"?: boolean | null;
+    "inheritedFrom"?: string | null;
+    "permissionType"?: string | null;
+    "role"?: string | null;
+}[] | null
+drive_v3.Schema$Permission.teamDrivePermissionDetails [Fetch to Google fails]    ?: Array<{
+    inherited?: boolean;
+    inheritedFrom?: string;
+    role?: string;
+    teamDrivePermissionType?: string;
+}> | null -> ?: {
+    "inherited"?: boolean | null;
+    "inheritedFrom"?: string | null;
+    "role"?: string | null;
+    "teamDrivePermissionType"?: string | null;
+}[] | null
+drive_v3.Schema$PermissionList.permissions [Fetch to Google fails]    ?: Schema$Permission[] -> ?: Schema$Permission[]
+drive_v3.Schema$Status.details    ?: Array<{
+    [key: string]: any;
+}> | null -> ?: {
+    [key: string]: unknown;
+}[] | null
+drive_v3.Schema$TeamDrive.backgroundImageFile [Fetch to Google fails]    ?: {
+    id?: string;
+    width?: number;
+    xCoordinate?: number;
+    yCoordinate?: number;
+} | null -> ?: {
+    "id"?: string | null;
+    "width"?: number | null;
+    "xCoordinate"?: number | null;
+    "yCoordinate"?: number | null;
+} | null
+drive_v3.Schema$TeamDrive.capabilities [Fetch to Google fails]    ?: {
+    canAddChildren?: boolean;
+    canChangeCopyRequiresWriterPermissionRestriction?: boolean;
+    canChangeDomainUsersOnlyRestriction?: boolean;
+    canChangeDownloadRestriction?: boolean;
+    canChangeSharingFoldersRequiresOrganizerPermissionRestriction?: boolean;
+    canChangeTeamDriveBackground?: boolean;
+    canChangeTeamMembersOnlyRestriction?: boolean;
+    canComment?: boolean;
+    canCopy?: boolean;
+    canDeleteChildren?: boolean;
+    canDeleteTeamDrive?: boolean;
+    canDownload?: boolean;
+    canEdit?: boolean;
+    canListChildren?: boolean;
+    canManageMembers?: boolean;
+    canReadRevisions?: boolean;
+    canRemoveChildren?: boolean;
+    canRename?: boolean;
+    canRenameTeamDrive?: boolean;
+    canResetTeamDriveRestrictions?: boolean;
+    canShare?: boolean;
+    canTrashChildren?: boolean;
+} | null -> ?: {
+    "canAddChildren"?: boolean | null;
+    "canChangeCopyRequiresWriterPermissionRestriction"?: boolean | null;
+    "canChangeDomainUsersOnlyRestriction"?: boolean | null;
+    "canChangeDownloadRestriction"?: boolean | null;
+    "canChangeSharingFoldersRequiresOrganizerPermissionRestriction"?: boolean | null;
+    "canChangeTeamDriveBackground"?: boolean | null;
+    "canChangeTeamMembersOnlyRestriction"?: boolean | null;
+    "canComment"?: boolean | null;
+    "canCopy"?: boolean | null;
+    "canDeleteChildren"?: boolean | null;
+    "canDeleteTeamDrive"?: boolean | null;
+    "canDownload"?: boolean | null;
+    "canEdit"?: boolean | null;
+    "canListChildren"?: boolean | null;
+    "canManageMembers"?: boolean | null;
+    "canReadRevisions"?: boolean | null;
+    "canRemoveChildren"?: boolean | null;
+    "canRename"?: boolean | null;
+    "canRenameTeamDrive"?: boolean | null;
+    "canResetTeamDriveRestrictions"?: boolean | null;
+    "canShare"?: boolean | null;
+    "canTrashChildren"?: boolean | null;
+} | null
+drive_v3.Schema$TeamDrive.restrictions [Fetch to Google fails]    ?: {
+    adminManagedRestrictions?: boolean;
+    copyRequiresWriterPermission?: boolean;
+    domainUsersOnly?: boolean;
+    downloadRestriction?: Schema$DownloadRestriction;
+    sharingFoldersRequiresOrganizerPermission?: boolean;
+    teamMembersOnly?: boolean;
+} | null -> ?: {
+    "adminManagedRestrictions"?: boolean | null;
+    "copyRequiresWriterPermission"?: boolean | null;
+    "domainUsersOnly"?: boolean | null;
+    "downloadRestriction"?: Schema$DownloadRestriction;
+    "sharingFoldersRequiresOrganizerPermission"?: boolean | null;
+    "teamMembersOnly"?: boolean | null;
+} | null
+drive_v3.Schema$TeamDriveList.teamDrives [Fetch to Google fails]    ?: Schema$TeamDrive[] -> ?: Schema$TeamDrive[]
+drive_v3.Params$Resource$Comments$Create.requestBody [Fetch to Google fails]    ?: Schema$Comment -> ?: Schema$Comment
+drive_v3.Params$Resource$Comments$Update.requestBody [Fetch to Google fails]    ?: Schema$Comment -> ?: Schema$Comment
+drive_v3.Params$Resource$Drives$Create.requestBody [Fetch to Google fails]    ?: Schema$Drive -> ?: Schema$Drive
+drive_v3.Params$Resource$Drives$Update.requestBody [Fetch to Google fails]    ?: Schema$Drive -> ?: Schema$Drive
+drive_v3.Params$Resource$Files$Copy.requestBody [Fetch to Google fails]    ?: Schema$File -> ?: Schema$File
+drive_v3.Params$Resource$Files$Create.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+drive_v3.Params$Resource$Files$Create.requestBody [Fetch to Google fails]    ?: Schema$File -> ?: Schema$File
+drive_v3.Params$Resource$Files$Update.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+drive_v3.Params$Resource$Files$Update.requestBody [Fetch to Google fails]    ?: Schema$File -> ?: Schema$File
+drive_v3.Params$Resource$Permissions$Create.requestBody [Fetch to Google fails]    ?: Schema$Permission -> ?: Schema$Permission
+drive_v3.Params$Resource$Permissions$Update.requestBody [Fetch to Google fails]    ?: Schema$Permission -> ?: Schema$Permission
+drive_v3.Params$Resource$Teamdrives$Create.requestBody [Fetch to Google fails]    ?: Schema$TeamDrive -> ?: Schema$TeamDrive
+drive_v3.Params$Resource$Teamdrives$Update.requestBody [Fetch to Google fails]    ?: Schema$TeamDrive -> ?: Schema$TeamDrive
+gmail_v1.Params$Resource$Users$Drafts$Create.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+gmail_v1.Params$Resource$Users$Drafts$Send.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+gmail_v1.Params$Resource$Users$Drafts$Update.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+gmail_v1.Params$Resource$Users$Messages$Import.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+gmail_v1.Params$Resource$Users$Messages$Insert.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+gmail_v1.Params$Resource$Users$Messages$Send.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+people_v1.Schema$Status.details    ?: Array<{
+    [key: string]: any;
+}> | null -> ?: {
+    [key: string]: unknown;
+}[] | null
+sheets_v4.Schema$Drawing    absent -> present
+sheets_v4.Schema$DropdownStyle    absent -> present
+sheets_v4.Schema$EmbeddedImage    absent -> present
+sheets_v4.Schema$BooleanCondition.allowMultipleSelections    absent -> ?: boolean | null
+sheets_v4.Schema$ConditionValue.dropdownStyle    absent -> ?: Schema$DropdownStyle
+sheets_v4.Schema$DataFilterValueRange.values    ?: any[][] | null -> ?: unknown[][] | null
+sheets_v4.Schema$DataValidationRule.customUiMode    absent -> ?: string | null
+sheets_v4.Schema$Drawing.drawingId    absent -> ?: number | null
+sheets_v4.Schema$Drawing.position    absent -> ?: Schema$EmbeddedObjectPosition
+sheets_v4.Schema$DropdownStyle.backgroundColorStyle    absent -> ?: Schema$ColorStyle
+sheets_v4.Schema$DropdownStyle.foregroundColorStyle    absent -> ?: Schema$ColorStyle
+sheets_v4.Schema$EmbeddedImage.embeddedImageId    absent -> ?: number | null
+sheets_v4.Schema$EmbeddedImage.position    absent -> ?: Schema$EmbeddedObjectPosition
+sheets_v4.Schema$Sheet.drawings    absent -> ?: Schema$Drawing[]
+sheets_v4.Schema$Sheet.embeddedImages    absent -> ?: Schema$EmbeddedImage[]
+sheets_v4.Schema$ValueRange.values    ?: any[][] | null -> ?: unknown[][] | null
+tasks_v1.Schema$Date    absent -> present
+tasks_v1.Schema$Deadline    absent -> present
+tasks_v1.Schema$Date.day    absent -> ?: number | null
+tasks_v1.Schema$Date.month    absent -> ?: number | null
+tasks_v1.Schema$Date.year    absent -> ?: number | null
+tasks_v1.Schema$Deadline.date    absent -> ?: Schema$Date
+tasks_v1.Schema$Task.deadline    absent -> ?: Schema$Deadline
+tasks_v1.Schema$Task.links [Fetch to Google fails]    ?: Array<{
+    description?: string;
+    link?: string;
+    type?: string;
+}> | null -> ?: {
+    "description"?: string | null;
+    "link"?: string | null;
+    "type"?: string | null;
+}[] | null
+tasks_v1.Schema$Tasks.items [Fetch to Google fails]    ?: Schema$Task[] -> ?: Schema$Task[]
+tasks_v1.Params$Resource$Tasks$Insert.requestBody [Fetch to Google fails]    ?: Schema$Task -> ?: Schema$Task
+tasks_v1.Params$Resource$Tasks$Patch.requestBody [Fetch to Google fails]    ?: Schema$Task -> ?: Schema$Task
+tasks_v1.Params$Resource$Tasks$Update.requestBody [Fetch to Google fails]    ?: Schema$Task -> ?: Schema$Task
+```

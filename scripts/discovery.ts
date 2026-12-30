@@ -348,7 +348,13 @@ export class GoogleApis {
 
   constructor(private defaults: ClientOptions = {}) {}
 
-  options(options: ClientOptions) {
+  getSupportedAPIs(): Record<string, string[]> {
+    return {
+${services.map((name) => `      ${name}: ["${versions[name]}"],`).join("\n")}
+    };
+  }
+
+  options(options: ClientOptions = {}) {
     this.defaults = options;
   }
 
