@@ -133,6 +133,42 @@ it("bounds recovery when every metadata response is interrupted", async () => {
   expect(fetch).toHaveBeenCalledTimes(4);
 });
 
+it("preserves the cancellation reason while reading completion metadata", async () => {
+  const controller = new AbortController();
+  const reason = new Error("cancel during read");
+  const fetch = vi.fn(async () => {
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull(stream) {
+          controller.abort(reason);
+          stream.error(new TypeError("interrupted"));
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    return new Response(body, { headers: { "Retry-After": "61" } });
+  });
+  await expect(
+    resumeUpload("session", new Blob(["abc"]), { fetch, signal: controller.signal }),
+  ).rejects.toBe(reason);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("cancels the wait for a metadata probe", async ({ onTestFinished }) => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const controller = new AbortController();
+  const reason = new Error("cancel during wait");
+  const fetch = vi.fn(async () => brokenResponse(200));
+  const result = resumeUpload("session", new Blob(["abc"]), { fetch, signal: controller.signal });
+  await vi.advanceTimersByTimeAsync(50);
+  controller.abort(reason);
+  await expect(result).rejects.toBe(reason);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
 it("uses retry and range headers even when response cleanup fails", async () => {
   const ranges: string[] = [];
   const result = await resumeUpload("session", new Blob(["abc"]), {

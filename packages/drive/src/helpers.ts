@@ -136,6 +136,7 @@ export async function resumeUpload(
         signal?.throwIfAborted();
         return metadata;
       } catch (error) {
+        signal?.throwIfAborted();
         if (!confirmed) stalls = 0;
         confirmed = new UploadMetadataError(error);
         await waitForRetry(stalls++, confirmed, signal, response.headers.get("retry-after"));
