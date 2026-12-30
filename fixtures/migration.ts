@@ -1,4 +1,4 @@
-import { Auth, type Common, google } from "googleapis";
+import { Auth, classroom_v1, type Common, google } from "googleapis";
 import {
   calendar,
   type calendar_v3,
@@ -86,4 +86,28 @@ export async function googleLogin(client: Auth.OAuth2Client, idToken: string, au
   });
   const typed: NotAny<typeof result.data> = true;
   return { subject, payload, typed, id: result.data.id };
+}
+
+export async function authenticatedFiles(authClient: Auth.OAuth2Client) {
+  const auth = new google.auth.GoogleAuth({ authClient });
+  const url = new URL("https://www.googleapis.com/drive/v3/files");
+  const options = await auth.authorizeRequest({ url, headers: { trace: "example" } });
+  const headers = new Headers(options.headers);
+  const { data } = await auth.request<{ files: { id: string }[] }>({
+    url,
+    params: { fields: "files(id)" },
+    timeout: 5000,
+  });
+  const typed: NotAny<typeof data> = true;
+  const ids: string[] = data.files.map((file) => file.id);
+  return { typed, headers, ids };
+}
+
+export async function listCourses(authClient: Auth.OAuth2Client) {
+  const auth = new google.auth.GoogleAuth({ authClient });
+  const client = new classroom_v1.Classroom({});
+  const { data } = await client.courses.list({ auth, pageSize: 10 });
+  const typed: NotAny<typeof data> = true;
+  const first: string | null | undefined = data.courses?.[0]?.name;
+  return { typed, first };
 }
