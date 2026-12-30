@@ -205,7 +205,8 @@ For a **fixed service account** reading the same shared files, you can reuse the
 across requests in one isolate. The [Worker example](../examples/worker-service-account.ts)
 exports a reader with one fixed scope. It replaces the client when the secret changes.
 Use a separate reader per scope and delegated subject. Keep user-specific OAuth credentials
-inside the handler. A new isolate starts with an empty cache.
+inside the handler. A new isolate starts with an empty cache. Handle a possible
+[refresh timeout](#credential-lifetimes-in-workers) if a request ends during renewal.
 
 In local workerd, five sequential requests with a valid token lifetime used five token
 exchanges with fresh clients and one with the shared reader. Run `bun run build` and
