@@ -26,9 +26,11 @@ client and message ID. The mailbox defaults to `me`.
 `compose({ to, subject, text, html })` returns a base64url MIME message.
 HTML is optional. `send(client, mail)` sends it. Supply trusted recipient
 headers, including any desired cc and bcc. For `reply(client, original, mail)`,
-load the original with format `metadata` including Message-ID, References
-and Subject. Choose the reply recipient explicitly. The helper keeps the
-original subject and thread. For `forward(client, original, mail)`, use
+load the original with format `metadata` including Message-ID, References,
+In-Reply-To and Subject. Choose the reply recipient explicitly. The helper
+keeps the original subject and thread. If References is absent, a single
+identifier in In-Reply-To starts the reference chain. Long chains are folded
+between identifiers. For `forward(client, original, mail)`, use
 format `raw`. The entire original, including headers and attachments, is
 attached as forwarded.eml to a new message.
 
