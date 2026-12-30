@@ -98,7 +98,8 @@ Web Crypto for signing and Fetch for the token exchange. Keep private keys on th
 With explicit JSON credentials, `await auth.getCredentials()` returns a fresh object with
 `client_email`, `private_key` and `universe_domain`. Treat it as a secret. Read only the
 field you need, for example `const { client_email } = await auth.getCredentials()`.
-For a typical authorized user JSON file all three fields are undefined. The method
+Missing fields are `undefined`. An authorized user JSON file can supply `universe_domain`
+even when it omits both service account fields. The method
 also accepts an error-first callback. It rejects API keys and supplied clients because
 there is no credential JSON to inspect. The domain field does not change API endpoints.
 

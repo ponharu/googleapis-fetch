@@ -12,7 +12,11 @@ interface Bucket {
   get(
     key: string,
     options: { range: { offset: number; length: number }; onlyIf: { etagMatches: string } },
-  ): Promise<Snapshot | (Snapshot & { arrayBuffer(): Promise<ArrayBuffer> }) | null>;
+  ): Promise<
+    | Snapshot
+    | (Snapshot & { body: { cancel(): Promise<void> }; arrayBuffer(): Promise<ArrayBuffer> })
+    | null
+  >;
 }
 
 // Keep the original head() snapshot with the session, including across requests.
@@ -28,14 +32,12 @@ export function r2Source(bucket: Bucket, snapshot: Snapshot): RangeSource {
         range: { offset: start, length: end - start },
         onlyIf: { etagMatches: etag },
       });
-      if (
-        !object ||
-        !("arrayBuffer" in object) ||
-        object.version !== version ||
-        object.size !== size
-      )
+      if (!object || !("arrayBuffer" in object)) throw new Error("R2 object missing or changed");
+      if (signal?.aborted || object.version !== version || object.size !== size) {
+        await object.body.cancel().catch(() => {});
+        signal?.throwIfAborted();
         throw new Error("R2 object missing or changed");
-      signal?.throwIfAborted();
+      }
       return { bytes: await object.arrayBuffer(), version: object.version };
     },
   };
