@@ -45,26 +45,54 @@ export interface RangeSource {
 }
 
 /** Retain the returned session URL privately to resume an interrupted upload. */
-export async function startResumable(
+export function startResumable(
+  client: Drive,
+  metadata: Metadata,
+  body: Blob | RangeSource,
+  uploadRoot?: string,
+) {
+  return startSession(client, metadata, body, uploadRoot);
+}
+
+export function startResumableUpdate(
+  client: Drive,
+  fileId: string,
+  metadata: Metadata,
+  body: Blob | RangeSource,
+  uploadRoot?: string,
+) {
+  return startSession(client, metadata, body, uploadRoot, { fileId });
+}
+
+async function startSession(
   client: Drive,
   metadata: Metadata,
   body: Blob | RangeSource,
   uploadRoot = "https://www.googleapis.com/upload/",
+  update?: { fileId: string },
 ) {
   validateSource(body);
-  const response = await client.files.create(
-    { supportsAllDrives: true, uploadType: "resumable", requestBody: metadata },
-    {
-      rootUrl: uploadRoot,
-      headers: {
-        "X-Upload-Content-Type": body.type || "application/octet-stream",
-        "X-Upload-Content-Length": String(body.size),
-      },
+  const params = { supportsAllDrives: true, uploadType: "resumable", requestBody: metadata };
+  const options = {
+    rootUrl: uploadRoot,
+    headers: {
+      "X-Upload-Content-Type": body.type || "application/octet-stream",
+      "X-Upload-Content-Length": String(body.size),
     },
-  );
+  };
+  const response = update
+    ? await client.files.update({ ...params, ...update }, options)
+    : await client.files.create(params, options);
   const session = response.headers.get("location");
   if (!session) throw new Error("Missing upload session location");
   return session;
+}
+
+export class UploadMetadataError extends Error {
+  constructor(cause: unknown) {
+    super("Drive upload completed but file metadata is unavailable", { cause });
+    this.name = "UploadMetadataError";
+  }
 }
 
 export interface ResumeOptions {
@@ -88,6 +116,7 @@ export async function resumeUpload(
   let offset = 0;
   let probe = size > 0;
   let stalls = 0;
+  let confirmed: UploadMetadataError | undefined;
   for (;;) {
     signal?.throwIfAborted();
     const end = Math.min(size, offset + chunkSize);
@@ -99,7 +128,7 @@ export async function resumeUpload(
         ? new Blob([], { type: body.type })
         : await readChunk(body, version, offset, end, signal);
     signal?.throwIfAborted();
-    if (body.size !== size) throw new Error("Upload source changed");
+    if (!confirmed && body.size !== size) throw new Error("Upload source changed");
     if (!probe) limit = end;
     let response: Response;
     try {
@@ -115,14 +144,35 @@ export async function resumeUpload(
       });
     } catch (error) {
       signal?.throwIfAborted();
-      await waitForRetry(stalls++, error, signal);
+      await waitForRetry(stalls++, confirmed ?? error, signal);
       probe = true;
       continue;
     }
-    if (response.ok) return (await response.json()) as Metadata;
-    await response.body?.cancel();
-    if (response.status !== 308) {
-      const error = new Error("Resumable upload failed with HTTP " + response.status);
+    signal?.throwIfAborted();
+    if (response.ok) {
+      try {
+        const metadata = (await response.json()) as Metadata;
+        if (!metadata || typeof metadata !== "object" || Array.isArray(metadata))
+          throw new Error("Invalid file metadata");
+        signal?.throwIfAborted();
+        return metadata;
+      } catch (error) {
+        if (!confirmed) stalls = 0;
+        confirmed = new UploadMetadataError(error);
+        await waitForRetry(stalls++, confirmed, signal, response.headers.get("retry-after"));
+        probe = true;
+        continue;
+      }
+    }
+    try {
+      await response.body?.cancel();
+    } catch (error) {
+      signal?.throwIfAborted();
+      throw confirmed ?? error;
+    }
+    signal?.throwIfAborted();
+    if (confirmed || response.status !== 308) {
+      const error = confirmed ?? new Error("Resumable upload failed with HTTP " + response.status);
       if (response.status < 500) throw error;
       await waitForRetry(stalls++, error, signal, response.headers.get("retry-after"));
       probe = true;
