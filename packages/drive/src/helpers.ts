@@ -120,7 +120,8 @@ export async function resumeUpload(
       continue;
     }
     if (response.ok) return (await response.json()) as Metadata;
-    await response.body?.cancel();
+    await response.body?.cancel().catch(() => undefined);
+    signal?.throwIfAborted();
     if (response.status !== 308) {
       const error = new Error("Resumable upload failed with HTTP " + response.status);
       if (response.status < 500) throw error;

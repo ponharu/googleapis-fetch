@@ -96,6 +96,34 @@ it("uses the response MIME type when downloading media without an explicit type"
 });
 
 it.each([false, true])(
+  "preserves split surrogate pairs and byte boundaries (multipart %s)",
+  async (multipart) => {
+    const name = "A📂B";
+    const expected = Buffer.concat([Buffer.from(name + "�"), bytes, Buffer.from("�C�")]);
+    const client = files(async (_, init) => {
+      expect(init.body).toBeInstanceOf(ReadableStream);
+      const data = Buffer.from(await new Response(init.body).arrayBuffer());
+      if (multipart) expect(data.includes(expected)).toBe(true);
+      else expect(data).toEqual(expected);
+      return Response.json({});
+    });
+    await client.create({
+      media: {
+        body: Readable.from([
+          name.slice(0, 2),
+          "",
+          name.slice(2),
+          "\uD800",
+          bytes,
+          "\uDC00C\uD800",
+        ]),
+      },
+      requestBody: multipart ? { name: "file" } : undefined,
+    });
+  },
+);
+
+it.each([false, true])(
   "streams Node readable chunks without coercion (multipart %s)",
   async (multipart) => {
     const client = files(async (url, init) => {

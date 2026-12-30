@@ -96,6 +96,44 @@ it("retries probes until Drive confirms which bytes to send", async ({ onTestFin
     [5100, "bytes */3"],
   ]);
 });
+it("uses retry and range headers even when response cleanup fails", async () => {
+  const ranges: string[] = [];
+  const result = await resumeUpload("session", new Blob(["abc"]), {
+    fetch: async (_, init) => {
+      ranges.push(new Headers(init.headers).get("content-range")!);
+      switch (ranges.length) {
+        case 1:
+          return new Response(null, { status: 308 });
+        case 2:
+          return brokenResponse(503, { "Retry-After": "0" });
+        case 3:
+          return brokenResponse(308, { range: "bytes=0-1" });
+        default:
+          return Response.json({ id: "done" });
+      }
+    },
+  });
+  expect(result).toEqual({ id: "done" });
+  expect(ranges).toEqual(["bytes */3", "bytes 0-2/3", "bytes */3", "bytes 2-2/3"]);
+});
+
+it("respects cancellation during failed response cleanup", async () => {
+  const controller = new AbortController();
+  const fetch = vi.fn(async () => {
+    const body = new ReadableStream({
+      cancel() {
+        controller.abort(new Error("stop"));
+        throw new TypeError("connection lost");
+      },
+    });
+    return new Response(body, { status: 308 });
+  });
+  await expect(
+    resumeUpload("session", new Blob(["abc"]), { fetch, signal: controller.signal }),
+  ).rejects.toThrow("stop");
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
 it("stops after three failed probe retries", async ({ onTestFinished }) => {
   vi.useFakeTimers();
   onTestFinished(() => {
@@ -191,3 +229,12 @@ it("creates, replaces and moves a file", async () => {
   expect(operations[3]).toContain("addParents=new");
   expect(operations[3]).toContain("removeParents=old");
 });
+
+function brokenResponse(status: number, headers?: HeadersInit) {
+  const body = new ReadableStream({
+    start(controller) {
+      controller.error(new TypeError("connection lost"));
+    },
+  });
+  return new Response(body, { status, headers });
+}
