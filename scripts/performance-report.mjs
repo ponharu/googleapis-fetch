@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
+import { serviceConsumers } from "./service-consumers.mjs";
+
 const marker = "<!-- googleapis-fetch:performance -->";
 const packages = [
   "calendar",
@@ -37,6 +39,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       head: head.sha,
       merge: process.env.GITHUB_SHA,
       sizes: data.sizes,
+      focused: data.focused,
       latencies: data.latencies,
     };
     console.log(render(report));
@@ -81,6 +84,11 @@ export function render(report) {
   assert.ok(Number.isSafeInteger(number) && number > 0);
   for (const sha of [base, head, merge]) assert.match(sha, /^[a-f0-9]{40}$/);
   const bundles = validate(sizes, [...packages, ...consumers], true);
+  const focused = validate(
+    report.focused,
+    serviceConsumers.map((c) => c.name),
+    true,
+  );
   const times = validate(latencies, consumers, false);
   return [
     marker,
@@ -108,6 +116,13 @@ export function render(report) {
     "",
     "Latency shows the median ± median absolute deviation of round averages for synthetic requests in Node.js. Lower is better. Timing varies between runs and does not block merging.",
     "",
+    "### Service consumers (esbuild, minified browser ESM)",
+    "| Import | Main gzip | PR gzip | Change |",
+    "| --- | ---: | ---: | ---: |",
+    ...focused.map((row) => "| " + row.name + " | " + columns(row, true) + " |"),
+    "",
+    "“All three” includes Classroom, Drive Activity and OAuth2 in a single bundle. A dash marks a subpath unavailable on main.",
+    "",
     "<details><summary>All package entry points (minified browser ESM, gzip)</summary>",
     "",
     "| Package | Main | PR | Change |",
@@ -125,7 +140,8 @@ function validate(rows, names, integer) {
   return names.map((name) => {
     const row = rows.find((r) => r.name === name);
     assert.ok(row, "Missing " + name);
-    for (const value of [row.base, row.head]) {
+    const newSubpath = name.endsWith("(subpath)") && row.base === null;
+    for (const value of newSubpath ? [row.head] : [row.base, row.head]) {
       assert.ok(Number.isFinite(value) && value >= 0.0001 && value < 1e9);
       if (integer) assert.ok(Number.isSafeInteger(value));
     }
@@ -138,6 +154,7 @@ function validate(rows, names, integer) {
 
 function columns({ base, head, baseMad, headMad }, size) {
   const format = (value) => (size ? value + " B" : value.toFixed(2) + " µs");
+  if (base === null) return "— | " + format(head) + " | —";
   const delta = head - base;
   const sign = delta > 0 ? "+" : "";
   return [

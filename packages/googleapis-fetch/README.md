@@ -16,7 +16,20 @@ export function createClients(accessToken: string) {
 }
 ```
 
-Use a token authorized for both services. For standalone packages, examples and compatibility
+Use a token authorized for both services.
+
+For a smaller bundle, import a factory from `googleapis-fetch/classroom`,
+`googleapis-fetch/driveactivity` or `googleapis-fetch/oauth2`. Each shares the root
+package's `auth` object within the same module format.
+
+```ts
+import { classroom } from "googleapis-fetch/classroom";
+
+const client = classroom("v1");
+```
+
+See the [bundle comparison](https://github.com/ponharu/googleapis-fetch/blob/main/docs/benchmarks.md#choose-a-bundle).
+For standalone packages, examples and compatibility
 limits, see the [SDK guide](https://github.com/ponharu/googleapis-fetch#readme).
 
 ## Switch from `googleapis`

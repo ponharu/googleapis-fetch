@@ -371,6 +371,6 @@ export class GoogleApis {
 ${services.map((name) => `  readonly ${name}: typeof ${name} = (input) => new ${name}_${versions[name]}.${capitalize(name)}(this.configure("${versions[name]}", input));`).join("\n")}
 }
 
-export const google = new GoogleApis();
+export const google = /* @__PURE__ */ new GoogleApis();
 `;
 }

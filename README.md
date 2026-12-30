@@ -68,20 +68,20 @@ refresh tokens, service accounts and API keys. A string passed directly as `auth
 
 ## Choose a client
 
-The aggregate package includes every client below. Install `googleapis-fetch` for Classroom, Drive Activity or OAuth2. For example, `google.classroom({ version: "v1", auth }).courses.list()` lists courses. The OAuth2 API exposes user information and token metadata. Use `google.auth.OAuth2` to obtain credentials.
+The aggregate package includes every client below. Install `googleapis-fetch` for Classroom, Drive Activity or OAuth2. Import a factory from the subpath in the table to use a single service. For example, `import { classroom } from "googleapis-fetch/classroom"` lets you call `classroom({ version: "v1", auth }).courses.list()`. The OAuth2 API exposes user information and token metadata. Use `google.auth.OAuth2` to obtain credentials.
 
-| Service        | Version | Package                                                             |
+| Service        | Version | Package or import path                                              |
 | -------------- | ------- | ------------------------------------------------------------------- |
 | Calendar       | v3      | [`@ponharu/googleapis-fetch-calendar`](packages/calendar/README.md) |
 | Chat           | v1      | [`@ponharu/googleapis-fetch-chat`](packages/chat/README.md)         |
-| Classroom      | v1      | `google.classroom("v1")` (aggregate only)                           |
+| Classroom      | v1      | `googleapis-fetch/classroom`                                        |
 | Docs           | v1      | [`@ponharu/googleapis-fetch-docs`](packages/docs/README.md)         |
 | Drive          | v3      | [`@ponharu/googleapis-fetch-drive`](packages/drive/README.md)       |
-| Drive Activity | v2      | `google.driveactivity("v2")` (aggregate only)                       |
+| Drive Activity | v2      | `googleapis-fetch/driveactivity`                                    |
 | Forms          | v1      | [`@ponharu/googleapis-fetch-forms`](packages/forms/README.md)       |
 | Gmail          | v1      | [`@ponharu/googleapis-fetch-gmail`](packages/gmail/README.md)       |
 | Meet           | v2      | [`@ponharu/googleapis-fetch-meet`](packages/meet/README.md)         |
-| OAuth2         | v2      | `google.oauth2("v2")` (aggregate only)                              |
+| OAuth2         | v2      | `googleapis-fetch/oauth2`                                           |
 | People         | v1      | [`@ponharu/googleapis-fetch-people`](packages/people/README.md)     |
 | Sheets         | v4      | [`@ponharu/googleapis-fetch-sheets`](packages/sheets/README.md)     |
 | Slides         | v1      | [`@ponharu/googleapis-fetch-slides`](packages/slides/README.md)     |
