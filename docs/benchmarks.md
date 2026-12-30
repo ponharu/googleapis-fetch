@@ -6,8 +6,15 @@ CI compares the main commit at the time of the pull request event with the propo
 
 For one service, start with its standalone package or a factory from a subpath, such as
 `import { classroom } from "googleapis-fetch/classroom"`. For any supported service you can
-also import the versioned namespace, for example `import { classroom_v1 } from "googleapis-fetch"`,
-and call `new classroom_v1.Classroom({ version: "v1" })`. Use `google.classroom("v1")` if you need
+also import the versioned namespace. Its constructor already selects the API version.
+
+```ts
+import { classroom_v1 } from "googleapis-fetch";
+
+export const client = new classroom_v1.Classroom({});
+```
+
+Use `google.classroom("v1")` if you need
 shared defaults from `google.options()`. That object keeps the other factories in the bundle.
 
 The PR report compares all three import styles for Classroom, Drive Activity and OAuth2.
@@ -19,7 +26,14 @@ the standalone Calendar example was about 3.6 kB compressed with either esbuild 
 The aggregate example was about 11.1 kB. These are measurements of that revision.
 Measure your own application because bundlers differ in how they remove unused code.
 
-The comparison below includes client construction. Reuse a service instance for repeated
+In the esbuild comparison at `972bee7`, a new standalone client measured 4,078 gzip bytes
+without auth and 4,090 with a string API key. Using `auth.OAuth2` took 8,521 bytes and
+`auth.JWT` took 8,520. Both retained the shared auth object, including GoogleAuth and JWT.
+Using `Auth.OAuth2` with `calendar_v3.Calendar` from the aggregate package retained those
+classes too (8,626 bytes). The exported OAuth2 class also carries its public methods, including
+ID token verification, even when a consumer only sets credentials.
+
+Reuse a service instance for repeated
 requests with the same configuration. Keep per-user credentials isolated and avoid changing
 global defaults in a shared Worker.
 
@@ -38,9 +52,26 @@ Read `results.json` in the head checkout. Each row pairs the two revisions. A la
 - **Package sizes** measure gzip bytes for each complete public browser ESM entry point, bundled and minified by esbuild targeting ES2022. These sizes exclude declarations, helpers and npm packaging.
 - **Service consumer sizes** compare the three import styles above using the public package exports. A missing baseline means the subpath was unavailable on main.
 - **Calendar consumer sizes** measure gzip bytes for one minified browser ESM function that lists events. Compare the standalone Calendar import with `google.calendar` from the aggregate package within each bundler. Differences between esbuild and Bun can reflect how much unused code they remove and their target defaults.
-- **Latencies** measure the same four consumer bundles in one Node process. Bun and esbuild label the bundlers. Each call creates a client, builds a request and parses ten events from an in-memory Fetch response. The harness checks the request and response before timing. After eight warm-up rounds, the report shows the median of 32 round averages in microseconds per call, with 500 sequential calls per round. The ± value is the median absolute deviation of the round averages, which describes spread around the median. Consumer order rotates and each revision runs first equally often.
+- **Calendar consumer latencies** measure the same four consumer bundles in one Node process. Bun and esbuild label the bundlers. Each call creates a client, builds a request and parses ten events from an in-memory Fetch response. The harness checks the request and response before timing. After eight warm-up rounds, the report shows the median of 32 round averages in microseconds per call, with 500 sequential calls per round. The ± value is the median absolute deviation of the round averages, which describes spread around the median. Consumer order rotates and each revision runs first equally often.
 
-Timing is informational. Repeat measurements before interpreting small changes, since compilation, garbage collection and machine load affect the results. The comparison excludes authentication, network traffic and startup. It does not predict browser runtime or end-to-end API latency.
+## Authentication and reuse
+
+The second Calendar comparison uses esbuild and injects Fetch per call so all clients can use
+the same transport. Compare rows within this table. A new client constructs both the service
+and any credential object on each call. A reused client keeps both across calls. API keys use
+the query string. OAuth2 and JWT use synthetic cached access tokens. The harness validates the
+outgoing URL, authorization header and parsed events in Node before timing. It measures the
+cached request path only, excluding JWT signing, token exchange and refresh.
+
+Node and local Workers run the same bundles, eight warm-up rounds and 40 measured rounds of
+500 calls each. Both use the median and spread described above. Each revision and profile
+has a separate Miniflare Worker without Node compatibility. The host times one dispatch per
+batch through receipt of the final result, so the per-call average includes a share of local
+dispatch and response overhead. Workers use in-memory responses and reject outbound requests.
+
+Timing is informational. Repeat measurements before interpreting small changes, since compilation,
+garbage collection and machine load affect the results. These measurements exclude cold starts
+and Google network traffic. They do not predict deployed Worker CPU time or end-to-end API latency.
 
 ## Scheduled Calendar benchmark
 
