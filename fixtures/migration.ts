@@ -75,3 +75,15 @@ export async function readCell(spreadsheetId: string) {
   const cell: unknown = data.values?.[0]?.[0];
   return { typed, text: typeof cell === "string" ? cell.trim() : undefined };
 }
+
+export async function googleLogin(client: Auth.OAuth2Client, idToken: string, audience: string) {
+  const options: Auth.VerifyIdTokenOptions = { idToken, audience };
+  const ticket: Auth.LoginTicket = await client.verifyIdToken(options);
+  const payload: Auth.TokenPayload | undefined = ticket.getPayload();
+  const subject: string | null = ticket.getUserId();
+  const result = await client.request<{ id: string }>({
+    url: "https://www.googleapis.com/oauth2/v2/userinfo",
+  });
+  const typed: NotAny<typeof result.data> = true;
+  return { subject, payload, typed, id: result.data.id };
+}

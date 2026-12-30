@@ -64,6 +64,8 @@ for (const name of packages) {
       inputs[service] = `packages/${service}/src/index.ts`;
     for (const service of subpaths) inputs[service] = `${dir}/src/${service}.generated.ts`;
     inputs.params = "packages/core/src/params.ts";
+    inputs.request = "packages/core/src/request.ts";
+    inputs.response = "packages/core/src/response.ts";
   }
   for (const format of ["esm", "cjs"] as const) {
     const extension = format === "esm" ? ".js" : ".cjs";
