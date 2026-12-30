@@ -13,7 +13,7 @@ import type {
 import { google, type StrictClient } from "googleapis";
 import { drive, type StrictClient as StrictDrive } from "@googleapis/drive";
 
-export async function checkStrictClients() {
+export async function checkStrictClients(options: { responseType?: "text" }) {
   const calendar = google.calendar("v3");
   const strict: StrictClient<typeof calendar> = calendar;
   const driveClient = drive("v3");
@@ -33,6 +33,17 @@ export async function checkStrictClients() {
     response?.data.toUpperCase();
     // @ts-expect-error Text responses have no Event fields
     response?.data.summary?.toUpperCase();
+  });
+  const list = await strict.events.list(params, options);
+  // @ts-expect-error Missing responseType returns the JSON list
+  list.data.toUpperCase();
+  if (typeof list.data === "string") list.data.toUpperCase();
+  else list.data.items?.map((item) => item.id);
+  strict.events.list(params, options, (_, response) => {
+    // @ts-expect-error Missing responseType returns the JSON list
+    response?.data.toUpperCase();
+    if (typeof response?.data === "string") response.data.toUpperCase();
+    else response?.data.items?.map((item) => item.id);
   });
   const bytes = await standalone.files.get({ fileId: "item" }, { responseType: "arraybuffer" });
   bytes.data.slice(0);

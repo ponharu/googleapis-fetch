@@ -23,6 +23,15 @@ error fields only. The same values are available directly on the error.
 error-first callback as the last argument. Omit the callback to receive a promise. A token
 exchange returns a Fetch `Response` on success. On failure, read OAuth details from the error.
 
+## Quota projects
+
+Set `quotaProjectId` on an OAuth2 or JWT client to send `x-goog-user-project` on API
+requests, including retries. For trusted `authorized_user` and `service_account` JSON,
+`quota_project_id` takes precedence over `GoogleAuth`'s `clientOptions.quotaProjectId`.
+The configured project overrides a matching request header. Without a quota project,
+the request header is preserved. The client does not read the environment or infer a
+quota project from `project_id`.
+
 ## User consent
 
 Create a separate client for each user. Save the verifier and a fresh random state in the user's

@@ -24,6 +24,7 @@ export interface TokenInfo {
 }
 
 export interface OAuth2ClientOptions {
+  quotaProjectId?: string;
   tokenTimeoutMillis?: number;
   clientId?: string;
   clientSecret?: string;
@@ -77,6 +78,7 @@ export class OAuth2Error extends Error {
 export const tokenEndpoint = "https://oauth2.googleapis.com/token";
 
 export class OAuth2Client {
+  quotaProjectId?: string;
   private verifier?: GoogleTokenVerifier;
   private current: Credentials = {};
   private snapshot: Credentials = {};
@@ -89,6 +91,7 @@ export class OAuth2Client {
   constructor(options?: OAuth2ClientOptions | string, clientSecret?: string, redirectUri?: string) {
     this.options =
       typeof options === "object" ? options : { clientId: options, clientSecret, redirectUri };
+    this.quotaProjectId = this.options.quotaProjectId;
     this.timeout = this.options.tokenTimeoutMillis ?? 30000;
     if (!Number.isInteger(this.timeout) || this.timeout <= 0 || this.timeout > 2147483647)
       throw new RangeError("tokenTimeoutMillis must be an integer from 1 to 2147483647");
@@ -196,7 +199,11 @@ export class OAuth2Client {
   }
 
   private authorization(token: string) {
-    return new Headers({ authorization: (this.credentials.token_type || "Bearer") + " " + token });
+    const headers = new Headers({
+      authorization: (this.credentials.token_type || "Bearer") + " " + token,
+    });
+    if (this.quotaProjectId) headers.set("x-goog-user-project", this.quotaProjectId);
+    return headers;
   }
 
   getAccessToken(callback: TokenCallback<string>): void;
