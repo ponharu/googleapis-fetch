@@ -33,6 +33,7 @@ export async function check() {
 export default {
   async fetch() {
     await checkTokenExchange();
+    await checkKeyRedirect();
     await checkMultipart();
     return new Response(await check());
   },
@@ -49,6 +50,18 @@ async function checkTokenExchange() {
     throw error;
   }
   throw Error("Accepted a token endpoint redirect");
+}
+
+async function checkKeyRedirect() {
+  const client = new google.auth.OAuth2("fixture");
+  const header = btoa(JSON.stringify({ alg: "RS256", kid: "fixture" })).replace(/=+$/, "");
+  try {
+    await client.verifyIdToken({ idToken: header + ".e30.AA" });
+  } catch (error) {
+    if (error.message === "Unable to fetch Google signing keys") return;
+    throw error;
+  }
+  throw Error("Accepted a signing key redirect");
 }
 
 async function signedClient() {

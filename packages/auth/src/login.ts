@@ -120,7 +120,7 @@ export class GoogleTokenVerifier {
   private async download(signal: AbortSignal): Promise<Keys> {
     const fetcher = this.fetcher;
     const response = await fetcher("https://www.googleapis.com/oauth2/v3/certs", {
-      redirect: "error",
+      redirect: "manual",
       signal,
     });
     if (!response.ok) throw new Error("Unable to fetch Google signing keys");

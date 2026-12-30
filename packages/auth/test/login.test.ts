@@ -44,7 +44,7 @@ it("checks Google signatures, issuer and audience and returns a login ticket", a
   expect(ticket.getAttributes()).toEqual({ payload: claims, envelope: ticket.getEnvelope() });
   expect(fetcher).toHaveBeenCalledExactlyOnceWith(
     "https://www.googleapis.com/oauth2/v3/certs",
-    expect.objectContaining({ redirect: "error", signal: expect.any(AbortSignal) }),
+    expect.objectContaining({ redirect: "manual", signal: expect.any(AbortSignal) }),
   );
   const callback = vi.fn();
   expect(

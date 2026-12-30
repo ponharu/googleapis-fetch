@@ -53,7 +53,8 @@ export async function apiRequest(
     throw new TypeError("Expected a JSON response");
   for (const [name, value] of Object.entries(params ?? {})) {
     for (const item of Array.isArray(value) ? value : [value]) {
-      if (item != null) url.searchParams.append(name, String(item));
+      if (item != null)
+        url.searchParams.append(name, item instanceof Date ? item.toISOString() : String(item));
     }
   }
   return request(

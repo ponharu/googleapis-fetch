@@ -12,12 +12,14 @@ it("sends authenticated reads with query values, headers and one recovery", asyn
   client.setCredentials({ access_token: "old", refresh_token: "refresh" });
   const { data } = await client.request<{ ok: boolean }>({
     url: new URL(url + "?a=1"),
-    params: { b: ["2", "3"] },
+    params: { b: ["2", "3"], timeMin: new Date(0) },
     headers: { trace: "keep" },
   });
   expect(data.ok).toBe(true);
   const [target, init] = fetcher.mock.calls[2];
-  expect(target instanceof URL && target.href).toBe(url + "?a=1&b=2&b=3");
+  expect(target instanceof URL && target.href).toBe(
+    url + "?a=1&b=2&b=3&timeMin=1970-01-01T00%3A00%3A00.000Z",
+  );
   expect(init?.redirect).toBe("manual");
   expect(new Headers(init?.headers).get("authorization")).toBe("Bearer renewed");
   expect(new Headers(init?.headers).get("trace")).toBe("keep");
