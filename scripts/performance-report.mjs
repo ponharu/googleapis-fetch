@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-import { serviceConsumers } from "./service-consumers.mjs";
+import { calendarProfiles, serviceConsumers } from "./service-consumers.mjs";
 
 const marker = "<!-- googleapis-fetch:performance -->";
 const packages = [
@@ -41,6 +41,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       sizes: data.sizes,
       focused: data.focused,
       latencies: data.latencies,
+      profiles: data.profiles,
     };
     console.log(render(report));
     writeFileSync("report.json", JSON.stringify(report));
@@ -116,6 +117,7 @@ export function render(report) {
     "",
     "Latency shows the median ± median absolute deviation of round averages for synthetic requests in Node.js. Lower is better. Timing varies between runs and does not block merging.",
     "",
+    ...profileTables(report.profiles),
     "### Service consumers (esbuild, minified browser ESM)",
     "| Import | Main gzip | PR gzip | Change |",
     "| --- | ---: | ---: | ---: |",
@@ -133,6 +135,31 @@ export function render(report) {
     "",
     "[Methodology](https://github.com/ponharu/googleapis-fetch/blob/main/docs/benchmarks.md)",
   ].join("\n");
+}
+
+function profileTables({ sizes, latencies, workers }) {
+  const names = calendarProfiles.map(({ name }) => name);
+  const bundles = validate(sizes, names, true);
+  const node = validate(latencies, names, false);
+  const local = validate(workers, names, false);
+  return [
+    "### Calendar authentication and reuse (esbuild)",
+    "| Client | Main gzip | PR gzip | Change | Main Node | PR Node | Change |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...names.map(
+      (name, i) => `| ${name} | ${columns(bundles[i], true)} | ${columns(node[i], false)} |`,
+    ),
+    "",
+    "New clients include construction. Reused clients are created once. OAuth2 and JWT use cached access tokens, excluding signing and token exchange.",
+    "",
+    "### Local Workers (Miniflare)",
+    "| Client | Main latency | PR latency | Change |",
+    "| --- | ---: | ---: | ---: |",
+    ...local.map((row) => `| ${row.name} | ${columns(row, false)} |`),
+    "",
+    "One local Worker dispatch per 500 calls. Includes dispatch overhead and excludes cold starts and Google network traffic.",
+    "",
+  ];
 }
 
 function validate(rows, names, integer) {

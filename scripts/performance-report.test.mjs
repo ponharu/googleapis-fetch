@@ -1,6 +1,6 @@
 import { it, expect, vi } from "vitest";
 import { publish, render } from "./performance-report.mjs";
-import { serviceConsumers } from "./service-consumers.mjs";
+import { calendarProfiles, serviceConsumers } from "./service-consumers.mjs";
 const consumers = [
   "Calendar standalone (esbuild)",
   "Calendar aggregate (esbuild)",
@@ -12,7 +12,9 @@ const packages =
     " ",
   );
 const metric = (name) => ({ name, base: 100, head: 110, baseMad: 1, headMad: 2 });
+const profiles = calendarProfiles.map(({ name }) => metric(name));
 const report = {
+  profiles: { sizes: profiles, latencies: profiles, workers: profiles },
   number: 42,
   base: "a".repeat(40),
   head: "b".repeat(40),
@@ -38,6 +40,9 @@ it("shows base, head and deltas and posts a single comment", async () => {
   const api = vi.fn().mockResolvedValueOnce(pr).mockResolvedValueOnce([]);
   await publish(report, run, api);
   const text = render(report);
+  expect(text).toContain("JWT · reused | 100 B");
+  expect(text).toContain("Local Workers (Miniflare)");
+  expect(text).toContain("OAuth2 · new | 100.00 ± 1.00 µs");
   expect(text).toContain("proposed merge `cccccccc`");
   expect(text).toContain("100 B | 110 B | +10 B (+10.0%)");
   expect(text).toContain("100.00 ± 1.00 µs | 110.00 ± 2.00 µs | +10.00 µs (+10.0%)");
@@ -77,6 +82,14 @@ it.each([
   { base: "invalid" },
   { sizes: [] },
   { focused: [] },
+  { profiles: { ...report.profiles, sizes: profiles.map(() => metric("@invalid")) } },
+  {
+    profiles: {
+      ...report.profiles,
+      workers: profiles.map((row) => ({ ...row, headMad: "@invalid" })),
+    },
+  },
+  { profiles: { ...report.profiles, latencies: [] } },
   { focused: report.focused.map((row) => ({ ...row, base: null })) },
   { latencies: consumers.map(() => metric("@invalid")) },
   { latencies: consumers.map((name) => ({ ...metric(name), base: 0 })) },
