@@ -69,17 +69,7 @@ export class JWT extends OAuth2Client {
       exp: iat + 3600,
     });
     const message = header + "." + claims;
-    const pem = key
-      .replace("-----BEGIN PRIVATE KEY-----", "")
-      .replace("-----END PRIVATE KEY-----", "")
-      .replace(/\s/g, "");
-    const privateKey = await crypto.subtle.importKey(
-      "pkcs8",
-      Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)),
-      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-      false,
-      ["sign"],
-    );
+    const privateKey = await importPrivateKey(key);
     const signature = await crypto.subtle.sign(
       "RSASSA-PKCS1-v1_5",
       privateKey,
@@ -91,6 +81,36 @@ export class JWT extends OAuth2Client {
         assertion: message + "." + base64url(new Uint8Array(signature)),
       }),
       signal,
+    );
+  }
+}
+
+async function importPrivateKey(key: string) {
+  if (key.includes("\\n"))
+    throw new Error(
+      "Use real line breaks in the PKCS#8 PEM key. Parse the service account JSON once.",
+    );
+  if (key.includes("-----BEGIN RSA PRIVATE KEY-----"))
+    throw new Error(
+      "PKCS#1 keys are unsupported. Supply a PKCS#8 PEM key beginning with BEGIN PRIVATE KEY.",
+    );
+  if (key.includes("-----BEGIN ENCRYPTED PRIVATE KEY-----"))
+    throw new Error("Encrypted keys are unsupported. Supply an unencrypted PKCS#8 PEM key.");
+  const pem = key
+    .replace("-----BEGIN PRIVATE KEY-----", "")
+    .replace("-----END PRIVATE KEY-----", "")
+    .replace(/\s/g, "");
+  try {
+    return await crypto.subtle.importKey(
+      "pkcs8",
+      Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)),
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+  } catch {
+    throw new Error(
+      "Invalid service account key. Supply an unencrypted RSA private key in PKCS#8 PEM format.",
     );
   }
 }

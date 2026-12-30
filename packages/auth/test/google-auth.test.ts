@@ -42,3 +42,82 @@ it("uses the configured transport with API key credentials", async () => {
   expect(fetcher).toHaveBeenCalledOnce();
   expect(new Headers(fetcher.mock.calls[0][1]?.headers).get("x-goog-api-key")).toBe("current");
 });
+
+it("returns only the service account credential fields without signing or fetching", async () => {
+  const fields = {
+    client_email: "app@example.org",
+    private_key: "synthetic",
+    universe_domain: "googleapis.com",
+  };
+  const fetcher = vi.fn<typeof fetch>();
+  const auth = new GoogleAuth({
+    credentials: {
+      ...fields,
+      type: "service_account",
+      private_key_id: "kid",
+      project_id: "project",
+    },
+    clientOptions: { fetch: fetcher },
+  });
+  const credentials = await auth.getCredentials();
+  expect(credentials).toStrictEqual(fields);
+  credentials.private_key = "changed";
+  const callback = vi.fn();
+  expect(auth.getCredentials(callback)).toBeUndefined();
+  await vi.waitFor(() => expect(callback).toHaveBeenCalledWith(null, fields));
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+it("does not return authorized user secrets or tokens", async () => {
+  const auth = new GoogleAuth({
+    credentials: {
+      type: "authorized_user",
+      client_id: "example",
+      client_secret: "synthetic",
+      refresh_token: "synthetic",
+    },
+  });
+  await expect(auth.getCredentials()).resolves.toStrictEqual({
+    client_email: undefined,
+    private_key: undefined,
+    universe_domain: undefined,
+  });
+});
+
+it("validates explicit credentials and never discovers credentials for other clients", async () => {
+  await expect(new GoogleAuth({ apiKey: "example" }).getCredentials()).rejects.toThrow(
+    "explicit JSON",
+  );
+  await expect(new GoogleAuth({ authClient: new OAuth2Client() }).getCredentials()).rejects.toThrow(
+    "explicit JSON",
+  );
+  const auth = new GoogleAuth({ credentials: { type: "service_account" } });
+  const callback = vi.fn();
+  auth.getCredentials(callback);
+  await vi.waitFor(() =>
+    expect(callback).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining("client_email") }),
+    ),
+  );
+});
+
+it("sends JSON to a Google API without a generated client", async () => {
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockResolvedValue(Response.json({ documentSentiment: { score: 0.75 } }));
+  const authClient = new OAuth2Client({ fetch: fetcher });
+  authClient.setCredentials({ access_token: "current" });
+  const auth = new GoogleAuth({ authClient });
+  const url = "https://language.googleapis.com/v1/documents:analyzeSentiment";
+  const body = { document: { type: "PLAIN_TEXT", content: "Hello" } };
+  const { data } = await auth.request<{ documentSentiment: { score: number } }>({
+    method: "POST",
+    url,
+    data: body,
+  });
+  expect(data.documentSentiment.score).toBe(0.75);
+  const [target, init] = fetcher.mock.calls[0];
+  expect(target instanceof Request ? target.url : target.toString()).toBe(url);
+  expect(init).toMatchObject({ method: "POST", body: JSON.stringify(body), redirect: "manual" });
+  expect(new Headers(init?.headers).get("authorization")).toBe("Bearer current");
+});

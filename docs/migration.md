@@ -113,6 +113,29 @@ For the standalone client, see the [Calendar example](../README.md#read-a-calend
 | Response headers and HTTP error classes           | Read headers with `headers.get(name)`. Check HTTP status and response data instead of relying on a Gaxios class identity.                                       |
 | Application retries                               | Review bodyless GET and HEAD retries. Set `retry: false` if another layer owns retries.                                                                         |
 
+### Call a JSON API without a generated client
+
+For a REST endpoint such as Cloud Natural Language, enable the API and supply
+a client with the required permissions and scopes. Pass the JSON payload in
+`data` and query parameters in `params`. Keep the endpoint fixed in application code.
+
+```ts
+import { type Auth } from "googleapis-fetch";
+
+export async function analyzeSentiment(auth: Auth.GoogleAuth, content: string) {
+  const { data } = await auth.request<{ documentSentiment?: { score?: number } }>({
+    method: "POST",
+    url: "https://language.googleapis.com/v1/documents:analyzeSentiment",
+    data: { document: { type: "PLAIN_TEXT", content } },
+  });
+  return data.documentSentiment?.score;
+}
+```
+
+The response type is supplied by the caller. Check the
+[request restrictions](auth.md#make-an-authenticated-google-api-request) before
+switching endpoints. Keep a dedicated client for streaming or media uploads.
+
 ## 4. Verify the migration and remove unused dependencies
 
 Run your type checker and tests. Compare pagination, error handling and token refresh.
