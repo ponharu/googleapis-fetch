@@ -53,7 +53,7 @@ export class JWT extends OAuth2Client {
     return new JWT({ ...this.config, scopes });
   }
 
-  protected override async requestRefresh() {
+  protected override async requestRefresh(signal?: AbortSignal) {
     const { email, key, keyId, scopes, subject, additionalClaims } = this.config;
     const scope = Array.isArray(scopes) ? scopes.join(" ") : scopes;
     if (!email || !key || !scope) throw new Error("JWT requires email, key and scopes");
@@ -90,6 +90,7 @@ export class JWT extends OAuth2Client {
         grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
         assertion: message + "." + base64url(new Uint8Array(signature)),
       }),
+      signal,
     );
   }
 }

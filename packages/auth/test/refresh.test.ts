@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { GoogleAuth, OAuth2Client } from "../src/index.js";
+import { GoogleAuth, JWT, OAuth2Client } from "../src/index.js";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -148,4 +148,49 @@ it("invalidates retries when tokens change in place before or during recovery", 
   client.credentials.access_token = "replacement";
   await expect(pending).rejects.toThrow("Credentials changed");
   expect(client.credentials.access_token).toBe("replacement");
+});
+
+it("retires an abandoned refresh without letting it overwrite a newer token", async () => {
+  const first = Promise.withResolvers<Response>();
+  const second = Promise.withResolvers<Response>();
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValueOnce(second.promise);
+  const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+  const client = new OAuth2Client({ fetch: fetcher, tokenTimeoutMillis: 1000 });
+  client.setCredentials({ refresh_token: "initial" });
+  const listener = vi.fn();
+  client.on("tokens", listener);
+  const original = client.getAccessToken();
+  clock.mockReturnValue(2100);
+  const fresh = client.getAccessToken();
+  first.resolve(Response.json({ access_token: "stale", refresh_token: "old" }));
+  await expect(original).rejects.toThrow("Credentials changed");
+  expect(listener).not.toHaveBeenCalled();
+  const joined = client.getAccessToken();
+  second.resolve(Response.json({ access_token: "new", refresh_token: "rotated" }));
+  for (const result of await Promise.all([fresh, joined])) expect(result.token).toBe("new");
+  expect(client.credentials.refresh_token).toBe("rotated");
+  expect(listener).toHaveBeenCalledOnce();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+it("does not start a JWT exchange when signing finishes after the deadline", async () => {
+  const signature = Promise.withResolvers<ArrayBuffer>();
+  const fetcher = vi.fn<typeof fetch>();
+  vi.spyOn(crypto.subtle, "importKey").mockResolvedValue({} as CryptoKey);
+  const sign = vi.spyOn(crypto.subtle, "sign").mockReturnValue(signature.promise);
+  const jwt = new JWT({
+    email: "test@example.org",
+    key: "AA==",
+    scopes: ["read"],
+    fetch: fetcher,
+    tokenTimeoutMillis: 20,
+  });
+  await expect(jwt.getAccessToken()).rejects.toMatchObject({ name: "TimeoutError" });
+  expect(sign).toHaveBeenCalledOnce();
+  signature.resolve(new ArrayBuffer(16));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(fetcher).not.toHaveBeenCalled();
 });
