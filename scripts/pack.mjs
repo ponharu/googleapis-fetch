@@ -10,6 +10,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { serviceBundle } from "./measure.mjs";
+import { focusedServices, serviceConsumers } from "./service-consumers.mjs";
+
 const cwd = mkdtempSync(join(tmpdir(), "client-check-"));
 try {
   const dependencies = {};
@@ -68,6 +71,7 @@ try {
       .join("\n");
     execFileSync(process.execPath, ["--input-type=" + type, "-e", code], { cwd, stdio: "inherit" });
   }
+  await checkServices();
   const migration = readFileSync("fixtures/migration.ts", "utf8")
     .replaceAll('from "googleapis"', 'from "googleapis-fetch"')
     .replaceAll('from "@googleapis/calendar"', 'from "@ponharu/googleapis-fetch-calendar"');
@@ -129,6 +133,41 @@ try {
   );
 } finally {
   rmSync(cwd, { recursive: true, force: true });
+}
+
+async function checkServices() {
+  const source = ['import { google } from "googleapis-fetch";'];
+  for (const { service, version, client } of focusedServices) {
+    const namespace = service + "_" + version;
+    source.push(`
+      import { ${service}, auth as ${service}Auth, ${namespace} } from "googleapis-fetch/${service}";
+      const ${service}Client: ${namespace}.${client} = ${service}({ version: "${version}", auth: new google.auth.OAuth2() });
+      if (${service}Auth !== google.auth || !(google.${service}("${version}") instanceof ${namespace}.${client}))
+        throw Error("Different constructors for ${service}");
+    `);
+  }
+  for (const file of ["services.ts", "services.cts"])
+    writeFileSync(join(cwd, file), source.join("\n"));
+  execFileSync(
+    resolve("node_modules/.bin/tsc"),
+    ["--strict", "--target", "ES2022", "--module", "NodeNext", "services.ts", "services.cts"],
+    { cwd, stdio: "inherit" },
+  );
+  for (const file of ["services.js", "services.cjs"])
+    execFileSync(process.execPath, [file], { cwd, stdio: "inherit" });
+
+  for (const consumer of serviceConsumers) {
+    const code = Buffer.from(await serviceBundle(cwd, consumer.contents)).toString();
+    const aggregate = consumer.style === "google";
+    assert.equal(code.includes("calendar/v3"), aggregate, consumer.name);
+    for (const service of focusedServices) {
+      assert.equal(
+        code.includes(service.marker),
+        aggregate || consumer.services.includes(service),
+        consumer.name + ": " + service.service,
+      );
+    }
+  }
 }
 
 function checkRequired(calls, path, resource) {

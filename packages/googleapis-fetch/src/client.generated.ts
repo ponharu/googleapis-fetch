@@ -75,4 +75,4 @@ export class GoogleApis {
   readonly tasks: typeof tasks = (input) => new tasks_v1.Tasks(this.configure("v1", input));
 }
 
-export const google = new GoogleApis();
+export const google = /* @__PURE__ */ new GoogleApis();
