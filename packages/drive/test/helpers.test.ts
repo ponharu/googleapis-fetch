@@ -8,6 +8,7 @@ import {
   downloadStream,
   startResumable,
   resumeUpload,
+  UploadMetadataError,
 } from "../src/helpers.js";
 it("starts a resumable upload with metadata, content type and size", async () => {
   const client = drive({
@@ -96,6 +97,42 @@ it("retries probes until Drive confirms which bytes to send", async ({ onTestFin
     [5100, "bytes */3"],
   ]);
 });
+it("probes without sending more bytes after an interrupted success response", async () => {
+  const responses = [
+    new Response(null, { status: 308 }),
+    brokenResponse(200, { "Retry-After": "0" }),
+    brokenResponse(503, { "Retry-After": "0" }),
+    Response.json({ id: "done" }),
+  ];
+  const sent: Array<BodyInit | null | undefined> = [];
+  const result = await resumeUpload("session", new Blob(["abc"]), {
+    fetch: async (_, init) => {
+      sent.push(init.body);
+      return responses.shift()!;
+    },
+  });
+  expect(result).toEqual({ id: "done" });
+  expect(sent).toEqual([null, expect.any(Blob), null, null]);
+});
+
+it("never sends bytes when a completed session later reports 308", async () => {
+  const fetch = vi
+    .fn(async () => new Response(null, { status: 308 }))
+    .mockResolvedValueOnce(brokenResponse(200, { "Retry-After": "0" }));
+  await expect(resumeUpload("session", new Blob(["abc"]), { fetch })).rejects.toThrow(
+    UploadMetadataError,
+  );
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it("bounds recovery when every metadata response is interrupted", async () => {
+  const fetch = vi.fn(async () => brokenResponse(200, { "Retry-After": "0" }));
+  await expect(resumeUpload("session", new Blob(["abc"]), { fetch })).rejects.toThrow(
+    UploadMetadataError,
+  );
+  expect(fetch).toHaveBeenCalledTimes(4);
+});
+
 it("uses retry and range headers even when response cleanup fails", async () => {
   const ranges: string[] = [];
   const result = await resumeUpload("session", new Blob(["abc"]), {

@@ -67,6 +67,13 @@ export async function startResumable(
   return session;
 }
 
+export class UploadMetadataError extends Error {
+  constructor(cause: unknown) {
+    super("Drive upload completed but file metadata is unavailable", { cause });
+    this.name = "UploadMetadataError";
+  }
+}
+
 export interface ResumeOptions {
   chunkSize?: number;
   signal?: AbortSignal;
@@ -88,6 +95,7 @@ export async function resumeUpload(
   let offset = 0;
   let probe = size > 0;
   let stalls = 0;
+  let confirmed: UploadMetadataError | undefined;
   for (;;) {
     signal?.throwIfAborted();
     const end = Math.min(size, offset + chunkSize);
@@ -99,7 +107,7 @@ export async function resumeUpload(
         ? new Blob([], { type: body.type })
         : await readChunk(body, version, offset, end, signal);
     signal?.throwIfAborted();
-    if (body.size !== size) throw new Error("Upload source changed");
+    if (!confirmed && body.size !== size) throw new Error("Upload source changed");
     if (!probe) limit = end;
     let response: Response;
     try {
@@ -115,15 +123,30 @@ export async function resumeUpload(
       });
     } catch (error) {
       signal?.throwIfAborted();
-      await waitForRetry(stalls++, error, signal);
+      await waitForRetry(stalls++, confirmed ?? error, signal);
       probe = true;
       continue;
     }
-    if (response.ok) return (await response.json()) as Metadata;
+    signal?.throwIfAborted();
+    if (response.ok) {
+      try {
+        const metadata = (await response.json()) as Metadata;
+        if (!metadata || typeof metadata !== "object" || Array.isArray(metadata))
+          throw new Error("Invalid file metadata");
+        signal?.throwIfAborted();
+        return metadata;
+      } catch (error) {
+        if (!confirmed) stalls = 0;
+        confirmed = new UploadMetadataError(error);
+        await waitForRetry(stalls++, confirmed, signal, response.headers.get("retry-after"));
+        probe = true;
+        continue;
+      }
+    }
     await response.body?.cancel().catch(() => undefined);
     signal?.throwIfAborted();
-    if (response.status !== 308) {
-      const error = new Error("Resumable upload failed with HTTP " + response.status);
+    if (confirmed || response.status !== 308) {
+      const error = confirmed ?? new Error("Resumable upload failed with HTTP " + response.status);
       if (response.status < 500) throw error;
       await waitForRetry(stalls++, error, signal, response.headers.get("retry-after"));
       probe = true;
