@@ -21,9 +21,11 @@ try {
     symlinkSync(resolve(dirname(manifest)), target, "dir");
   }
 
-  const adapter = join(cwd, "r2-upload.mts");
-  writeFileSync(adapter, readFileSync("examples/r2-upload.ts"));
-  const files = [adapter];
+  const files = ["r2-upload", "worker-service-account"].map((name) => {
+    const file = join(cwd, name + ".mts");
+    writeFileSync(file, readFileSync("examples/" + name + ".ts"));
+    return file;
+  });
   for (const path of globSync([
     "README.md",
     "examples/README.md",

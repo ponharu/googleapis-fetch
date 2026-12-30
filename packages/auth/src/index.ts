@@ -27,6 +27,7 @@ export interface JWTInput extends CredentialBody {
   client_secret?: string;
   refresh_token?: string;
   project_id?: string;
+  quota_project_id?: string;
 }
 
 export interface GoogleAuthOptions {
@@ -124,12 +125,14 @@ export class GoogleAuth {
 
   fromJSON(json: JWTInput): OAuth2Client {
     const { scopes, clientOptions } = this.options;
+    const quotaProjectId = json.quota_project_id ?? clientOptions?.quotaProjectId;
     if (json.type === "authorized_user") {
       const { client_id, client_secret, refresh_token } = json;
       if (!client_id || !client_secret || !refresh_token)
         throw new Error("Incomplete authorized_user credentials");
       const client = new OAuth2Client({
         ...clientOptions,
+        quotaProjectId,
         clientId: client_id,
         clientSecret: client_secret,
       });
@@ -142,6 +145,7 @@ export class GoogleAuth {
       throw new Error("Missing service account client_email or private_key");
     return new JWT({
       ...clientOptions,
+      quotaProjectId,
       email: json.client_email,
       key: json.private_key,
       keyId: json.private_key_id,

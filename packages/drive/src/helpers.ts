@@ -45,23 +45,44 @@ export interface RangeSource {
 }
 
 /** Retain the returned session URL privately to resume an interrupted upload. */
-export async function startResumable(
+export function startResumable(
+  client: Drive,
+  metadata: Metadata,
+  body: Blob | RangeSource,
+  uploadRoot?: string,
+) {
+  return startSession(client, metadata, body, uploadRoot);
+}
+
+export function startResumableUpdate(
+  client: Drive,
+  fileId: string,
+  metadata: Metadata,
+  body: Blob | RangeSource,
+  uploadRoot?: string,
+) {
+  return startSession(client, metadata, body, uploadRoot, { fileId });
+}
+
+async function startSession(
   client: Drive,
   metadata: Metadata,
   body: Blob | RangeSource,
   uploadRoot = "https://www.googleapis.com/upload/",
+  update?: { fileId: string },
 ) {
   validateSource(body);
-  const response = await client.files.create(
-    { supportsAllDrives: true, uploadType: "resumable", requestBody: metadata },
-    {
-      rootUrl: uploadRoot,
-      headers: {
-        "X-Upload-Content-Type": body.type || "application/octet-stream",
-        "X-Upload-Content-Length": String(body.size),
-      },
+  const params = { supportsAllDrives: true, uploadType: "resumable", requestBody: metadata };
+  const options = {
+    rootUrl: uploadRoot,
+    headers: {
+      "X-Upload-Content-Type": body.type || "application/octet-stream",
+      "X-Upload-Content-Length": String(body.size),
     },
-  );
+  };
+  const response = update
+    ? await client.files.update({ ...params, ...update }, options)
+    : await client.files.create(params, options);
   const session = response.headers.get("location");
   if (!session) throw new Error("Missing upload session location");
   return session;

@@ -121,3 +121,32 @@ it("sends JSON to a Google API without a generated client", async () => {
   expect(init).toMatchObject({ method: "POST", body: JSON.stringify(body), redirect: "manual" });
   expect(new Headers(init?.headers).get("authorization")).toBe("Bearer current");
 });
+
+it.each([
+  { type: "authorized_user", client_id: "app", client_secret: "test", refresh_token: "refresh" },
+  { type: "service_account", client_email: "app@example.org", private_key: "test" },
+])("keeps quota projects isolated for $type credentials", async (credentials) => {
+  const auth = new GoogleAuth({ clientOptions: { quotaProjectId: "default" } });
+  const client = auth.fromJSON({ ...credentials, quota_project_id: "explicit" });
+  const other = auth.fromJSON(credentials);
+  client.setCredentials({ access_token: "token" });
+  other.setCredentials({ access_token: "token" });
+  expect((await client.getRequestHeaders()).get("x-goog-user-project")).toBe("explicit");
+  expect((await other.getRequestHeaders()).get("x-goog-user-project")).toBe("default");
+});
+
+it("preserves a caller quota header without a configured quota project", async () => {
+  vi.stubEnv("GOOGLE_CLOUD_QUOTA_PROJECT", "environment");
+  try {
+    const client = new OAuth2Client();
+    client.setCredentials({ access_token: "token" });
+    const auth = new GoogleAuth({ authClient: client, projectId: "resource" });
+    expect((await auth.getRequestHeaders()).has("x-goog-user-project")).toBe(false);
+    const { headers } = await auth.authorizeRequest({
+      headers: { "X-Goog-User-Project": "caller" },
+    });
+    expect(headers.get("x-goog-user-project")).toBe("caller");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

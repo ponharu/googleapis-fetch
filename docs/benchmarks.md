@@ -1,6 +1,6 @@
-# Measuring package size and Calendar requests
+# Measuring package size, Calendar requests and Gmail forwarding
 
-CI compares the main commit at the time of the pull request event with the proposed merge of that commit and the PR head. This keeps unrelated changes on main in both builds. The job summary and a single updated PR comment show the exact base and head commits, size deltas and timing deltas. The report is skipped if either commit has changed by the time it is ready. The existing bundle budgets still apply.
+CI compares the main commit at the time of the pull request event with the proposed merge of that commit and the PR head. This keeps unrelated changes on main in both builds. The job summary and a single updated PR comment show the exact base and head commits, changes in size, latency and peak memory. The report is skipped if either commit has changed by the time it is ready. The existing bundle budgets still apply.
 
 ## Choose a bundle
 
@@ -60,12 +60,28 @@ Use two trusted checkouts on the same machine. To reproduce CI, use the main com
 (cd "$HEAD" && node scripts/measure.mjs "$BASE" "$HEAD" results.json)
 ```
 
-Read `results.json` in the head checkout. Each row pairs the two revisions. A larger head value means more bytes or more time per request.
+Read `results.json` in the head checkout. Each row pairs the two revisions. A larger head value means more bytes, more time per request or higher peak memory.
 
 - **Package sizes** measure gzip bytes for each complete public browser ESM entry point, bundled and minified by esbuild targeting ES2022. These sizes exclude declarations, helpers and npm packaging.
 - **Service consumer sizes** compare the three import styles above using the public package exports. A missing baseline means the subpath was unavailable on main.
 - **Calendar consumer sizes** measure gzip bytes for one minified browser ESM function that lists events. Compare the standalone Calendar import with `google.calendar` from the aggregate package within each bundler. Differences between esbuild and Bun can reflect how much unused code they remove and their target defaults.
 - **Calendar consumer latencies** measure the same four consumer bundles in one Node process. Bun and esbuild label the bundlers. Each call creates a client, builds a request and parses ten events from an in-memory Fetch response. The harness checks the request and response before timing. After eight warm-up rounds, the report shows the median of 32 round averages in microseconds per call, with 500 sequential calls per round. The ± value is the median absolute deviation of the round averages, which describes spread around the median. Consumer order rotates and each revision runs first equally often.
+
+## Gmail forwarding
+
+Each revision forwards the same 8 MiB synthetic message through the built Gmail helper and
+client to an in-memory Fetch response. The harness alternates revision order and runs each
+sample in a fresh Node process. It records peak resident memory (RSS) in KiB immediately
+after sending, then checks the attached bytes against the original. The report converts
+the median of three peaks per revision to MiB. On Linux the sample comes from
+`VmHWM` in `/proc/self/status` to exclude memory inherited before exec. Other platforms
+use Node’s `process.resourceUsage().maxRSS`.
+
+This measures the whole process, including Node startup, input construction, MIME encoding
+and JSON serialization. The input and outgoing request still occupy memory. Garbage
+collection and the allocator can change the peak between runs. Treat the difference as
+informational. It cannot isolate helper allocations or predict deployed Worker memory.
+No Google request is sent.
 
 ## Authentication and reuse
 

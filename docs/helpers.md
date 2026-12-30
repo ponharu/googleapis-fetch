@@ -48,10 +48,16 @@ const session = await startResumable(client, { name: "report.pdf" }, blob);
 const file = await resumeUpload(session, blob, { signal });
 ```
 
+To replace content while keeping the file ID, use
+`startResumableUpdate(client, fileId, metadata, blob, uploadRoot?)` from the
+same module. Pass `{}` to leave metadata unchanged. Use the returned session
+with `resumeUpload` as above.
+
 Keep the session URL private. Reuse it with the same blob after an interruption.
 Only pass trusted session URLs. Initialization uses the client's credentials
-and defaults to Google's upload endpoint. Pass a fourth argument to override
-the upload root. Chunk transfers use Fetch directly with the session URL.
+and defaults to Google's upload endpoint. To override the upload root, pass it as
+the fourth argument to `startResumable` or the fifth to `startResumableUpdate`.
+Chunk transfers use Fetch directly with the session URL.
 Pass a custom fetch function in the resume options if needed. Set chunkSize
 in multiples of 256 KiB.
 
@@ -73,11 +79,11 @@ Pass an abort signal to cancel transfers and waits. If an unfinished upload
 stops due to cancellation or retry exhaustion, call `resumeUpload` with the
 same session and blob and a fresh signal. For [HTTP 4xx errors](https://developers.google.com/workspace/drive/api/guides/manage-uploads#errors),
 including an expired session (404) or a rate limit (429), resolve the cause
-and use `startResumable` to start over. These retries apply only to `resumeUpload`.
+and start a new session with the same helper. These retries apply only to `resumeUpload`.
 
 ### Resuming from object storage
 
-Both helpers also accept a `RangeSource`. Supply a nonnegative safe integer
+Both session starters and `resumeUpload` also accept a `RangeSource`. Supply a nonnegative safe integer
 `size` in bytes, an optional MIME `type`, a stable nonempty `version` and an
 async `read(start, end, signal)`. Return `{ bytes, version }` with an
 `ArrayBuffer` covering start (inclusive) through end (exclusive) and the

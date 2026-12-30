@@ -23,6 +23,15 @@ error fields only. The same values are available directly on the error.
 error-first callback as the last argument. Omit the callback to receive a promise. A token
 exchange returns a Fetch `Response` on success. On failure, read OAuth details from the error.
 
+## Quota projects
+
+Set `quotaProjectId` on an OAuth2 or JWT client to send `x-goog-user-project` on API
+requests, including retries. For trusted `authorized_user` and `service_account` JSON,
+`quota_project_id` takes precedence over `GoogleAuth`'s `clientOptions.quotaProjectId`.
+The configured project overrides a matching request header. Without a quota project,
+the request header is preserved. The client does not read the environment or infer a
+quota project from `project_id`.
+
 ## User consent
 
 Create a separate client for each user. Save the verifier and a fresh random state in the user's
@@ -191,6 +200,18 @@ export async function listSharedFiles(env: { SERVICE_ACCOUNT_JSON: string }) {
   return (await drive.files.list({ fields: "files(id,name)" })).data.files;
 }
 ```
+
+For a **fixed service account** reading the same shared files, you can reuse the client
+across requests in one isolate. The [Worker example](../examples/worker-service-account.ts)
+exports a reader with one fixed scope. It replaces the client when the secret changes.
+Use a separate reader per scope and delegated subject. Keep user-specific OAuth credentials
+inside the handler. A new isolate starts with an empty cache. Handle a possible
+[refresh timeout](#credential-lifetimes-in-workers) if a request ends during renewal.
+
+In local workerd, five sequential requests with a valid token lifetime used five token
+exchanges with fresh clients and one with the shared reader. Run `bun run build` and
+`node scripts/runtime.mjs workers` to repeat the comparison with simulated endpoints.
+The test also switches accounts, scopes and subjects to check isolation.
 
 Parsing once converts JSON newline escapes into real line breaks. If the key still
 contains literal `\n`, correct the secret's encoding. Use an unencrypted RSA PKCS#8
