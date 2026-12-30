@@ -61,12 +61,27 @@ export function reply(
   const get = (name: string) => headers.find((h) => h.name?.toLowerCase() === name)?.value;
   const id = get("message-id");
   if (!id || !original.threadId) throw new TypeError("Reply requires Message-ID and threadId");
-  const references = [get("references"), id].filter(Boolean).join(" ");
+  const previous = get("in-reply-to") ?? "";
+  let references = get("references") ?? "";
+  if (/^[ \t]*$/.test(references) && /^[ \t]*<[^<>\s\0]+>[ \t]*$/.test(previous))
+    references = previous;
   const raw = encodeMessage({ ...mail, subject: get("subject") ?? "" }, [
-    header("In-Reply-To", id),
-    header("References", references),
+    threadHeader("In-Reply-To", id),
+    threadHeader("References", references + " " + id),
   ]);
   return client.users.messages.send({ userId, requestBody: { threadId: original.threadId, raw } });
+}
+
+function threadHeader(name: string, value: string) {
+  header(name, value);
+  const lines = [name + ":"];
+  for (const id of value.trim().split(/(?<=>)[ \t]*(?=<)/)) {
+    if (id.length > 997) throw new TypeError("Invalid " + name + " header");
+    const last = lines.length - 1;
+    if (lines[last].length + 1 + id.length > 78) lines.push(" " + id);
+    else lines[last] += " " + id;
+  }
+  return lines.join("\r\n");
 }
 
 /** Attach the unmodified original from messages.get({format:"raw"}). */
