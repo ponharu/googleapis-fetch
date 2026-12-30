@@ -16,11 +16,15 @@ const services = readdirSync("discovery/generated")
       reference: `node_modules/googleapis/build/src/apis/${name}/${version}.d.ts`,
     };
   });
-const program = ts.createProgram([aggregate, ...services.map((s) => s.reference)], {
+const consumer = "fixtures/nested-inputs.ts";
+const program = ts.createProgram([consumer, aggregate, ...services.map((s) => s.reference)], {
   module: ts.ModuleKind.NodeNext,
   strict: true,
   types: [],
 });
+const diagnostics = program.getSemanticDiagnostics(program.getSourceFile(consumer));
+if (diagnostics.length)
+  throw new Error(ts.formatDiagnostics(diagnostics, ts.createCompilerHost({})));
 const checker = program.getTypeChecker();
 const printer = ts.createPrinter({ removeComments: true });
 const rows = [];

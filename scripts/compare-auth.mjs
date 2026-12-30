@@ -9,6 +9,7 @@ assert.deepEqual(reference, {
   sameOptions: true,
   authorization: "Bearer current",
   trace: "keep",
+  quotaProject: "billing",
   requestAuthorization: "Bearer current",
   files: [{ id: "example" }],
 });
@@ -18,7 +19,10 @@ const server = createServer(async (request, response) => {
   request.resume();
   const token = request.url === "/token";
   const renewed = request.headers.authorization === "Bearer renewed";
-  calls.push(token ? "refresh" : renewed ? "new" : "initial");
+  calls.push([
+    token ? "refresh" : renewed ? "new" : "initial",
+    request.headers["x-goog-user-project"],
+  ]);
   response.writeHead(token || renewed ? 200 : status, { "content-type": "application/json" });
   response.end(
     JSON.stringify(token ? { access_token: "renewed", expires_in: 3600 } : { items: [] }),
@@ -35,7 +39,13 @@ try {
       const reference = await exercise(official, mode);
       assert.deepEqual(
         reference.calls,
-        mode === "missing-expiry" ? ["initial", "refresh", "new"] : ["initial"],
+        mode === "missing-expiry"
+          ? [
+              ["initial", "billing"],
+              ["refresh", undefined],
+              ["new", "billing"],
+            ]
+          : [["initial", "billing"]],
       );
       assert.equal(reference.resolved, mode !== "known-expiry");
       assert.deepEqual(await exercise(candidate, mode), reference);
@@ -51,8 +61,16 @@ async function exercise(google, mode) {
   const tokenUrl = rootUrl + "token";
   const auth =
     google === official
-      ? new google.auth.OAuth2({ clientId: "example", endpoints: { oauth2TokenUrl: tokenUrl } })
-      : new google.auth.OAuth2({ clientId: "example", fetch: (_, init) => fetch(tokenUrl, init) });
+      ? new google.auth.OAuth2({
+          clientId: "example",
+          quotaProjectId: "billing",
+          endpoints: { oauth2TokenUrl: tokenUrl },
+        })
+      : new google.auth.OAuth2({
+          clientId: "example",
+          quotaProjectId: "billing",
+          fetch: (_, init) => fetch(tokenUrl, init),
+        });
   auth.setCredentials({
     access_token: "initial",
     refresh_token: "synthetic",
@@ -85,18 +103,22 @@ async function authenticatedFiles(google) {
   };
   const authClient = new google.auth.OAuth2(
     google === official
-      ? { transporterOptions: { fetchImplementation: transport } }
-      : { fetch: transport },
+      ? { quotaProjectId: "billing", transporterOptions: { fetchImplementation: transport } }
+      : { quotaProjectId: "billing", fetch: transport },
   );
   authClient.setCredentials({ access_token: "current" });
   const auth = new google.auth.GoogleAuth({ authClient });
   const url = new URL("https://www.googleapis.com/drive/v3/files");
-  const options = { url, headers: { Authorization: "stale", trace: "keep" } };
+  const options = {
+    url,
+    headers: { Authorization: "stale", "X-Goog-User-Project": "stale", trace: "keep" },
+  };
   const result = await auth.authorizeRequest(options);
   const { data } = await auth.request({ url });
   return {
     sameOptions: result === options,
     authorization: result.headers.get("authorization"),
+    quotaProject: result.headers.get("x-goog-user-project"),
     trace: result.headers.get("trace"),
     requestAuthorization,
     files: data.files,

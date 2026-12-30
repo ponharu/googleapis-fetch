@@ -109,26 +109,31 @@ export interface Method<
 
 // Only calls that rule out alt=media can assume the Discovery metadata schema.
 type DownloadCalls<P, T> = (unknown extends T ? unknown : StrictCalls<P & { alt?: "json" }, T>) &
-  MediaCalls<P>;
+  OptionCalls<P, unknown>;
 
-type MediaResult<O> = O extends { responseType: infer R } ? Result<unknown, R> : unknown;
+type ResponseData<T, O> = O extends RequestOptions
+  ? "responseType" extends keyof O
+    ? Result<T, O["responseType"]>
+    : T
+  : T;
 
-interface MediaCalls<P> {
-  (params: MethodParams<P>, callback: BodyResponseCallback<unknown>): void;
+interface OptionCalls<P, T> {
+  (params: MethodParams<P>, callback: BodyResponseCallback<T>): void;
   <O extends RequestOptions | undefined = undefined>(
     params: MethodParams<P>,
     options?: O,
-  ): Promise<ApiResponse<MediaResult<O>>>;
+  ): Promise<ApiResponse<ResponseData<T, O>>>;
   <O extends RequestOptions>(
     params: MethodParams<P>,
     options: O,
-    callback: BodyResponseCallback<MediaResult<O>>,
+    callback: BodyResponseCallback<ResponseData<T, O>>,
   ): void;
 }
 
-// Give inline callbacks a contextual type without changing the default overload order.
-type StrictCalls<P, T> = ((params: MethodParams<P>, callback: BodyResponseCallback<T>) => void) &
-  Calls<P, T>;
+interface StrictCalls<P, T> extends OptionCalls<P, T> {
+  (...args: {} extends P ? [] : never): Promise<ApiResponse<T>>;
+  (...args: {} extends P ? [callback: BodyResponseCallback<T>] : never): void;
+}
 
 interface Calls<P, T> {
   <R extends RequestOptions["responseType"] = "json">(
