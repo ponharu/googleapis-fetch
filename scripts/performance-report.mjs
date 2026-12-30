@@ -42,6 +42,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       focused: data.focused,
       latencies: data.latencies,
       profiles: data.profiles,
+      forwarding: data.forwarding,
     };
     console.log(render(report));
     writeFileSync("report.json", JSON.stringify(report));
@@ -117,6 +118,7 @@ export function render(report) {
     "",
     "Latency shows the median ± median absolute deviation of round averages for synthetic requests in Node.js. Lower is better. Timing varies between runs and does not block merging.",
     "",
+    ...forwardTable(report.forwarding),
     ...profileTables(report.profiles),
     "### Service consumers (esbuild, minified browser ESM)",
     "| Import | Main gzip | PR gzip | Change |",
@@ -135,6 +137,23 @@ export function render(report) {
     "",
     "[Methodology](https://github.com/ponharu/googleapis-fetch/blob/main/docs/benchmarks.md)",
   ].join("\n");
+}
+
+function forwardTable({ base, head }) {
+  for (const value of [base, head]) {
+    assert.ok(Number.isSafeInteger(value) && value > 0 && value < 1e9);
+  }
+  const mib = (value) => (value / 1024).toFixed(1) + " MiB";
+  const sign = head > base ? "+" : "";
+  return [
+    "### Gmail forwarding (Node.js)",
+    "| Original | Main peak RSS | PR peak RSS | Change |",
+    "| --- | ---: | ---: | ---: |",
+    `| 8 MiB | ${mib(base)} | ${mib(head)} | ${sign}${mib(head - base)} (${sign}${((head / base - 1) * 100).toFixed(1)}%) |`,
+    "",
+    "Median peak resident memory across three fresh processes per revision with in-memory Fetch. Includes Node and the synthetic message. This varies with garbage collection and does not predict deployed Worker memory.",
+    "",
+  ];
 }
 
 function profileTables({ sizes, latencies, workers }) {

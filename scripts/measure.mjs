@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { calls, events, respond, runBatch } from "./measure-batch.mjs";
@@ -92,7 +92,22 @@ async function measure(roots, directory) {
   }
   const latencies = await time(tasks, 32);
   const profiles = await measureProfiles(roots, directory);
-  return { sizes, latencies, focused, profiles };
+  return { sizes, latencies, focused, profiles, forwarding: measureForward(roots) };
+}
+
+export function measureForward(roots) {
+  const script = fileURLToPath(new URL("./measure-forward.mjs", import.meta.url));
+  const samples = { base: [], head: [] };
+  for (let round = 0; round < 3; round++) {
+    for (const side of round % 2 ? ["head", "base"] : ["base", "head"]) {
+      const peak = Number(
+        execFileSync(process.execPath, [script, roots[side]], { encoding: "utf8" }),
+      );
+      assert.ok(Number.isSafeInteger(peak) && peak > 0);
+      samples[side].push(peak);
+    }
+  }
+  return { base: median(samples.base), head: median(samples.head) };
 }
 
 async function measureProfiles(roots, directory) {
