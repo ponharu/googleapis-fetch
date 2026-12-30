@@ -111,7 +111,7 @@ For the standalone client, see the [Calendar example](../README.md#read-a-calend
 | Node.js HTTP agent or transport interceptors      | Pass a custom `fetch(url, init)` function to the service. Check proxy and timeout behavior separately.                                                          |
 | Node.js streams                                   | Uploads accept Web streams or async iterables of bytes or strings. A download with `responseType: "stream"` returns a Web `ReadableStream` or `null` in `data`. |
 | Response headers and HTTP error classes           | Read headers with `headers.get(name)`. Check HTTP status and response data instead of relying on a Gaxios class identity.                                       |
-| Application retries                               | Review bodyless GET and HEAD retries. Set `retry: false` if another layer owns retries.                                                                         |
+| Application retries                               | Review [failure behavior](failures.md) and narrow GET and HEAD retries with `retryConfig.httpMethodsToRetry`. Set `retry: false` if another layer owns retries. |
 
 ### Call a JSON API without a generated client
 

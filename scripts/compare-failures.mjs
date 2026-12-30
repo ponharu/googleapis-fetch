@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import manifest from "googleapis/package.json" with { type: "json" };
 import { google as official } from "googleapis";
 import { google as candidate } from "../packages/googleapis-fetch/dist/index.js";
 
@@ -20,7 +21,9 @@ for (const status of [408, 429, 501, 404, 200, 304]) await compare("GET", status
 await compare("DELETE", 204);
 
 console.log(rows.map((row) => "| " + row.join(" | ") + " |").join("\n"));
-const expected = readFileSync(new URL("../docs/failures.md", import.meta.url), "utf8")
+const guide = readFileSync(new URL("../docs/failures.md", import.meta.url), "utf8");
+assert.ok(guide.includes("`googleapis` " + manifest.version), "Update the comparison version");
+const expected = guide
   .split("\n")
   .filter((line) => /^\|\s*(GET|POST|PUT|DELETE)\s*\|/.test(line))
   .map((line) =>
