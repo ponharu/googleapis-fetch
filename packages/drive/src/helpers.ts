@@ -72,6 +72,7 @@ export async function resumeUpload(
   let probe = body.size > 0;
   let stalls = 0;
   for (;;) {
+    signal?.throwIfAborted();
     const end = Math.min(body.size, offset + chunkSize);
     const range =
       probe || !body.size
@@ -88,18 +89,18 @@ export async function resumeUpload(
       });
     } catch (error) {
       signal?.throwIfAborted();
-      if (probe || ++stalls > 3) throw error;
+      await waitForRetry(stalls++, error, signal);
       probe = true;
       continue;
     }
     if (response.ok) return (await response.json()) as Metadata;
     await response.body?.cancel();
     if (response.status !== 308) {
-      if (response.status >= 500 && !probe && ++stalls <= 3) {
-        probe = true;
-        continue;
-      }
-      throw new Error("Resumable upload failed with HTTP " + response.status);
+      const error = new Error("Resumable upload failed with HTTP " + response.status);
+      if (response.status < 500) throw error;
+      await waitForRetry(stalls++, error, signal, response.headers.get("retry-after"));
+      probe = true;
+      continue;
     }
     const ack = response.headers.get("range");
     const match = ack === null ? null : /^bytes=0-(\d+)$/i.exec(ack);
@@ -107,8 +108,39 @@ export async function resumeUpload(
     if ((ack !== null && !match) || next < offset || next >= body.size || (!probe && next > end))
       throw new Error("Invalid upload acknowledgement");
     if (next > offset) stalls = 0;
-    else if (!probe && ++stalls > 3) throw new Error("Upload made no progress");
+    else if (!probe) await waitForRetry(stalls++, new Error("Upload made no progress"), signal);
     offset = next;
     probe = false;
   }
+}
+
+async function waitForRetry(
+  attempt: number,
+  error: unknown,
+  signal?: AbortSignal,
+  retryAfter?: string | null,
+) {
+  signal?.throwIfAborted();
+  if (attempt >= 3) throw error;
+  let delay = 100 * 2 ** attempt;
+  if (retryAfter) {
+    if (/^\d+$/.test(retryAfter)) delay = Number(retryAfter) * 1000;
+    else {
+      const date = Date.parse(retryAfter);
+      if (Number.isFinite(date)) delay = Math.max(0, date - Date.now());
+    }
+  }
+  if (delay > 60_000) throw error;
+  if (!delay) return;
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, delay);
+    function onAbort() {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    }
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
 }
