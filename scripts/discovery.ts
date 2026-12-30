@@ -348,7 +348,13 @@ export class GoogleApis {
 
   constructor(private defaults: ClientOptions = {}) {}
 
-  options(options: ClientOptions) {
+  getSupportedAPIs(): Record<string, string[]> {
+    return {
+${services.map((name) => `      ${name}: ["${versions[name]}"],`).join("\n")}
+    };
+  }
+
+  options(options: ClientOptions = {}) {
     this.defaults = options;
   }
 
@@ -371,6 +377,6 @@ export class GoogleApis {
 ${services.map((name) => `  readonly ${name}: typeof ${name} = (input) => new ${name}_${versions[name]}.${capitalize(name)}(this.configure("${versions[name]}", input));`).join("\n")}
 }
 
-export const google = new GoogleApis();
+export const google = /* @__PURE__ */ new GoogleApis();
 `;
 }

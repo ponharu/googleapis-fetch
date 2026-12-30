@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { build } from "esbuild";
+import { resolve } from "node:path";
+import { build, type Plugin } from "esbuild";
 import {
   cpSync,
   readdirSync,
@@ -9,7 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { manifest, packages } from "./packages.js";
+import { manifest, packages, services, subpaths } from "./packages.js";
 import { spawnSync } from "node:child_process";
 
 const write = process.argv.includes("--manifests");
@@ -57,16 +58,27 @@ for (const name of packages) {
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(dist);
   const included = new Set<string>();
+  const inputs = Object.fromEntries(parts.map((part) => [part, `${dir}/src/${part}.ts`]));
+  if (name === "googleapis-fetch") {
+    for (const service of [...services, "core", "auth"])
+      inputs[service] = `packages/${service}/src/index.ts`;
+    for (const service of subpaths) inputs[service] = `${dir}/src/${service}.generated.ts`;
+    inputs.params = "packages/core/src/params.ts";
+    inputs.request = "packages/core/src/request.ts";
+    inputs.response = "packages/core/src/response.ts";
+  }
   for (const format of ["esm", "cjs"] as const) {
+    const extension = format === "esm" ? ".js" : ".cjs";
     const result = await build({
-      entryPoints: parts.map((part) => `${dir}/src/${part}.ts`),
+      entryPoints: inputs,
+      plugins: name === "googleapis-fetch" ? [sharedModules(inputs, extension)] : [],
       outdir: dist,
       bundle: true,
       format,
       platform: "neutral",
       target: "es2022",
       metafile: true,
-      outExtension: { ".js": format === "esm" ? ".js" : ".cjs" },
+      outExtension: { ".js": extension },
     });
     for (const path of Object.keys(result.metafile.inputs)) {
       if (!path.startsWith("packages/")) throw Error(`Unexpected bundled input: ${path}`);
@@ -81,6 +93,22 @@ for (const name of packages) {
 }
 function entries(name: string) {
   return existsSync(`packages/${name}/src/helpers.ts`) ? ["index", "helpers"] : ["index"];
+}
+
+// Keep each service independently removable and share constructors across entry points.
+function sharedModules(inputs: Record<string, string>, extension: string): Plugin {
+  const outputs = new Map(
+    Object.entries(inputs).map(([name, path]) => [resolve(path), "./" + name + extension]),
+  );
+  return {
+    name: "shared-modules",
+    setup(build) {
+      build.onResolve({ filter: /\.js$/ }, ({ resolveDir, path }) => {
+        const output = outputs.get(resolve(resolveDir, path.replace(/\.js$/, ".ts")));
+        if (output) return { path: output, external: true };
+      });
+    },
+  };
 }
 
 // Node16 resolves the declaration graph in the same module mode as its entry point.

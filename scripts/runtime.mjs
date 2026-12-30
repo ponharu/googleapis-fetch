@@ -23,6 +23,10 @@ if (runtime === "workers") {
     compatibilityFlags: [],
     async outboundService(request) {
       requests.push(request.url);
+      if (request.url === "https://www.googleapis.com/oauth2/v3/certs") {
+        assert.equal(request.method, "GET");
+        return Response.redirect("https://example.org/redirect", 307);
+      }
       assert.equal(request.method, "POST");
       const code = new URLSearchParams(await request.text()).get("code");
       if (code === "redirect") return Response.redirect("https://example.org/redirect", 307);
@@ -34,7 +38,10 @@ if (runtime === "workers") {
     const response = await mf.dispatchFetch("https://example.org/");
     if (!response.ok) throw Error(await response.text());
     assert.equal(await response.text(), "ok");
-    assert.deepEqual(requests, Array(2).fill("https://oauth2.googleapis.com/token"));
+    assert.deepEqual(requests, [
+      ...Array(2).fill("https://oauth2.googleapis.com/token"),
+      "https://www.googleapis.com/oauth2/v3/certs",
+    ]);
   } finally {
     await mf.dispose();
   }
@@ -43,6 +50,7 @@ if (runtime === "workers") {
     const entry = "packages/" + name + "/dist/index.js";
     const out = await build({
       entryPoints: [entry],
+      metafile: true,
       write: false,
       platform: "browser",
       bundle: true,
@@ -53,10 +61,11 @@ if (runtime === "workers") {
     const size = gzipSync(out.outputFiles[0].contents).length;
     console.log(name, size, "gzip bytes");
     assert.ok(size < (name === "calendar" ? 30 : 100) * 1024);
-    assert.doesNotMatch(
-      readFileSync(entry, "utf8"),
-      /\b(?:require\(|import\s*\(|node:|paginate\()/,
-    );
+    for (const file of Object.keys(out.metafile.inputs))
+      assert.doesNotMatch(
+        readFileSync(file, "utf8"),
+        /\b(?:require\(|import\s*\(|node:|paginate\()/,
+      );
   }
 } else if (["bun", "deno", "node"].includes(runtime)) {
   const code = 'import {check} from "./fixtures/runtime.mjs"; await check()';

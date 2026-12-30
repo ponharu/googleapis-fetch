@@ -4,16 +4,20 @@ CI compares the main commit at the time of the pull request event with the propo
 
 ## Choose a bundle
 
-For a single service with a standalone package, start there. The Calendar consumer imports
-only the Calendar client. The same code using `google.calendar` retains the other service
-factories on the shared `google` object. In the [14-client comparison](https://github.com/ponharu/googleapis-fetch/pull/67#issuecomment-8187551385),
-the standalone Calendar example was about 3.6 kB compressed with either bundler. The aggregate
-example was about 11.1 kB. These are measurements of that revision.
+For one service, start with its standalone package or a factory from a subpath, such as
+`import { classroom } from "googleapis-fetch/classroom"`. For any supported service you can
+also import the versioned namespace, for example `import { classroom_v1 } from "googleapis-fetch"`,
+and call `new classroom_v1.Classroom({ version: "v1" })`. Use `google.classroom("v1")` if you need
+shared defaults from `google.options()`. That object keeps the other factories in the bundle.
 
-The choice of entry point mattered more for size than the difference between esbuild and Bun.
-Neither bundler consistently delivered the lowest latency across both entry points. If you use
-several services, measure your own application with both import styles. Adding the sizes of
-standalone bundles can count shared code more than once.
+The PR report compares all three import styles for Classroom, Drive Activity and OAuth2.
+Each consumer exports constructed clients. Check the “All three” rows when using these services
+together. They measure one bundle so shared request code counts once.
+
+In the [14-client comparison](https://github.com/ponharu/googleapis-fetch/pull/67#issuecomment-8187551385),
+the standalone Calendar example was about 3.6 kB compressed with either esbuild or Bun.
+The aggregate example was about 11.1 kB. These are measurements of that revision.
+Measure your own application because bundlers differ in how they remove unused code.
 
 The comparison below includes client construction. Reuse a service instance for repeated
 requests with the same configuration. Keep per-user credentials isolated and avoid changing
@@ -32,6 +36,7 @@ Use two trusted checkouts on the same machine. To reproduce CI, use the main com
 Read `results.json` in the head checkout. Each row pairs the two revisions. A larger head value means more bytes or more time per request.
 
 - **Package sizes** measure gzip bytes for each complete public browser ESM entry point, bundled and minified by esbuild targeting ES2022. These sizes exclude declarations, helpers and npm packaging.
+- **Service consumer sizes** compare the three import styles above using the public package exports. A missing baseline means the subpath was unavailable on main.
 - **Calendar consumer sizes** measure gzip bytes for one minified browser ESM function that lists events. Compare the standalone Calendar import with `google.calendar` from the aggregate package within each bundler. Differences between esbuild and Bun can reflect how much unused code they remove and their target defaults.
 - **Latencies** measure the same four consumer bundles in one Node process. Bun and esbuild label the bundlers. Each call creates a client, builds a request and parses ten events from an in-memory Fetch response. The harness checks the request and response before timing. After eight warm-up rounds, the report shows the median of 32 round averages in microseconds per call, with 500 sequential calls per round. The ± value is the median absolute deviation of the round averages, which describes spread around the median. Consumer order rotates and each revision runs first equally often.
 

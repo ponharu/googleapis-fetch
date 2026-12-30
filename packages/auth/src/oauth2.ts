@@ -1,3 +1,7 @@
+import { withDeadline } from "./deadline.js";
+import { apiRequest, type GoogleRequestOptions } from "./api-request.js";
+import { GoogleTokenVerifier, type VerifyIdTokenOptions, type LoginTicket } from "./login.js";
+import type { ApiResponse, BodyResponseCallback } from "../../core/src/types.js";
 export interface Credentials {
   access_token?: string | null;
   refresh_token?: string | null;
@@ -73,6 +77,7 @@ export class OAuth2Error extends Error {
 export const tokenEndpoint = "https://oauth2.googleapis.com/token";
 
 export class OAuth2Client {
+  private verifier?: GoogleTokenVerifier;
   private current: Credentials = {};
   private snapshot: Credentials = {};
   private readonly options: OAuth2ClientOptions;
@@ -270,6 +275,34 @@ export class OAuth2Client {
     );
   }
 
+  verifyIdToken(options: VerifyIdTokenOptions): Promise<LoginTicket>;
+  verifyIdToken(
+    options: VerifyIdTokenOptions,
+    callback: (err: Error | null, ticket?: LoginTicket) => void,
+  ): void;
+  verifyIdToken(
+    options: VerifyIdTokenOptions,
+    callback?: (err: Error | null, ticket?: LoginTicket) => void,
+  ) {
+    this.verifier ??= new GoogleTokenVerifier(this.options.fetch ?? globalThis.fetch, this.timeout);
+    const result = this.verifier.verify({
+      ...options,
+      audience: options.audience ?? this.options.clientId,
+    });
+    if (!callback) return result;
+    void result.then((ticket) => callback(null, ticket), callback);
+  }
+
+  request<T = unknown>(options: GoogleRequestOptions): Promise<ApiResponse<T>>;
+  request<T = unknown>(options: GoogleRequestOptions, callback: BodyResponseCallback<T>): void;
+  request<T = unknown>(options: GoogleRequestOptions, callback?: BodyResponseCallback<T>) {
+    const result = apiRequest(this, this.options.fetch ?? globalThis.fetch, options) as Promise<
+      ApiResponse<T>
+    >;
+    if (!callback) return result;
+    void result.then((response) => callback(null, response), callback);
+  }
+
   async getTokenInfo(accessToken: string): Promise<TokenInfo> {
     const { data, res } = await this.post("https://oauth2.googleapis.com/tokeninfo", {
       headers: {
@@ -331,20 +364,7 @@ export class OAuth2Client {
   }
 
   private async post(url: string, init: RequestInit) {
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const deadline = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        const error = new DOMException("Token request timed out", "TimeoutError");
-        reject(error);
-        controller.abort(error);
-      }, this.timeout);
-    });
-    try {
-      return await Promise.race([this.send(url, init, controller.signal), deadline]);
-    } finally {
-      clearTimeout(timer);
-    }
+    return withDeadline(this.timeout, (signal) => this.send(url, init, signal));
   }
 
   private async send(url: string, init: RequestInit, signal: AbortSignal) {

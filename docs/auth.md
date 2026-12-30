@@ -96,3 +96,48 @@ Alternatively use `new google.auth.JWT({ email, key, scopes, subject })`. The ru
 Web Crypto for signing and Fetch for the token exchange. Keep private keys on the server.
 
 File paths, environment or metadata discovery, and external account credentials are unsupported.
+
+## Verify a Google ID token
+
+Use the client ID of the application that accepts the sign-in. Take it from trusted
+configuration. Pass the ID token from the sign-in flow, not an OAuth access token.
+
+```ts
+const client = new google.auth.OAuth2(clientId);
+const ticket = await client.verifyIdToken({ idToken, audience: clientId });
+const subject = ticket.getUserId();
+const claims = ticket.getPayload();
+```
+
+An explicit audience can be a client ID or a list of accepted client IDs. If omitted,
+the configured client ID is required. The verifier checks the RS256 signature with
+[Google signing keys](https://accounts.google.com/.well-known/openid-configuration),
+issuer, subject, audience and timestamps. It rejects expired tokens, allows up to
+five minutes of clock skew on issuance and limits remaining lifetime to less than
+24 hours by default (`maxExpiry` in seconds). Each client caches keys according to
+the response cache lifetime, capped at a day. A missing key can trigger an early
+refresh once a minute. Key requests use `tokenTimeoutMillis`.
+
+Use the subject as the account identifier. Check your own sign-in flow's CSRF
+protection and nonce and enforce any hosted-domain restriction on the verified
+`hd` claim. See [Google's sign-in guide](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
+Keep clients with user credentials scoped to one user. A callback receives
+`(error, ticket)` instead of a returned promise.
+
+## Make an authenticated Google API request
+
+```ts
+const { data } = await client.request<{ files: { id: string }[] }>({
+  url: "https://www.googleapis.com/drive/v3/files",
+  params: { fields: "files(id)" },
+  timeout: 5000,
+});
+```
+
+Configure access credentials on the client first. Use a trusted HTTPS URL on
+a subdomain of `googleapis.com` with the default port. Redirects are not followed.
+The JSON request helper accepts GET, HEAD, POST, PUT, PATCH and DELETE, query
+parameters, headers, a JSON `data` body on writes, signal, timeout, retry settings
+and `validateStatus`. A callback receives `(error, response)`. The response type
+argument describes the expected data without runtime schema validation. Use a
+service client for media, uploads and streaming.

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 
 export const project = "https://github.com/ponharu/googleapis-fetch";
+export const subpaths = ["classroom", "driveactivity", "oauth2"];
 export const services = [
   "calendar",
   "chat",
@@ -41,13 +42,21 @@ export function manifest(name: string, helpers: boolean) {
     exports: {
       ".": entry(name, "index"),
       ...(helpers ? { "./helpers": entry(name, "helpers") } : {}),
+      ...(aggregate
+        ? Object.fromEntries(
+            subpaths.map((service) => [
+              "./" + service,
+              entry(name, service, service + ".generated"),
+            ]),
+          )
+        : {}),
       "./package.json": "./package.json",
     },
     ...(!internal ? { publishConfig: { access: "public" as const } } : {}),
   };
 }
-function entry(name: string, part: string) {
-  const declarations = `./dist/types/${name}/src/${part}`;
+function entry(name: string, part: string, source = part) {
+  const declarations = `./dist/types/${name}/src/${source}`;
   return {
     import: { types: declarations + ".d.ts", default: `./dist/${part}.js` },
     require: { types: declarations + ".d.cts", default: `./dist/${part}.cjs` },

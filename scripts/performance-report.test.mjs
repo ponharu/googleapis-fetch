@@ -1,5 +1,6 @@
 import { it, expect, vi } from "vitest";
 import { publish, render } from "./performance-report.mjs";
+import { serviceConsumers } from "./service-consumers.mjs";
 const consumers = [
   "Calendar standalone (esbuild)",
   "Calendar aggregate (esbuild)",
@@ -18,6 +19,7 @@ const report = {
   merge: "c".repeat(40),
   sizes: [...packages, ...consumers].map(metric),
   latencies: consumers.map(metric),
+  focused: serviceConsumers.map(({ name }) => metric(name)),
 };
 const run = {
   event: "pull_request",
@@ -40,6 +42,14 @@ it("shows base, head and deltas and posts a single comment", async () => {
   expect(text).toContain("100 B | 110 B | +10 B (+10.0%)");
   expect(text).toContain("100.00 ± 1.00 µs | 110.00 ± 2.00 µs | +10.00 µs (+10.0%)");
   expect(api).toHaveBeenLastCalledWith("issues/42/comments", "POST", text);
+});
+it("shows sizes for new imports without inventing a baseline", () => {
+  const focused = report.focused.map((row) =>
+    row.name.endsWith("(subpath)") ? { ...row, base: null } : row,
+  );
+  const text = render({ ...report, focused });
+  expect(text).toContain("All three (subpath) | — | 110 B | —");
+  expect(text).toContain("oauth2 (namespace) | 100 B | 110 B | +10 B (+10.0%)");
 });
 it("updates only the bot report across pages", async () => {
   const comment = { body: render(report), user: { login: "someone" }, id: 7 };
@@ -66,6 +76,8 @@ it.each([
   { number: "1/2" },
   { base: "invalid" },
   { sizes: [] },
+  { focused: [] },
+  { focused: report.focused.map((row) => ({ ...row, base: null })) },
   { latencies: consumers.map(() => metric("@invalid")) },
   { latencies: consumers.map((name) => ({ ...metric(name), base: 0 })) },
   { sizes: report.sizes.map((row) => ({ ...row, head: "@invalid" })) },

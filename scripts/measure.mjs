@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
+import { serviceConsumers } from "./service-consumers.mjs";
 
 const packages = [
   "calendar",
@@ -78,6 +79,22 @@ async function measure(roots, directory) {
       tasks.push({ name, pair });
     }
   }
+  const focused = [];
+  for (const consumer of serviceConsumers) {
+    const row = { name: consumer.name };
+    for (const [side, root] of Object.entries(roots)) {
+      const dir = join(root, "packages/googleapis-fetch");
+      if (side === "base" && consumer.style === "subpath") {
+        const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+        if (consumer.services.some(({ service }) => !pkg.exports["./" + service])) {
+          row.base = null;
+          continue;
+        }
+      }
+      row[side] = gzipSync(await serviceBundle(dir, consumer.contents)).length;
+    }
+    focused.push(row);
+  }
   const calls = 500;
   for (let round = -8; round < 32; round++) {
     for (const task of order(tasks, round + 8)) {
@@ -92,7 +109,12 @@ async function measure(roots, directory) {
     ...Object.fromEntries(pair.map(({ side, samples }) => [side, median(samples)])),
     ...Object.fromEntries(pair.map(({ side, samples }) => [side + "Mad", deviation(samples)])),
   }));
-  return { sizes, latencies };
+  return { sizes, latencies, focused };
+}
+
+export async function serviceBundle(resolveDir, contents) {
+  const result = await build({ ...options, stdin: { resolveDir, contents } });
+  return result.outputFiles[0].contents;
 }
 
 function entry(root, name) {

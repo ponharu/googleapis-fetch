@@ -8,13 +8,19 @@ The [generated compatibility matrix](matrix.md) compares basic requests made by 
 
 Run `node scripts/transfers.mjs` after building to check Drive uploads and downloads against both clients. It sends synthetic binary chunks through a local HTTP server, checks multipart metadata and bytes independently of the random boundary, and verifies the downloaded bytes.
 
+## Public types
+
+The [type comparison](types.md) checks namespace exports, schema fields and operation parameters against the pinned Google client. It separates name coverage, matching annotations and TypeScript assignability. Run `node scripts/compare-types.mjs` after building to check the table and listed differences.
+
 ## Source coverage
 
 Run `bun run test:coverage` for statements, branches, functions and lines in package source. The V8 report includes the shared runtime, authentication and optional helpers. It excludes generated clients, whose route coverage is tracked separately. Open `coverage/index.html` for the per-file report. CI checks minimum coverage of 90% for statements, lines and functions and 80% for branches. These numbers describe unit tests, excluding the separate HTTP comparison scripts.
 
 ## Request defaults and media
 
-Service options set to `undefined` inherit the current `google.options()` defaults. A parameter set to `undefined` inherits the configured value. Explicit values such as `false`, `0` and `""` override defaults. An explicit `key` takes precedence over a string API key supplied through `auth`.
+`google.getSupportedAPIs()` returns a fresh map of generated services to version arrays. Calling `google.options()` clears global defaults even for existing services. Local service options and separate `GoogleApis` instances retain their settings.
+
+Service options set to `undefined` inherit the current global defaults. A parameter set to `undefined` inherits the configured value. Explicit values such as `false`, `0` and `""` override defaults. An explicit `key` takes precedence over a string API key supplied through `auth`.
 
 Pass conditional headers such as `If-Match` in the first argument's `headers` object or in the second argument. Parameter headers take precedence over option headers. Credentials from an authentication client are applied last.
 

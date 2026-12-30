@@ -62,3 +62,28 @@ export async function credentials() {
   const headers = await client.getRequestHeaders();
   return { typed, headers };
 }
+
+export async function readCell(spreadsheetId: string) {
+  const versions: Record<string, string[]> = google.getSupportedAPIs();
+  google.options();
+  if (!versions.sheets?.includes("v4")) return;
+  const { data } = await google.sheets("v4").spreadsheets.values.get({
+    spreadsheetId,
+    range: "Sheet1!A1",
+  });
+  const typed: NotAny<typeof data> = true;
+  const cell: unknown = data.values?.[0]?.[0];
+  return { typed, text: typeof cell === "string" ? cell.trim() : undefined };
+}
+
+export async function googleLogin(client: Auth.OAuth2Client, idToken: string, audience: string) {
+  const options: Auth.VerifyIdTokenOptions = { idToken, audience };
+  const ticket: Auth.LoginTicket = await client.verifyIdToken(options);
+  const payload: Auth.TokenPayload | undefined = ticket.getPayload();
+  const subject: string | null = ticket.getUserId();
+  const result = await client.request<{ id: string }>({
+    url: "https://www.googleapis.com/oauth2/v2/userinfo",
+  });
+  const typed: NotAny<typeof result.data> = true;
+  return { subject, payload, typed, id: result.data.id };
+}

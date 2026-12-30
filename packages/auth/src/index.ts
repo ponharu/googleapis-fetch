@@ -123,3 +123,5 @@ export const auth = {
     return new GoogleAuth(options).getClient();
   },
 };
+export { LoginTicket, type VerifyIdTokenOptions, type TokenPayload } from "./login.js";
+export type { GoogleRequestOptions } from "./api-request.js";

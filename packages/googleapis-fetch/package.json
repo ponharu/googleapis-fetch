@@ -29,6 +29,36 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./classroom": {
+      "import": {
+        "types": "./dist/types/googleapis-fetch/src/classroom.generated.d.ts",
+        "default": "./dist/classroom.js"
+      },
+      "require": {
+        "types": "./dist/types/googleapis-fetch/src/classroom.generated.d.cts",
+        "default": "./dist/classroom.cjs"
+      }
+    },
+    "./driveactivity": {
+      "import": {
+        "types": "./dist/types/googleapis-fetch/src/driveactivity.generated.d.ts",
+        "default": "./dist/driveactivity.js"
+      },
+      "require": {
+        "types": "./dist/types/googleapis-fetch/src/driveactivity.generated.d.cts",
+        "default": "./dist/driveactivity.cjs"
+      }
+    },
+    "./oauth2": {
+      "import": {
+        "types": "./dist/types/googleapis-fetch/src/oauth2.generated.d.ts",
+        "default": "./dist/oauth2.js"
+      },
+      "require": {
+        "types": "./dist/types/googleapis-fetch/src/oauth2.generated.d.cts",
+        "default": "./dist/oauth2.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

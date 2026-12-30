@@ -33,6 +33,7 @@ export async function check() {
 export default {
   async fetch() {
     await checkTokenExchange();
+    await checkKeyRedirect();
     await checkMultipart();
     return new Response(await check());
   },
@@ -51,6 +52,18 @@ async function checkTokenExchange() {
   throw Error("Accepted a token endpoint redirect");
 }
 
+async function checkKeyRedirect() {
+  const client = new google.auth.OAuth2("fixture");
+  const header = btoa(JSON.stringify({ alg: "RS256", kid: "fixture" })).replace(/=+$/, "");
+  try {
+    await client.verifyIdToken({ idToken: header + ".e30.AA" });
+  } catch (error) {
+    if (error.message === "Unable to fetch Google signing keys") return;
+    throw error;
+  }
+  throw Error("Accepted a signing key redirect");
+}
+
 async function signedClient() {
   const pair = await crypto.subtle.generateKey(
     {
@@ -62,6 +75,7 @@ async function signedClient() {
     true,
     ["sign", "verify"],
   );
+  await checkLogin(pair);
   const der = await crypto.subtle.exportKey("pkcs8", pair.privateKey);
   const key = btoa(String.fromCharCode(...new Uint8Array(der)));
   return new google.auth.JWT({
@@ -224,4 +238,42 @@ async function checkBufferedRead() {
     throw error;
   }
   throw Error("Expected a cancelled read");
+}
+
+async function checkLogin(pair) {
+  const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  const encoder = new TextEncoder();
+  const encode = (bytes) =>
+    btoa(String.fromCharCode(...bytes))
+      .replaceAll("+", "-")
+      .replaceAll("/", "_")
+      .replace(/=+$/, "");
+  const json = (data) => encode(encoder.encode(JSON.stringify(data)));
+  const iat = Math.floor(Date.now() / 1000);
+  const input =
+    json({ alg: "RS256", kid: "fixture" }) +
+    "." +
+    json({ iat, exp: iat + 600, iss: "accounts.google.com", sub: "fixture", aud: "example" });
+  const signature = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    pair.privateKey,
+    encoder.encode(input),
+  );
+  const client = new google.auth.OAuth2({
+    clientId: "example",
+    fetch: async (target, init) => {
+      if (target === "https://www.googleapis.com/oauth2/v3/certs")
+        return Response.json({ keys: [{ ...jwk, kid: "fixture", use: "sig", alg: "RS256" }] });
+      if (init.redirect !== "manual" || init.headers.get("authorization") !== "Bearer synthetic")
+        throw Error("Unexpected request");
+      return Response.json({ id: "fixture" });
+    },
+  });
+  const ticket = await client.verifyIdToken({
+    idToken: input + "." + encode(new Uint8Array(signature)),
+  });
+  client.setCredentials({ access_token: "synthetic" });
+  const result = await client.request({ url: "https://www.googleapis.com/oauth2/v2/userinfo" });
+  if (ticket.getUserId() !== "fixture" || result.data.id !== "fixture")
+    throw Error("Login check failed");
 }
