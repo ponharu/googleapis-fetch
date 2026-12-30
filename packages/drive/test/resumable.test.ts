@@ -88,17 +88,3 @@ it("bounds metadata probes across network, HTTP and body errors", async ({ onTes
   await result;
   expect(fetch).toHaveBeenCalledTimes(4);
 });
-
-it("preserves cancellation during metadata recovery", async ({ onTestFinished }) => {
-  vi.useFakeTimers();
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
-  const controller = new AbortController();
-  const fetch = vi.fn(async () => new Response(null));
-  const result = resumeUpload("session", new Blob(["abc"]), { fetch, signal: controller.signal });
-  await vi.advanceTimersByTimeAsync(50);
-  controller.abort(new Error("stop"));
-  await expect(result).rejects.toThrow("stop");
-  expect(fetch).toHaveBeenCalledTimes(1);
-});

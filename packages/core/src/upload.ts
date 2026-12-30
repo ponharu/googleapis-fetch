@@ -85,13 +85,24 @@ function normalizeBody(body: MediaUpload["body"]) {
     return body;
   const iterator = body[Symbol.asyncIterator]();
   const encoder = new TextEncoder();
+  let pending = "";
   return new ReadableStream<Uint8Array>({
     async pull(controller) {
       const { value, done } = await iterator.next();
-      if (done) controller.close();
-      else if (typeof value === "string") controller.enqueue(encoder.encode(value));
-      else if (value instanceof Uint8Array) controller.enqueue(value);
-      else {
+      if (done) {
+        if (pending) controller.enqueue(encoder.encode(pending));
+        controller.close();
+      } else if (typeof value === "string") {
+        const text = pending + value;
+        pending = /[\uD800-\uDBFF]$/.test(text) ? text.slice(-1) : "";
+        controller.enqueue(encoder.encode(pending ? text.slice(0, -1) : text));
+      } else if (value instanceof Uint8Array) {
+        if (pending && value.byteLength) {
+          controller.enqueue(encoder.encode(pending));
+          pending = "";
+        }
+        controller.enqueue(value);
+      } else {
         await iterator.return?.();
         throw new TypeError("Expected bytes or text from media stream");
       }

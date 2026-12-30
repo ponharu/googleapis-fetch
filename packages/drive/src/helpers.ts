@@ -157,6 +157,7 @@ export async function resumeUpload(
         signal?.throwIfAborted();
         return metadata;
       } catch (error) {
+        signal?.throwIfAborted();
         if (!confirmed) stalls = 0;
         confirmed = new UploadMetadataError(error);
         await waitForRetry(stalls++, confirmed, signal, response.headers.get("retry-after"));
@@ -164,12 +165,7 @@ export async function resumeUpload(
         continue;
       }
     }
-    try {
-      await response.body?.cancel();
-    } catch (error) {
-      signal?.throwIfAborted();
-      throw confirmed ?? error;
-    }
+    await response.body?.cancel().catch(() => undefined);
     signal?.throwIfAborted();
     if (confirmed || response.status !== 308) {
       const error = confirmed ?? new Error("Resumable upload failed with HTTP " + response.status);
