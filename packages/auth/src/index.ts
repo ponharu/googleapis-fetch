@@ -1,3 +1,4 @@
+import type { GoogleRequestOptions } from "./api-request.js";
 import { JWT, type JWTOptions } from "./jwt.js";
 import { OAuth2Client } from "./oauth2.js";
 export { JWT, type JWTOptions } from "./jwt.js";
@@ -51,6 +52,18 @@ export class GoogleAuth {
   private client?: OAuth2Client;
 
   constructor(private readonly options: GoogleAuthOptions = {}) {}
+
+  async request<T = unknown>(options: GoogleRequestOptions) {
+    return (await this.getClient()).request<T>(options);
+  }
+
+  async authorizeRequest(options: { url?: string | URL; headers?: HeadersInit } = {}) {
+    const credentials = await this.getRequestHeaders(options.url);
+    const headers =
+      options.headers instanceof Headers ? options.headers : new Headers(options.headers);
+    credentials.forEach((value, name) => headers.set(name, value));
+    return Object.assign(options, { headers });
+  }
 
   async getRequestHeaders(url?: string | URL) {
     return (await this.getClient()).getRequestHeaders(url);

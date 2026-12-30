@@ -4,6 +4,16 @@ import { createServer } from "node:http";
 import { google as official } from "googleapis";
 import { google as candidate } from "../packages/googleapis-fetch/dist/index.js";
 
+const reference = await authenticatedFiles(official);
+assert.deepEqual(reference, {
+  sameOptions: true,
+  authorization: "Bearer current",
+  trace: "keep",
+  requestAuthorization: "Bearer current",
+  files: [{ id: "example" }],
+});
+assert.deepEqual(await authenticatedFiles(candidate), reference);
+
 const server = createServer(async (request, response) => {
   request.resume();
   const token = request.url === "/token";
@@ -65,4 +75,30 @@ async function exercise(google, mode) {
       calls: calls.splice(0),
     };
   }
+}
+
+async function authenticatedFiles(google) {
+  let requestAuthorization;
+  const transport = async (_, options) => {
+    requestAuthorization = new Headers(options.headers).get("authorization");
+    return Response.json({ files: [{ id: "example" }] });
+  };
+  const authClient = new google.auth.OAuth2(
+    google === official
+      ? { transporterOptions: { fetchImplementation: transport } }
+      : { fetch: transport },
+  );
+  authClient.setCredentials({ access_token: "current" });
+  const auth = new google.auth.GoogleAuth({ authClient });
+  const url = new URL("https://www.googleapis.com/drive/v3/files");
+  const options = { url, headers: { Authorization: "stale", trace: "keep" } };
+  const result = await auth.authorizeRequest(options);
+  const { data } = await auth.request({ url });
+  return {
+    sameOptions: result === options,
+    authorization: result.headers.get("authorization"),
+    trace: result.headers.get("trace"),
+    requestAuthorization,
+    files: data.files,
+  };
 }
