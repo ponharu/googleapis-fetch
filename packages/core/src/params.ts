@@ -45,7 +45,7 @@ function mergeValue(previous: unknown, value: unknown, media = false): unknown {
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== "object") return false;
   const prototype = Object.getPrototypeOf(value);
-  return prototype === null || prototype === Object.prototype;
+  return prototype === null || Object.getPrototypeOf(prototype) === null;
 }
 
 export function isHeaderBag(value: unknown): value is HeadersInit {

@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
@@ -118,7 +119,10 @@ async function exercise(google) {
     },
   });
   const inserted = await eventsClient.events.insert(
-    { calendarId: "primary", requestBody: { summary: "Meeting", attendees: [{ optional: true }] } },
+    {
+      calendarId: "primary",
+      requestBody: runInNewContext('({ summary: "Meeting", attendees: [{ optional: true }] })'),
+    },
     { rootUrl },
   );
   results.push(inserted.data);
