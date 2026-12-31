@@ -66,6 +66,49 @@ through `params`. Use the original client for calls that rely on those defaults 
 that expect the default service type. At runtime the client still checks for missing or null parameters after merging defaults. Validate dynamic
 input and request bodies separately. Google enforces service-specific constraints.
 
+## Narrow responses by status
+
+Import `withResponseStatus` from the same package as the service.
+Pass the original service or resource to `withResponseStatus(client)` before applying
+any `StrictClient` annotation. The helper returns the same instance with status-aware
+promise and callback types as `StrictClient<typeof client, "required", "status">`.
+Pass `"enums"` as the second argument to check enum values too.
+
+```ts
+import { google, withResponseStatus } from "googleapis-fetch";
+
+const calendar = withResponseStatus(google.calendar("v3"));
+const params = { calendarId: "primary", eventId: "event" };
+const result = await calendar.events.get(params);
+if (result.status === 304) {
+  // Use the cached event. result.data is "".
+} else if (result.status === 200 && result.data) {
+  console.log(result.data.summary);
+}
+
+calendar.events.get(params, { validateStatus: () => true }, (error, response) => {
+  if (response?.status === 404) console.log(response.data); // unknown
+});
+```
+
+For default and JSON reads, 204 and 205 return `undefined`, and 304 returns `""`.
+For other 2xx responses, a missing body returns `undefined`. An empty text stream or
+an empty stream without a content type returns `""` by default, even for methods
+with no declared response. Use `responseType: "json"` to read these as `undefined`.
+
+The client normally rejects statuses outside 2xx and 304. A request, client or global
+`validateStatus` can admit them, so their data stays `unknown` even when the call
+omits the validator. Check the status before using schema fields.
+
+Explicit text, stream, Blob and ArrayBuffer reads keep their requested representation
+even for accepted errors. On 204, 205 and 304 they return an empty string, `null`,
+an empty Blob or an empty ArrayBuffer, respectively. The download rules above still apply.
+
+This view only changes static checks. It assumes successful metadata responses use
+the documented JSON format and cannot see inherited `alt` settings. A custom endpoint
+returning `application/octet-stream` can produce a Blob even for a zero-length stream.
+Set an explicit response type for binary data and validate untrusted payloads at runtime.
+
 ## Check parameter values
 
 Use `StrictClient<T, "enums">` to check required parameters and the values listed in

@@ -5,10 +5,19 @@ import type {
   RequestOptions,
   ResourceConfig,
   ServiceConfig,
+  StrictClient,
 } from "./types.js";
 
 export * from "./types.js";
 export { ApiError } from "./response.js";
+
+/** Return the same service with status-aware response types. */
+export function withResponseStatus<
+  T extends object,
+  Mode extends "required" | "enums" = "required",
+>(client: T, _mode?: Mode): StrictClient<T, Mode, "status"> {
+  return client as StrictClient<T, Mode, "status">;
+}
 
 export interface APIRequestContext {
   readonly _options: ClientOptions;

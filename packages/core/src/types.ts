@@ -91,13 +91,21 @@ type MethodParams<P> = {} extends P ? P | undefined : P;
 
 declare const strictMethod: unique symbol;
 
-/** Require Discovery parameters and optionally check their enum values. */
-export type StrictClient<T, Mode extends "required" | "enums" = "required"> = {
+type ResponseMode = "default" | "status";
+
+/** Require Discovery parameters and optionally check enum values and response statuses. */
+export type StrictClient<
+  T,
+  Mode extends "required" | "enums" = "required",
+  View extends ResponseMode = "default",
+> = {
   [K in keyof T]: K extends "context"
     ? T[K]
-    : T[K] extends { readonly [strictMethod]?: infer M extends Record<Mode, unknown> }
-      ? M[Mode]
-      : StrictClient<T[K], Mode>;
+    : T[K] extends {
+          readonly [strictMethod]?: infer M extends Record<Mode, Record<View, unknown>>;
+        }
+      ? M[Mode][View]
+      : StrictClient<T[K], Mode, View>;
 };
 
 export interface Method<
@@ -113,36 +121,67 @@ export interface Method<
   };
 }
 
-type CheckedCalls<P, T, Download extends boolean> = Download extends true
-  ? DownloadCalls<P, T>
-  : StrictCalls<P, T>;
+type CheckedCalls<P, T, Download extends boolean> = {
+  [V in ResponseMode]: Download extends true ? DownloadCalls<P, T, V> : StrictCalls<P, T, V>;
+};
 
 // Only calls that rule out alt=media can assume the Discovery metadata schema.
-type DownloadCalls<P, T> = (unknown extends T ? unknown : StrictCalls<P & { alt?: "json" }, T>) &
-  OptionCalls<P, unknown>;
+type DownloadCalls<P, T, V extends ResponseMode> = (unknown extends T
+  ? unknown
+  : StrictCalls<P & { alt?: "json" }, T, V>) &
+  OptionCalls<P, unknown, V>;
 
-type ResponseData<T, O> = O extends RequestOptions
+type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type StatusCodes<H extends number> = `${H}${Digit}${Digit}` extends `${infer N extends number}`
+  ? N
+  : never;
+
+type WithStatus<S extends number, T> = ApiResponse<T> & { status: S };
+type SuccessData<T, R> = Result<
+  Exclude<T, void> | undefined | (R extends undefined ? "" : never),
+  R
+>;
+type EmptyData<T, R> = R extends "stream" ? null : R extends "text" ? "" : Result<T, R>;
+
+// A service's type cannot tell us which statuses client or global defaults accept.
+type StatusResponse<T, R> =
+  | WithStatus<Exclude<StatusCodes<2>, 204 | 205>, SuccessData<T, R>>
+  | WithStatus<204 | 205, EmptyData<undefined, R>>
+  | WithStatus<304, EmptyData<"", R>>
+  | WithStatus<0 | Exclude<StatusCodes<1 | 3 | 4 | 5 | 6 | 7 | 8 | 9>, 304>, Result<unknown, R>>;
+
+type ResponseType<O> = O extends RequestOptions
   ? "responseType" extends keyof O
-    ? Result<T, O["responseType"]>
-    : T
-  : T;
+    ? O["responseType"]
+    : undefined
+  : undefined;
 
-interface OptionCalls<P, T> {
-  (params: MethodParams<P>, callback: BodyResponseCallback<T>): void;
-  <O extends RequestOptions | undefined = undefined>(
+type StrictResponse<T, V, O = undefined> = V extends "status"
+  ? StatusResponse<T, ResponseType<O>>
+  : ApiResponse<Result<T, ResponseType<O>>>;
+
+type StrictCallback<T, V, O = undefined> = (
+  error: Error | null,
+  response?: StrictResponse<T, V, O>,
+) => void;
+
+interface OptionCalls<P, T, V> {
+  (params: MethodParams<P>, callback: StrictCallback<T, V>): void;
+  (params: MethodParams<P>): Promise<StrictResponse<T, V>>;
+  <O extends RequestOptions | undefined>(
     params: MethodParams<P>,
-    options?: O,
-  ): Promise<ApiResponse<ResponseData<T, O>>>;
+    options: O,
+  ): Promise<StrictResponse<T, V, O>>;
   <O extends RequestOptions>(
     params: MethodParams<P>,
     options: O,
-    callback: BodyResponseCallback<ResponseData<T, O>>,
+    callback: StrictCallback<T, V, O>,
   ): void;
 }
 
-interface StrictCalls<P, T> extends OptionCalls<P, T> {
-  (...args: {} extends P ? [] : never): Promise<ApiResponse<T>>;
-  (...args: {} extends P ? [callback: BodyResponseCallback<T>] : never): void;
+interface StrictCalls<P, T, V> extends OptionCalls<P, T, V> {
+  (...args: {} extends P ? [] : never): Promise<StrictResponse<T, V>>;
+  (...args: {} extends P ? [callback: StrictCallback<T, V>] : never): void;
 }
 
 interface Calls<P, T> {

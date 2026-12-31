@@ -1,7 +1,22 @@
 import { test, expect, vi } from "vitest";
-import { google, GoogleApis, auth, calendar_v3 } from "../src/index.js";
+import { google, GoogleApis, auth, withResponseStatus, calendar_v3 } from "../src/index.js";
 import { admin, VERSIONS } from "../src/admin.generated.js";
 import { recordRequests } from "../../../test/record-requests.js";
+test("the status view keeps the service and its live global defaults", async () => {
+  const google = new GoogleApis();
+  const client = google.calendar("v3");
+  const calendar = withResponseStatus(client);
+  expect(calendar).toBe(client);
+  google.options({
+    fetch: async () => Response.json({ message: "gone" }, { status: 410 }),
+    validateStatus: (status) => status === 410,
+  });
+  await expect(calendar.events.list({ calendarId: "primary" })).resolves.toMatchObject({
+    status: 410,
+    data: { message: "gone" },
+  });
+});
+
 test("aggregate factories keep their own defaults and accept local overrides", async () => {
   const { fetch, calls } = recordRequests();
   expect(google.auth.OAuth2).toBe(auth.OAuth2);

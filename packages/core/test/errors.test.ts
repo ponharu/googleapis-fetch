@@ -129,11 +129,30 @@ it("resolves conditional reads without retrying and preserves the cache validato
   expect(res.data).toBe("");
   expect(res.headers.get("etag")).toBe('"v1"');
   expect(fetcher).toHaveBeenCalledTimes(1);
-  expect((await client.get({}, { responseType: "arraybuffer" })).data.byteLength).toBe(0);
-  expect((await client.get({}, { responseType: "stream" })).data).toBeNull();
   await expect(
     service({ fetch: async () => new Response(null, { status: 302 }) }).get(),
   ).rejects.toMatchObject({ status: 302 });
+});
+
+it.each([
+  { body: "", expected: "" },
+  { body: new Uint8Array(), expected: "" },
+  { body: null, expected: undefined },
+])("reads an empty 200 response with body $body", async ({ body, expected }) => {
+  const client = service({ fetch: async () => new Response(body) });
+  expect((await client.get()).data).toBe(expected);
+  expect((await client.get({}, { responseType: "json" })).data).toBeUndefined();
+});
+
+it.each([204, 205, 304])("reads a bodyless %i in each response format", async (status) => {
+  const client = service({ fetch: async () => new Response(null, { status }) });
+  const expected = status === 304 ? "" : undefined;
+  expect((await client.get()).data).toBe(expected);
+  expect((await client.get({}, { responseType: "json" })).data).toBe(expected);
+  expect((await client.get({}, { responseType: "text" })).data).toBe("");
+  expect((await client.get({}, { responseType: "stream" })).data).toBeNull();
+  expect((await client.get({}, { responseType: "arraybuffer" })).data.byteLength).toBe(0);
+  expect((await client.get({}, { responseType: "blob" })).data.size).toBe(0);
 });
 
 it("validates before retries and recovery and reads accepted errors in the requested format", async () => {
