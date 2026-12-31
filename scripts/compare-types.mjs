@@ -117,15 +117,21 @@ function declarations(file, namespace) {
     if (!fields) continue;
     for (const declaration of item.declarations) {
       for (const member of declaration.members) {
-        if (!ts.isPropertySignature(member)) throw Error(`Unexpected member of ${item.name}`);
+        let key;
+        if (ts.isPropertySignature(member)) key = member.name.text;
+        else if (ts.isIndexSignatureDeclaration(member))
+          key = "[" + member.parameters[0].type.getText() + "]";
+        else throw Error(`Unexpected member of ${item.name}`);
         const type = printer.printNode(
           ts.EmitHint.Unspecified,
           member.type,
           member.getSourceFile(),
         );
-        fields.set(item.name + "." + member.name.text, {
+        fields.set(item.name + "." + key, {
           text: (member.questionToken ? "?: " : ": ") + type,
-          type: checker.getTypeAtLocation(member),
+          type: ts.isIndexSignatureDeclaration(member)
+            ? checker.getTypeAtLocation(member.type)
+            : checker.getTypeAtLocation(member),
         });
       }
     }

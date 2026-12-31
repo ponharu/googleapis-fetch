@@ -8,6 +8,9 @@ are outside this release.
 
 | Service and source | Revision | Schemas | Methods |
 | --- | --- | ---: | ---: |
+| [admin directory_v1](https://admin.googleapis.com/$discovery/rest?version=directory_v1) | 20261215 | 111 | 128 / 128 |
+| [admin reports_v1](https://admin.googleapis.com/$discovery/rest?version=reports_v1) | 20261215 | 27 | 6 / 6 |
+| [admin datatransfer_v1](https://admin.googleapis.com/$discovery/rest?version=datatransfer_v1) | 20261215 | 6 | 5 / 5 |
 | [calendar v3](https://calendar-json.googleapis.com/$discovery/rest?version=v3) | 20261216 | 39 | 38 / 38 |
 | [chat v1](https://chat.googleapis.com/$discovery/rest?version=v1) | 20261217 | 207 | 64 / 64 |
 | [classroom v1](https://classroom.googleapis.com/$discovery/rest?version=v1) | 20261215 | 85 | 105 / 105 |

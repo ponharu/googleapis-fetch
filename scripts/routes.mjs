@@ -40,7 +40,7 @@ try {
     const local = candidate[api.name]({ ...options, fetch: localFetch });
     const reference = official[api.name]({ ...options, fetchImplementation: localFetch });
     for (const [parts, method] of routes(api)) {
-      const name = [api.name, ...parts].join(".");
+      const name = [file.slice(0, -".json".length), ...parts].join(".");
       const { params, expected } = example(api, method);
       const actual = await capture(local, parts, params, "candidate " + name);
       assert.deepEqual(actual, expected, "Discovery mismatch: " + name);
