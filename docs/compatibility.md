@@ -48,6 +48,13 @@ After building, `node scripts/runtime.mjs workers` tests native fetch against a 
 
 The request timeout and abort signal bound the wait for credentials, transport, retry delays and buffered bodies. A custom fetch function must honor `init.signal` to stop its own underlying work. If it returns a response after cancellation, the client discards the body.
 
+For a streaming download, pass an explicit abort signal to stop reading after headers arrive.
+When a custom transport ignores that signal, the client cancels the source and rejects
+pending reads with the abort reason. This wrapper exposes a standard reader and does
+not preserve byte-stream readers or a known length. Native Fetch handles its own
+cancellation. The SDK does not add a deadline to returned streams, although the
+transport may still honor the original timeout. Cancel the reader when stopping early.
+
 After a rejected 401 or 403, an authentication client that supports credential recovery can replay a bodyless GET or HEAD once. This is independent of `retry` and leaves the remaining transient retry count unchanged. Supplying an explicit `Authorization` header disables recovery, even though the authentication client's credentials still take precedence on the initial request. If recovery fails on 403, the original `ApiError` includes the recovery error as its `cause`. On 401, the recovery error is returned directly.
 
 JavaScript callers can pass `Date` objects as query values. The client converts them to ISO strings. For typed date-time parameters, pass an ISO string directly.
