@@ -160,6 +160,7 @@ test("reports only generated versions and returns independent objects and arrays
     classroom: ["v1"],
     docs: ["v1"],
     drive: ["v3"],
+    bigquery: ["v2"],
     driveactivity: ["v2"],
     forms: ["v1"],
     gmail: ["v1"],

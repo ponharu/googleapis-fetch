@@ -7,7 +7,7 @@ Names count shared names over all names in googleapis 191.0.0, by version namesp
 Fields are declared directly on Schema$ and Params$ interfaces, excluding inherited defaults.
 Exact counts identical printed annotations and optionality over shared fields.
 Mutual counts shared field values assignable in both directions under strict TypeScript.
-This follows referenced types, but `any` can hide differences. Sheets deliberately uses
+This follows referenced types, but `any` can hide differences. Sheets and BigQuery deliberately use
 `unknown` for cells so callers narrow values before use. Uploads use the Fetch media
 type. Inline object fields can differ in nullability. Additional names come from the
 [pinned Discovery snapshots](coverage.md).
@@ -15,25 +15,26 @@ type. Inline object fields can differ in nullability. Additional names come from
 These field checks exclude method overloads and class behavior. See [migration checks](compatibility.md)
 for consumer examples compiled against both clients.
 
-| Namespace             | Export names | Schema fields |     Exact |    Mutual | Parameter fields |     Exact |    Mutual |
-| --------------------- | -----------: | ------------: | --------: | --------: | ---------------: | --------: | --------: |
-| admin_datatransfer_v1 |      15 / 15 |       26 / 26 |   26 / 26 |   26 / 26 |          12 / 12 |   12 / 12 |   12 / 12 |
-| admin_directory_v1    |    273 / 273 |     591 / 591 | 559 / 591 | 570 / 591 |        332 / 332 | 332 / 332 | 321 / 332 |
-| admin_reports_v1      |      40 / 40 |     105 / 105 |  99 / 105 |  97 / 105 |          54 / 54 |   54 / 54 |   54 / 54 |
-| calendar_v3           |      87 / 87 |     215 / 215 | 203 / 215 | 202 / 215 |        173 / 173 | 173 / 173 | 163 / 173 |
-| chat_v1               |    268 / 268 |     613 / 613 | 612 / 613 | 613 / 613 |        142 / 142 | 141 / 142 | 141 / 142 |
-| classroom_v1          |    216 / 216 |     308 / 308 | 308 / 308 | 308 / 308 |        361 / 361 | 361 / 361 | 361 / 361 |
-| docs_v1               |    208 / 208 |     813 / 813 | 813 / 813 | 813 / 813 |            7 / 7 |     7 / 7 |     7 / 7 |
-| drive_v3              |    134 / 134 |     357 / 357 | 335 / 357 | 329 / 357 |        264 / 264 | 262 / 264 | 251 / 264 |
-| driveactivity_v2      |      70 / 70 |     149 / 149 | 149 / 149 | 149 / 149 |            1 / 1 |     1 / 1 |     1 / 1 |
-| forms_v1              |      79 / 79 |     161 / 161 | 161 / 161 | 161 / 161 |          21 / 21 |   21 / 21 |   21 / 21 |
-| gmail_v1              |    153 / 153 |     175 / 175 | 175 / 175 | 175 / 175 |        197 / 197 | 191 / 197 | 191 / 197 |
-| meet_v2               |      71 / 71 |       98 / 98 |   98 / 98 |   98 / 98 |          49 / 49 |   49 / 49 |   49 / 49 |
-| oauth2_v2             |      10 / 10 |       18 / 18 |   18 / 18 |   18 / 18 |            2 / 2 |     2 / 2 |     2 / 2 |
-| people_v1             |    103 / 103 |     282 / 282 | 281 / 282 | 282 / 282 |          79 / 79 |   79 / 79 |   79 / 79 |
-| sheets_v4             |    296 / 296 |     998 / 998 | 996 / 998 | 998 / 998 |          55 / 55 |   55 / 55 |   55 / 55 |
-| slides_v1             |    164 / 164 |     533 / 533 | 533 / 533 | 533 / 533 |          12 / 12 |   12 / 12 |   12 / 12 |
-| tasks_v1              |      25 / 25 |       38 / 38 |   37 / 38 |   36 / 38 |          41 / 41 |   41 / 41 |   38 / 41 |
+| Namespace             | Export names | Schema fields |       Exact |      Mutual | Parameter fields |     Exact |    Mutual |
+| --------------------- | -----------: | ------------: | ----------: | ----------: | ---------------: | --------: | --------: |
+| admin_datatransfer_v1 |      15 / 15 |       26 / 26 |     26 / 26 |     26 / 26 |          12 / 12 |   12 / 12 |   12 / 12 |
+| admin_directory_v1    |    273 / 273 |     591 / 591 |   559 / 591 |   570 / 591 |        332 / 332 | 332 / 332 | 321 / 332 |
+| admin_reports_v1      |      40 / 40 |     105 / 105 |    99 / 105 |    97 / 105 |          54 / 54 |   54 / 54 |   54 / 54 |
+| bigquery_v2           |    290 / 290 |   1249 / 1249 | 1225 / 1249 | 1201 / 1249 |        178 / 178 | 177 / 178 | 168 / 178 |
+| calendar_v3           |      87 / 87 |     215 / 215 |   203 / 215 |   202 / 215 |        173 / 173 | 173 / 173 | 163 / 173 |
+| chat_v1               |    268 / 268 |     613 / 613 |   612 / 613 |   613 / 613 |        142 / 142 | 141 / 142 | 141 / 142 |
+| classroom_v1          |    216 / 216 |     308 / 308 |   308 / 308 |   308 / 308 |        361 / 361 | 361 / 361 | 361 / 361 |
+| docs_v1               |    208 / 208 |     813 / 813 |   813 / 813 |   813 / 813 |            7 / 7 |     7 / 7 |     7 / 7 |
+| drive_v3              |    134 / 134 |     357 / 357 |   335 / 357 |   329 / 357 |        264 / 264 | 262 / 264 | 251 / 264 |
+| driveactivity_v2      |      70 / 70 |     149 / 149 |   149 / 149 |   149 / 149 |            1 / 1 |     1 / 1 |     1 / 1 |
+| forms_v1              |      79 / 79 |     161 / 161 |   161 / 161 |   161 / 161 |          21 / 21 |   21 / 21 |   21 / 21 |
+| gmail_v1              |    153 / 153 |     175 / 175 |   175 / 175 |   175 / 175 |        197 / 197 | 191 / 197 | 191 / 197 |
+| meet_v2               |      71 / 71 |       98 / 98 |     98 / 98 |     98 / 98 |          49 / 49 |   49 / 49 |   49 / 49 |
+| oauth2_v2             |      10 / 10 |       18 / 18 |     18 / 18 |     18 / 18 |            2 / 2 |     2 / 2 |     2 / 2 |
+| people_v1             |    103 / 103 |     282 / 282 |   281 / 282 |   282 / 282 |          79 / 79 |   79 / 79 |   79 / 79 |
+| sheets_v4             |    296 / 296 |     998 / 998 |   996 / 998 |   998 / 998 |          55 / 55 |   55 / 55 |   55 / 55 |
+| slides_v1             |    164 / 164 |     533 / 533 |   533 / 533 |   533 / 533 |          12 / 12 |   12 / 12 |   12 / 12 |
+| tasks_v1              |      25 / 25 |       38 / 38 |     37 / 38 |     36 / 38 |          41 / 41 |   41 / 41 |   38 / 41 |
 
 ## Runtime exports
 
@@ -48,6 +49,7 @@ directly and checks that nested resources share the service context.
 | admin_datatransfer_v1 |   12 / 12 |          3 / 3 |                 2 / 2 |
 | admin_directory_v1    | 240 / 240 |        33 / 33 |               32 / 32 |
 | admin_reports_v1      |   34 / 34 |          6 / 6 |                 5 / 5 |
+| bigquery_v2           | 281 / 283 |          9 / 9 |                 8 / 8 |
 | calendar_v3           |   78 / 78 |          9 / 9 |                 8 / 8 |
 | chat_v1               | 251 / 272 |        17 / 19 |               16 / 18 |
 | classroom_v1          | 191 / 191 |        25 / 25 |               24 / 24 |
@@ -421,6 +423,339 @@ admin_reports_v1.Schema$UsageReports.warnings [Fetch to Google fails]    ?: Arra
     }[] | null;
     "message"?: string | null;
 }[] | null
+bigquery_v2.Schema$EndpointGenAiStats    absent -> present
+bigquery_v2.Schema$ModalityTokenCount    absent -> present
+bigquery_v2.Schema$BigLakeConfiguration.tableFormatVersion    absent -> ?: string | null
+bigquery_v2.Schema$BqmlTrainingRun.trainingOptions [Fetch to Google fails]    ?: {
+    earlyStop?: boolean;
+    l1Reg?: number;
+    l2Reg?: number;
+    learnRate?: number;
+    learnRateStrategy?: string;
+    lineSearchInitLearnRate?: number;
+    maxIteration?: string;
+    minRelProgress?: number;
+    warmStart?: boolean;
+} | null -> ?: {
+    "earlyStop"?: boolean | null;
+    "l1Reg"?: number | null;
+    "l2Reg"?: number | null;
+    "learnRate"?: number | null;
+    "learnRateStrategy"?: string | null;
+    "lineSearchInitLearnRate"?: number | null;
+    "maxIteration"?: string | null;
+    "minRelProgress"?: number | null;
+    "warmStart"?: boolean | null;
+} | null
+bigquery_v2.Schema$Dataset.access [Fetch to Google fails]    ?: Array<{
+    condition?: Schema$Expr;
+    dataset?: Schema$DatasetAccessEntry;
+    domain?: string;
+    groupByEmail?: string;
+    iamMember?: string;
+    role?: string;
+    routine?: Schema$RoutineReference;
+    specialGroup?: string;
+    userByEmail?: string;
+    view?: Schema$TableReference;
+}> | null -> ?: {
+    "condition"?: Schema$Expr;
+    "dataset"?: Schema$DatasetAccessEntry;
+    "domain"?: string | null;
+    "groupByEmail"?: string | null;
+    "iamMember"?: string | null;
+    "role"?: string | null;
+    "routine"?: Schema$RoutineReference;
+    "specialGroup"?: string | null;
+    "userByEmail"?: string | null;
+    "view"?: Schema$TableReference;
+}[] | null
+bigquery_v2.Schema$Dataset.tags [Fetch to Google fails]    ?: Array<{
+    tagKey?: string;
+    tagValue?: string;
+}> | null -> ?: {
+    "tagKey"?: string | null;
+    "tagValue"?: string | null;
+}[] | null
+bigquery_v2.Schema$DatasetList.datasets [Fetch to Google fails]    ?: Array<{
+    catalogSource?: string;
+    datasetReference?: Schema$DatasetReference;
+    externalDatasetReference?: Schema$ExternalDatasetReference;
+    friendlyName?: string;
+    id?: string;
+    kind?: string;
+    labels?: {
+        [key: string]: string;
+    };
+    location?: string;
+    type?: string;
+}> | null -> ?: {
+    "catalogSource"?: string | null;
+    "datasetReference"?: Schema$DatasetReference;
+    "externalDatasetReference"?: Schema$ExternalDatasetReference;
+    "friendlyName"?: string | null;
+    "id"?: string | null;
+    "kind"?: string | null;
+    "labels"?: {
+        [key: string]: string;
+    } | null;
+    "location"?: string | null;
+    "type"?: string | null;
+}[] | null
+bigquery_v2.Schema$EndpointGenAiStats.cacheTokensDetails    absent -> ?: Schema$ModalityTokenCount[]
+bigquery_v2.Schema$EndpointGenAiStats.candidatesTokensDetails    absent -> ?: Schema$ModalityTokenCount[]
+bigquery_v2.Schema$EndpointGenAiStats.endpoint    absent -> ?: string | null
+bigquery_v2.Schema$EndpointGenAiStats.promptTokensDetails    absent -> ?: Schema$ModalityTokenCount[]
+bigquery_v2.Schema$EndpointGenAiStats.thoughtsTokenCount    absent -> ?: string | null
+bigquery_v2.Schema$EndpointGenAiStats.trafficType    absent -> ?: string | null
+bigquery_v2.Schema$ExternalDataConfiguration.schema [Fetch to Google fails]    ?: Schema$TableSchema -> ?: Schema$TableSchema
+bigquery_v2.Schema$GenAiStats.endpointStats    absent -> ?: Schema$EndpointGenAiStats[]
+bigquery_v2.Schema$GetQueryResultsResponse.schema [Fetch to Google fails]    ?: Schema$TableSchema -> ?: Schema$TableSchema
+bigquery_v2.Schema$Job.configuration [Fetch to Google fails]    ?: Schema$JobConfiguration -> ?: Schema$JobConfiguration
+bigquery_v2.Schema$Job.statistics [Fetch to Google fails]    ?: Schema$JobStatistics -> ?: Schema$JobStatistics
+bigquery_v2.Schema$JobCancelResponse.job [Fetch to Google fails]    ?: Schema$Job -> ?: Schema$Job
+bigquery_v2.Schema$JobConfiguration.load [Fetch to Google fails]    ?: Schema$JobConfigurationLoad -> ?: Schema$JobConfigurationLoad
+bigquery_v2.Schema$JobConfiguration.query [Fetch to Google fails]    ?: Schema$JobConfigurationQuery -> ?: Schema$JobConfigurationQuery
+bigquery_v2.Schema$JobConfigurationLoad.rangePartitioning [Fetch to Google fails]    ?: Schema$RangePartitioning -> ?: Schema$RangePartitioning
+bigquery_v2.Schema$JobConfigurationLoad.schema [Fetch to Google fails]    ?: Schema$TableSchema -> ?: Schema$TableSchema
+bigquery_v2.Schema$JobConfigurationQuery.queryParameters [Fetch to Google fails]    ?: Schema$QueryParameter[] -> ?: Schema$QueryParameter[]
+bigquery_v2.Schema$JobConfigurationQuery.rangePartitioning [Fetch to Google fails]    ?: Schema$RangePartitioning -> ?: Schema$RangePartitioning
+bigquery_v2.Schema$JobConfigurationQuery.tableDefinitions [Fetch to Google fails]    ?: {
+    [key: string]: Schema$ExternalDataConfiguration;
+} | null -> ?: {
+    [key: string]: Schema$ExternalDataConfiguration;
+} | null
+bigquery_v2.Schema$JobConfigurationTableCopy.recoverFromFailsafeStorage    absent -> ?: boolean | null
+bigquery_v2.Schema$JobList.jobs [Fetch to Google fails]    ?: Array<{
+    configuration?: Schema$JobConfiguration;
+    errorResult?: Schema$ErrorProto;
+    id?: string;
+    jobReference?: Schema$JobReference;
+    kind?: string;
+    principal_subject?: string;
+    state?: string;
+    statistics?: Schema$JobStatistics;
+    status?: Schema$JobStatus;
+    user_email?: string;
+}> | null -> ?: {
+    "configuration"?: Schema$JobConfiguration;
+    "errorResult"?: Schema$ErrorProto;
+    "id"?: string | null;
+    "jobReference"?: Schema$JobReference;
+    "kind"?: string | null;
+    "principal_subject"?: string | null;
+    "state"?: string | null;
+    "statistics"?: Schema$JobStatistics;
+    "status"?: Schema$JobStatus;
+    "user_email"?: string | null;
+}[] | null
+bigquery_v2.Schema$JobStatistics.query [Fetch to Google fails]    ?: Schema$JobStatistics2 -> ?: Schema$JobStatistics2
+bigquery_v2.Schema$JobStatistics.reservationUsage [Fetch to Google fails]    ?: Array<{
+    name?: string;
+    slotMs?: string;
+}> | null -> ?: {
+    "name"?: string | null;
+    "slotMs"?: string | null;
+}[] | null
+bigquery_v2.Schema$JobStatistics2.reservationUsage [Fetch to Google fails]    ?: Array<{
+    name?: string;
+    slotMs?: string;
+}> | null -> ?: {
+    "name"?: string | null;
+    "slotMs"?: string | null;
+}[] | null
+bigquery_v2.Schema$JobStatistics2.schema [Fetch to Google fails]    ?: Schema$TableSchema -> ?: Schema$TableSchema
+bigquery_v2.Schema$JobStatistics2.undeclaredQueryParameters [Fetch to Google fails]    ?: Schema$QueryParameter[] -> ?: Schema$QueryParameter[]
+bigquery_v2.Schema$JsonObject.[string]    absent -> : Schema$JsonValue
+bigquery_v2.Schema$ModalityTokenCount.modality    absent -> ?: string | null
+bigquery_v2.Schema$ModalityTokenCount.tokenCount    absent -> ?: string | null
+bigquery_v2.Schema$ModelDefinition.modelOptions [Fetch to Google fails]    ?: {
+    labels?: string[];
+    lossType?: string;
+    modelType?: string;
+} | null -> ?: {
+    "labels"?: string[] | null;
+    "lossType"?: string | null;
+    "modelType"?: string | null;
+} | null
+bigquery_v2.Schema$ModelDefinition.trainingRuns [Fetch to Google fails]    ?: Schema$BqmlTrainingRun[] -> ?: Schema$BqmlTrainingRun[]
+bigquery_v2.Schema$ProjectList.projects [Fetch to Google fails]    ?: Array<{
+    friendlyName?: string;
+    id?: string;
+    kind?: string;
+    numericId?: string;
+    projectReference?: Schema$ProjectReference;
+}> | null -> ?: {
+    "friendlyName"?: string | null;
+    "id"?: string | null;
+    "kind"?: string | null;
+    "numericId"?: string | null;
+    "projectReference"?: Schema$ProjectReference;
+}[] | null
+bigquery_v2.Schema$QueryInfo.optimizationDetails    ?: {
+    [key: string]: any;
+} | null -> ?: {
+    [key: string]: unknown;
+} | null
+bigquery_v2.Schema$QueryParameter.parameterType [Fetch to Google fails]    ?: Schema$QueryParameterType -> ?: Schema$QueryParameterType
+bigquery_v2.Schema$QueryParameterType.arrayType [Fetch to Google fails]    ?: Schema$QueryParameterType -> ?: Schema$QueryParameterType
+bigquery_v2.Schema$QueryParameterType.rangeElementType [Fetch to Google fails]    ?: Schema$QueryParameterType -> ?: Schema$QueryParameterType
+bigquery_v2.Schema$QueryParameterType.structTypes [Fetch to Google fails]    ?: Array<{
+    description?: string;
+    name?: string;
+    type?: Schema$QueryParameterType;
+}> | null -> ?: {
+    "description"?: string | null;
+    "name"?: string | null;
+    "type"?: Schema$QueryParameterType;
+}[] | null
+bigquery_v2.Schema$QueryRequest.queryParameters [Fetch to Google fails]    ?: Schema$QueryParameter[] -> ?: Schema$QueryParameter[]
+bigquery_v2.Schema$QueryResponse.schema [Fetch to Google fails]    ?: Schema$TableSchema -> ?: Schema$TableSchema
+bigquery_v2.Schema$RangePartitioning.range [Fetch to Google fails]    ?: {
+    end?: string;
+    interval?: string;
+    start?: string;
+} | null -> ?: {
+    "end"?: string | null;
+    "interval"?: string | null;
+    "start"?: string | null;
+} | null
+bigquery_v2.Schema$SecureContext.secureParameterEntries    ?: {
+    [key: string]: any;
+} | null -> ?: {
+    [key: string]: unknown;
+} | null
+bigquery_v2.Schema$SystemVariables.values    ?: {
+    [key: string]: any;
+} | null -> ?: {
+    [key: string]: unknown;
+} | null
+bigquery_v2.Schema$Table.externalDataConfiguration [Fetch to Google fails]    ?: Schema$ExternalDataConfiguration -> ?: Schema$ExternalDataConfiguration
+bigquery_v2.Schema$Table.model [Fetch to Google fails]    ?: Schema$ModelDefinition -> ?: Schema$ModelDefinition
+bigquery_v2.Schema$Table.rangePartitioning [Fetch to Google fails]    ?: Schema$RangePartitioning -> ?: Schema$RangePartitioning
+bigquery_v2.Schema$Table.schema [Fetch to Google fails]    ?: Schema$TableSchema -> ?: Schema$TableSchema
+bigquery_v2.Schema$Table.tableConstraints [Fetch to Google fails]    ?: Schema$TableConstraints -> ?: Schema$TableConstraints
+bigquery_v2.Schema$TableCell.v    ?: any | null -> ?: unknown
+bigquery_v2.Schema$TableConstraints.foreignKeys [Fetch to Google fails]    ?: Array<{
+    columnReferences?: Array<{
+        referencedColumn?: string;
+        referencingColumn?: string;
+    }>;
+    name?: string;
+    referencedTable?: {
+        datasetId?: string;
+        projectId?: string;
+        tableId?: string;
+    };
+}> | null -> ?: {
+    "columnReferences"?: {
+        "referencedColumn"?: string | null;
+        "referencingColumn"?: string | null;
+    }[] | null;
+    "name"?: string | null;
+    "referencedTable"?: {
+        "datasetId"?: string | null;
+        "projectId"?: string | null;
+        "tableId"?: string | null;
+    } | null;
+}[] | null
+bigquery_v2.Schema$TableConstraints.primaryKey [Fetch to Google fails]    ?: {
+    columns?: string[];
+} | null -> ?: {
+    "columns"?: string[] | null;
+} | null
+bigquery_v2.Schema$TableDataInsertAllRequest.rows [Google to Fetch fails] [Fetch to Google fails]    ?: Array<{
+    insertId?: string;
+    json?: Schema$JsonObject;
+}> | null -> ?: {
+    "insertId"?: string | null;
+    "json"?: Schema$JsonObject;
+}[] | null
+bigquery_v2.Schema$TableDataInsertAllResponse.insertErrors [Fetch to Google fails]    ?: Array<{
+    errors?: Schema$ErrorProto[];
+    index?: number;
+}> | null -> ?: {
+    "errors"?: Schema$ErrorProto[];
+    "index"?: number | null;
+}[] | null
+bigquery_v2.Schema$TableFieldSchema.categories [Fetch to Google fails]    ?: {
+    names?: string[];
+} | null -> ?: {
+    "names"?: string[] | null;
+} | null
+bigquery_v2.Schema$TableFieldSchema.dataGovernanceTagsInfo [Fetch to Google fails]    ?: {
+    dataGovernanceTags?: {
+        [key: string]: string;
+    };
+} | null -> ?: {
+    "dataGovernanceTags"?: {
+        [key: string]: string;
+    } | null;
+} | null
+bigquery_v2.Schema$TableFieldSchema.fields [Fetch to Google fails]    ?: Schema$TableFieldSchema[] -> ?: Schema$TableFieldSchema[]
+bigquery_v2.Schema$TableFieldSchema.policyTags [Fetch to Google fails]    ?: {
+    names?: string[];
+} | null -> ?: {
+    "names"?: string[] | null;
+} | null
+bigquery_v2.Schema$TableFieldSchema.rangeElementType [Fetch to Google fails]    ?: {
+    type?: string;
+} | null -> ?: {
+    "type"?: string | null;
+} | null
+bigquery_v2.Schema$TableList.tables [Fetch to Google fails]    ?: Array<{
+    clustering?: Schema$Clustering;
+    creationTime?: string;
+    expirationTime?: string;
+    friendlyName?: string;
+    id?: string;
+    kind?: string;
+    labels?: {
+        [key: string]: string;
+    };
+    rangePartitioning?: Schema$RangePartitioning;
+    requirePartitionFilter?: boolean;
+    tableReference?: Schema$TableReference;
+    timePartitioning?: Schema$TimePartitioning;
+    type?: string;
+    view?: {
+        privacyPolicy?: Schema$PrivacyPolicy;
+        useLegacySql?: boolean;
+    };
+}> | null -> ?: {
+    "clustering"?: Schema$Clustering;
+    "creationTime"?: string | null;
+    "expirationTime"?: string | null;
+    "friendlyName"?: string | null;
+    "id"?: string | null;
+    "kind"?: string | null;
+    "labels"?: {
+        [key: string]: string;
+    } | null;
+    "rangePartitioning"?: Schema$RangePartitioning;
+    "requirePartitionFilter"?: boolean | null;
+    "tableReference"?: Schema$TableReference;
+    "timePartitioning"?: Schema$TimePartitioning;
+    "type"?: string | null;
+    "view"?: {
+        "privacyPolicy"?: Schema$PrivacyPolicy;
+        "useLegacySql"?: boolean | null;
+    } | null;
+}[] | null
+bigquery_v2.Schema$TableSchema.fields [Fetch to Google fails]    ?: Schema$TableFieldSchema[] -> ?: Schema$TableFieldSchema[]
+bigquery_v2.Params$Resource$Datasets$Insert.requestBody [Fetch to Google fails]    ?: Schema$Dataset -> ?: Schema$Dataset
+bigquery_v2.Params$Resource$Datasets$Patch.requestBody [Fetch to Google fails]    ?: Schema$Dataset -> ?: Schema$Dataset
+bigquery_v2.Params$Resource$Datasets$Update.requestBody [Fetch to Google fails]    ?: Schema$Dataset -> ?: Schema$Dataset
+bigquery_v2.Params$Resource$Jobs$Insert.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+bigquery_v2.Params$Resource$Jobs$Insert.requestBody [Fetch to Google fails]    ?: Schema$Job -> ?: Schema$Job
+bigquery_v2.Params$Resource$Jobs$Query.requestBody [Fetch to Google fails]    ?: Schema$QueryRequest -> ?: Schema$QueryRequest
+bigquery_v2.Params$Resource$Tabledata$Insertall.requestBody [Google to Fetch fails] [Fetch to Google fails]    ?: Schema$TableDataInsertAllRequest -> ?: Schema$TableDataInsertAllRequest
+bigquery_v2.Params$Resource$Tables$Insert.requestBody [Fetch to Google fails]    ?: Schema$Table -> ?: Schema$Table
+bigquery_v2.Params$Resource$Tables$Patch.requestBody [Fetch to Google fails]    ?: Schema$Table -> ?: Schema$Table
+bigquery_v2.Params$Resource$Tables$Update.requestBody [Fetch to Google fails]    ?: Schema$Table -> ?: Schema$Table
 calendar_v3.Schema$Acl.items [Fetch to Google fails]    ?: Schema$AclRule[] -> ?: Schema$AclRule[]
 calendar_v3.Schema$AclRule.scope [Fetch to Google fails]    ?: {
     type?: string;

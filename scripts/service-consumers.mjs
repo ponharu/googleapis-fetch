@@ -12,8 +12,10 @@ export const focusedServices = [
 export const serviceConsumers = [
   ...focusedServices.map((service) => [service]),
   focusedServices,
-].flatMap((services) =>
-  ["namespace", "subpath", "google"].map((style) => ({
+].flatMap(consumersFor);
+
+export function consumersFor(services) {
+  return ["namespace", "subpath", "google"].map((style) => ({
     name: (services.length === 1 ? services[0].service : "All three") + " (" + style + ")",
     services,
     style,
@@ -33,8 +35,8 @@ export const serviceConsumers = [
           return `export const ${service}Client = google.${service}("${version}");`;
         })
         .join("\n"),
-  })),
-);
+  }));
+}
 
 export const calendarProfiles = [
   { name: "No auth" },

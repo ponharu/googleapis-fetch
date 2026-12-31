@@ -16,7 +16,7 @@ The [type comparison](types.md) checks namespace exports, schema fields and oper
 
 The [runtime comparison](types.md#runtime-exports) separates type-only names from JavaScript exports for each version. CI checks this table with the type comparison command above. To reuse a service context, pass `client.context` to a resource constructor such as `new calendar_v3.Resource$Events(client.context)`. Nested resources share that context.
 
-Treat `context._options` as read-only. For clients created through `google`, it returns the effective options at access time, including current global defaults. Change defaults with `google.options()`. Fetch omits the SDK's internal `context.google` reference and keeps context non-enumerable to avoid copying credentials when spreading or serializing the client. Do not log context directly. Methods are bound to each instance. Prototype patching and constructor names are outside the comparison.
+Treat `context._options` as read-only. For clients created through `google`, it returns the effective options at access time, including current global defaults. Change defaults with `google.options()`. Fetch omits the SDK's internal `context.google` reference and keeps context non-enumerable to avoid copying credentials when spreading or serializing the client. Do not log context directly. Methods are bound to each instance. Overriding methods on a subclass prototype or patching a resource prototype does not replace these instance methods. Constructor names can differ.
 
 ## Source coverage
 
@@ -61,6 +61,7 @@ After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the 
 | Client         | Compared operations                                                            |
 | -------------- | ------------------------------------------------------------------------------ |
 | Admin          | Directory users.list, Reports activities.list, Data Transfer applications.list |
+| BigQuery       | jobs.query, tabledata.insertAll                                                |
 | Calendar       | events.list, events.get (404), standalone events.insert                        |
 | Chat           | spaces.messages.list                                                           |
 | Classroom      | courses.list                                                                   |
@@ -75,6 +76,11 @@ After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the 
 | Sheets         | spreadsheets.values.get                                                        |
 | Slides         | presentations.get                                                              |
 | Tasks          | tasks.list                                                                     |
+
+The BigQuery comparison includes a domain-scoped project ID and a table partition decorator.
+Run `node scripts/transfers.mjs` to compare multipart `jobs.insert` requests, including
+the upload route, metadata and binary payload. See the [type report](types.md) for
+differences in cell values, nested field nullability and media types.
 
 These cases use synthetic responses. They do not establish Google account permissions, validate production service responses or cover every SDK overload.
 
