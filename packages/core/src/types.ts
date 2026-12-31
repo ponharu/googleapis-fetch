@@ -91,7 +91,9 @@ export type OptionsInput<T> = Omit<T, "params"> & {
 
 type RequestInput = OptionsInput<RequestOptions>;
 
-export interface ApiResponse<T> {
+type ResponseMetadata = Pick<Response, "ok" | "url" | "redirected" | "type">;
+
+export interface ApiResponse<T> extends Partial<ResponseMetadata> {
   data: T;
   status: number;
   statusText: string;
@@ -99,7 +101,11 @@ export interface ApiResponse<T> {
   config: { url: URL; method: string };
 }
 
-export type BodyResponseCallback<T> = (error: Error | null, response?: ApiResponse<T>) => void;
+export type GaxiosResponse<T = unknown> = ApiResponse<T> & ResponseMetadata;
+export type GaxiosResponseWithHTTP2<T = unknown> = GaxiosResponse<T>;
+export type GaxiosPromise<T = unknown> = Promise<GaxiosResponse<T>>;
+
+export type BodyResponseCallback<T> = (error: Error | null, response?: GaxiosResponse<T>) => void;
 
 type Result<T, R> = R extends keyof ResponseTypes ? ResponseTypes[R] : T;
 
@@ -156,7 +162,12 @@ type ApplyDefaults<T, D> = T extends { readonly [strictMethod]?: infer M extends
   ? Method<M["params"], M["data"], M["required"] & keyof M["params"], M["download"], M["enums"], D>
   : { [K in keyof T]: K extends "context" ? APIRequestContext<D> : ApplyDefaults<T[K], D> };
 
-export interface APIRequestContext<D = {}> {
+export interface GoogleConfigurable {
+  readonly _options: ClientOptions;
+}
+
+export interface APIRequestContext<D = {}> extends GoogleConfigurable {
+  readonly google?: GoogleConfigurable;
   readonly _options: ClientOptions & D;
 }
 
@@ -199,7 +210,7 @@ type StatusCodes<H extends number> = `${H}${Digit}${Digit}` extends `${infer N e
   ? N
   : never;
 
-type WithStatus<S extends number, T> = ApiResponse<T> & { status: S };
+type WithStatus<S extends number, T> = GaxiosResponse<T> & { status: S };
 type SuccessData<T, R> = Result<
   Exclude<T, void> | undefined | (R extends undefined ? "" : never),
   R
@@ -231,7 +242,7 @@ type StrictResponse<
   O = undefined,
   Data = Download extends true ? Metadata<T, D, O> : T,
   R = ResponseType<O, D>,
-> = V extends "status" ? StatusResponse<Data, R> : ApiResponse<Result<Data, R>>;
+> = V extends "status" ? StatusResponse<Data, R> : GaxiosResponse<Result<Data, R>>;
 
 type StrictCallback<T, V, D, Download, O = undefined> = (
   error: Error | null,
@@ -261,7 +272,7 @@ interface Calls<P, T, D> {
   <R extends RequestInput["responseType"]>(
     params: MethodParams<P>,
     options: RequestInput & { responseType: R },
-  ): Promise<ApiResponse<Result<T, Inherit<R, Setting<D, "responseType">>>>>;
+  ): Promise<GaxiosResponse<Result<T, Inherit<R, Setting<D, "responseType">>>>>;
   (
     params: MethodParams<P>,
     callback: BodyResponseCallback<Result<T, Setting<D, "responseType">>>,
@@ -269,8 +280,10 @@ interface Calls<P, T, D> {
   <R extends RequestInput["responseType"] = undefined>(
     params: MethodParams<P>,
     options?: RequestInput & { responseType?: R },
-  ): Promise<ApiResponse<Result<T, Inherit<R | undefined, Setting<D, "responseType">>>>>;
-  (...args: {} extends P ? [] : never): Promise<ApiResponse<Result<T, Setting<D, "responseType">>>>;
+  ): Promise<GaxiosResponse<Result<T, Inherit<R | undefined, Setting<D, "responseType">>>>>;
+  (
+    ...args: {} extends P ? [] : never
+  ): Promise<GaxiosResponse<Result<T, Setting<D, "responseType">>>>;
   <R extends RequestInput["responseType"]>(
     params: MethodParams<P>,
     options: RequestInput & { responseType: R },

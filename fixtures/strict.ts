@@ -566,3 +566,11 @@ export function readDefaults(
     client.context._options.params?.[key],
   ];
 }
+
+export const mockResponse: Common.ApiResponse<string> = {
+  data: "sample",
+  status: 200,
+  statusText: "OK",
+  headers: new Headers(),
+  config: { url: new URL("https://example.test"), method: "GET" },
+};

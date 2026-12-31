@@ -723,3 +723,33 @@ it.each([
   await expect(service({ fetch, retryConfig }).get()).rejects.toThrow(RangeError);
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("keeps the original response metadata when buffering custom transport bodies", async () => {
+  const signal = new AbortController().signal;
+  const api = service({
+    signal,
+    headers: { "x-private": "test" },
+    fetch: async () => Response.json({ value: 1 }, { status: 404 }),
+    validateStatus: () => true,
+  });
+  const result = await api.get();
+  expect(result).toMatchObject({
+    ok: false,
+    url: "",
+    redirected: false,
+    type: "default",
+    data: { value: 1 },
+  });
+  expect(result.config).toEqual({ url: new URL("https://api.example/v1"), method: "GET" });
+});
+
+it("preserves manually supplied error responses without Fetch metadata", () => {
+  const response = {
+    status: 400,
+    statusText: "Bad Request",
+    headers: new Headers(),
+    config: { method: "GET", url: new URL("https://api.example") },
+    data: null,
+  };
+  expect(new ApiError(response).response).toBe(response);
+});

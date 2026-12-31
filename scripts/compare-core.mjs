@@ -8,6 +8,16 @@ import { google as candidate } from "../packages/googleapis-fetch/dist/index.js"
 let calls = 0;
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
+  if (url.pathname.endsWith("/redirect/events")) {
+    response.writeHead(302, { location: "/final" });
+    response.end();
+    return;
+  }
+  if (url.pathname.endsWith("/missing/events")) {
+    response.writeHead(404, { "content-type": "application/json" });
+    response.end('{"error":{"message":"missing"}}');
+    return;
+  }
   if (request.headers["x-hang"]) {
     setTimeout(() => response.end("{}"), 1000).unref();
     return;
@@ -48,6 +58,7 @@ const server = createServer(async (request, response) => {
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
 try {
+  assert.deepEqual(await responseMetadata(candidate), await responseMetadata(reference));
   const expected = await exercise(reference);
   assert.deepEqual(
     expected.slice(2, 5).map(({ mediaType }) => mediaType),
@@ -215,4 +226,41 @@ async function compareTransport(google) {
     }
   }
   google.options({});
+}
+
+async function responseMetadata(google) {
+  const rootUrl = "http://127.0.0.1:" + server.address().port + "/";
+  const events = google.calendar("v3").events;
+  const results = [];
+  for (const [calendarId, status, options] of [
+    ["primary", 200, {}],
+    ["primary", 304, { headers: { "If-None-Match": '"sample"' } }],
+    ["redirect", 200, {}],
+    ["missing", 404, { validateStatus: (code) => code === 404 }],
+    ["missing", 404, {}],
+  ]) {
+    const params = { calendarId };
+    const settings = { rootUrl, fetchImplementation: fetch, ...options };
+    const failure = status === 404 && !options.validateStatus;
+    const result = await events.list(params, settings).catch((error) => {
+      if (!failure) throw error;
+      return error.response;
+    });
+    assert.equal(result.status, status);
+    assert.equal(result.ok, status === 200);
+    assert.equal(result.redirected, calendarId === "redirect");
+    const callback = await new Promise((resolve, reject) => {
+      events.list(params, settings, (error, response) => {
+        if (!!error !== failure) reject(error ?? Error("Expected HTTP failure"));
+        else resolve(error?.response ?? response);
+      });
+    });
+    assert.deepEqual(metadata(callback), metadata(result));
+    results.push(metadata(result));
+  }
+  return results;
+
+  function metadata({ ok, url, redirected, type }) {
+    return { ok, url, redirected, type };
+  }
 }

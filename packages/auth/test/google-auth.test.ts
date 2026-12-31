@@ -11,6 +11,7 @@ it("uses the supplied client's transport and Google API restrictions", async () 
   await expect(auth.request({ url: "https://example.org" })).rejects.toThrow("Google API URL");
   const response = await auth.request<{ files: unknown[] }>({ url });
   expect(response.data.files).toEqual([]);
+  expect(response).toMatchObject({ ok: true, redirected: false, type: "default", url: "" });
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(new Headers(fetcher.mock.calls[0][1]?.headers).get("authorization")).toBe(
     "Bearer current",

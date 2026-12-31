@@ -172,3 +172,18 @@ retain their existing types, including nullable fields. Validate inputs at runti
 for constraints such as date formats, combinations of parameters and values missing
 from the pinned definitions. See [explicit credentials](auth.md#explicit-credentials)
 for a separate check on authentication options.
+
+## Response metadata
+
+Service promises, callbacks and HTTP errors (`ApiError.response`) carry the original
+Fetch response's `ok`, `url`, `redirected` and `type`. A resolved 304 or an accepted
+404 still has `ok: false`. After a redirect, `url` is the final URL. A synthetic
+Response can have an empty URL. The value of `type` depends on the transport.
+
+`Common.GaxiosResponse<T>`, `Common.GaxiosResponseWithHTTP2<T>` and
+`Common.GaxiosPromise<T>` describe this subset. Both response names use Fetch
+headers and provide parsed data, without Gaxios body methods or an HTTP/2
+request object. The config contains only the request URL and method. URLs can
+include sensitive query parameters. Handwritten `ApiResponse<T>` values may omit
+the four metadata fields. `Common.APIRequestContext` and `Common.GoogleConfigurable`
+describe the service context and its client options.

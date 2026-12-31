@@ -1,11 +1,16 @@
 import type { OptionParams, RequestOptions } from "./types.js";
 
 export type {
+  APIRequestContext,
   ApiResponse,
   BodyResponseCallback,
   ClientAuth,
   ClientOptions,
   ClientOptions as GlobalOptions,
+  GaxiosPromise,
+  GaxiosResponse,
+  GaxiosResponseWithHTTP2,
+  GoogleConfigurable,
   MediaUpload,
   RequestOptions,
   RequestOptions as MethodOptions,
