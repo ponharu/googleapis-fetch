@@ -58,6 +58,11 @@ async function check(script, operation, keepAlive) {
     timer = setTimeout(() => reject(Error("Worker auth rendezvous stalled: " + operation)), 10000);
   });
   try {
+    if (operation === "token" && !keepAlive)
+      assert.equal(
+        await (await mf.dispatchFetch("https://example.org/handler")).text(),
+        "Bearer worker-1",
+      );
     const owner = run(keepAlive ? "kept-alive" : "owner");
     await Promise.race([
       deadline,

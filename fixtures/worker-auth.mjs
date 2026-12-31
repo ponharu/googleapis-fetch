@@ -7,6 +7,16 @@ const header = btoa(JSON.stringify({ alg: "RS256", kid: "test" })).replace(/=+$/
 export default {
   async fetch(request, env, ctx) {
     const [, operation, phase] = new URL(request.url).pathname.split("/");
+    if (operation === "handler") {
+      const auth = new google.auth.OAuth2();
+      let calls = 0;
+      auth.refreshHandler = async () => ({
+        access_token: "worker-" + ++calls,
+        expiry_date: Date.now() + 3600000,
+      });
+      await auth.getAccessToken();
+      return new Response((await auth.getRequestHeaders()).get("authorization"));
+    }
     const pending =
       operation === "token"
         ? client.getAccessToken()
