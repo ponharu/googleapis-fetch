@@ -12,11 +12,40 @@ export function mergeParams(...layers: (Record<string, unknown> | undefined)[]) 
         toHeaders(value).forEach((v, k) => headers.set(k, v));
         params.headers = headers;
       } else {
-        params[name] = value;
+        const previous = params[name];
+        params[name] =
+          previous === undefined || name === "auth"
+            ? value
+            : mergeValue(previous, value, name === "media");
       }
     }
   }
   return params;
+}
+
+function mergeValue(previous: unknown, value: unknown, media = false): unknown {
+  if (value === undefined) return previous;
+  if (Array.isArray(previous) && Array.isArray(value)) {
+    const merged: unknown[] = previous.slice();
+    value.forEach((item, index) => {
+      if (item !== undefined) merged[index] = mergeValue(previous[index], item);
+    });
+    return merged;
+  }
+  if (!isPlainObject(previous) || !isPlainObject(value)) return value;
+  const merged = { ...previous, ...value };
+  for (const key of Object.keys(value)) {
+    if (!Object.hasOwn(previous, key)) continue;
+    if (media && key === "body" && value[key] !== undefined) continue;
+    merged[key] = mergeValue(previous[key], value[key]);
+  }
+  return merged;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object") return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === null || Object.getPrototypeOf(prototype) === null;
 }
 
 export function isHeaderBag(value: unknown): value is HeadersInit {

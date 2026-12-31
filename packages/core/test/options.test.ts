@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { mergeParams } from "../src/params.js";
 import { createService, type Method, type ClientOptions } from "../src/index.js";
 
 it("retains falsy and repeated query values without mutating client defaults", async () => {
@@ -25,6 +26,49 @@ it("retains falsy and repeated query values without mutating client defaults", a
     ["fields", "id"],
     ["label", "initial"],
   ]);
+});
+
+it("inherits nested fields and array entries across requests without changing the inputs", async () => {
+  const attendee = Object.freeze({ email: "guest@example.org", optional: true });
+  const defaults = Object.freeze({ attendees: Object.freeze([attendee]), summary: "Meeting" });
+  const override = Object.freeze({
+    attendees: [Object.freeze({ email: undefined, optional: false })],
+  });
+  const client = createService<{ insert: Method<Record<string, unknown>, unknown> }>(
+    {
+      rootUrl: "https://example.org/",
+      methods: { insert: { httpMethod: "POST", path: "events" } },
+    },
+    {
+      params: { requestBody: defaults },
+      fetch: async (_, init) => Response.json(await new Response(init.body).json()),
+    },
+  );
+  const result = await client.insert(
+    { requestBody: override },
+    { params: { requestBody: { attendees: [{ displayName: "Guest" }] } } },
+  );
+  expect(result.data).toEqual({
+    summary: "Meeting",
+    attendees: [{ email: "guest@example.org", displayName: "Guest", optional: false }],
+  });
+  expect((await client.insert()).data).toEqual(defaults);
+});
+
+it("keeps media bodies and class instances intact", () => {
+  const body = {
+    async *[Symbol.asyncIterator]() {
+      yield "data";
+    },
+  };
+  const date = new Date(0);
+  const params = mergeParams(
+    { media: { mimeType: "text/plain", body: {} }, requestBody: { date: {} } },
+    { media: { body }, requestBody: { date } },
+  );
+  expect(params.media).toEqual({ mimeType: "text/plain", body });
+  expect((params.media as { body: unknown }).body).toBe(body);
+  expect((params.requestBody as { date: Date }).date).toBe(date);
 });
 
 it("merges headers case-insensitively and applies the selected credential last", async () => {
