@@ -116,16 +116,6 @@ interface MethodDetails {
   defaults: unknown;
 }
 
-// Guard literals against extra keys while keeping the structural fallback for variables.
-type KnownKeys<O, Allowed> = O extends object
-  ? Record<Exclude<keyof O, keyof Allowed>, never>
-  : unknown;
-type KnownOptions<O> = O &
-  KnownKeys<O, RequestOptions> &
-  (O extends { retryConfig: infer Retry }
-    ? { retryConfig: KnownKeys<Retry, NonNullable<RequestOptions["retryConfig"]>> }
-    : unknown);
-
 export type ServiceSettings<R, P> = { responseType: R; params?: P };
 
 export interface ServiceConstructor<T> {
@@ -146,9 +136,7 @@ export interface ServiceConstructor<T> {
   new (options?: RequestOptions | (() => RequestOptions)): T;
 }
 
-export type Configured<T, D> = [
-  Setting<D, "responseType"> | (unknown extends Alt<D> ? undefined : Alt<D>),
-] extends [undefined]
+export type Configured<T, D> = [Setting<D, "responseType"> | Alt<D>] extends [undefined]
   ? T
   : ApplyDefaults<T, D>;
 
@@ -258,33 +246,28 @@ interface StrictCalls<P, T, V, D, Download = false> extends OptionCalls<P, T, V,
 }
 
 interface Calls<P, T, D> {
-  // Keep untyped options on the promise overload without losing contextual callback types.
-  <const O>(
+  <R extends RequestOptions["responseType"]>(
     params: MethodParams<P>,
-    options: KnownOptions<O> & (O extends RequestOptions | undefined ? unknown : never),
-  ): Promise<ApiResponse<Result<T, ResponseType<O, D>>>>;
+    options: RequestOptions & { responseType: R },
+  ): Promise<ApiResponse<Result<T, Inherit<R, Setting<D, "responseType">>>>>;
   (
     params: MethodParams<P>,
     callback: BodyResponseCallback<Result<T, Setting<D, "responseType">>>,
   ): void;
-  <const O extends RequestOptions | undefined>(
-    params: MethodParams<P>,
-    options: KnownOptions<O>,
-  ): Promise<ApiResponse<Result<T, ResponseType<O, D>>>>;
   <R extends RequestOptions["responseType"] = undefined>(
     params: MethodParams<P>,
     options?: RequestOptions & { responseType?: R },
-  ): Promise<ApiResponse<Result<T, Inherit<R, Setting<D, "responseType">>>>>;
+  ): Promise<ApiResponse<Result<T, Inherit<R | undefined, Setting<D, "responseType">>>>>;
   (...args: {} extends P ? [] : never): Promise<ApiResponse<Result<T, Setting<D, "responseType">>>>;
-  <const O extends RequestOptions>(
+  <R extends RequestOptions["responseType"]>(
     params: MethodParams<P>,
-    options: KnownOptions<O>,
-    callback: BodyResponseCallback<Result<T, ResponseType<O, D>>>,
+    options: RequestOptions & { responseType: R },
+    callback: BodyResponseCallback<Result<T, Inherit<R, Setting<D, "responseType">>>>,
   ): void;
   <R extends RequestOptions["responseType"] = undefined>(
     params: MethodParams<P>,
     options: RequestOptions & { responseType?: R },
-    callback: BodyResponseCallback<Result<T, Inherit<R, Setting<D, "responseType">>>>,
+    callback: BodyResponseCallback<Result<T, Inherit<R | undefined, Setting<D, "responseType">>>>,
   ): void;
   (
     ...args: {} extends P

@@ -303,6 +303,9 @@ test("service response types and download parameters follow request precedence",
   const drive = google.drive({ version: "v3", responseType: "text", params: { alt: "media" } });
   const file = { fileId: "item" };
   expect((await drive.files.get(file, { responseType: undefined })).data).toBe('{"alt":"media"}');
+  expect((await drive.files.get(file, { params: { alt: undefined } })).data).toBe(
+    '{"alt":"media"}',
+  );
   const request = { responseType: "json", params: { alt: "json" } } as const;
   expect((await drive.files.get(file, request)).data).toEqual({ alt: "json" });
   expect((await drive.files.get({ ...file, alt: "media" }, request)).data).toEqual({

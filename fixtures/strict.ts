@@ -372,6 +372,24 @@ export async function checkDefaults(
   const override = await service.events.list({}, { ...optional, validateStatus: (s) => s === 200 });
   // @ts-expect-error The optional override can inherit text
   override.data.size.toFixed();
+  const variable: { responseType?: "blob"; timeout: number; label: string } = {
+    timeout: 500,
+    label: "sample",
+  };
+  const optionalResult = await service.events.list({}, variable);
+  // @ts-expect-error An absent responseType inherits the service text format
+  optionalResult.data.size.toFixed();
+  service.events.list({}, variable, (_, response) => {
+    // @ts-expect-error The callback also receives text without an explicit format
+    response?.data.size.toFixed();
+  });
+  const dynamicParams: Record<string, unknown> = { alt: "media" };
+  const dynamicService = withResponseStatus(google.drive({ version: "v3", params: dynamicParams }));
+  const dynamicFile = await dynamicService.files.get(file);
+  if (dynamicFile.status === 200 && dynamicFile.data) {
+    // @ts-expect-error An unknown alt value cannot guarantee metadata
+    dynamicFile.data.name?.trim();
+  }
   class Files extends drive_v3.Resource$Files {}
   const plain: drive_v3.Drive = new drive_v3.Drive({ timeout: 500 });
   (await new Files(plain.context).get(file)).data.id?.toUpperCase();
