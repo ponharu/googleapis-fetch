@@ -37,6 +37,12 @@ export async function checkWorkerReads() {
     bindings: { ROOT: "http://127.0.0.1:" + server.address().port + "/" },
   });
   try {
+    const cancellation = await mf.dispatchFetch("https://example.org/cancel-stream");
+    assert.deepEqual(await cancellation.json(), {
+      message: "consumer stopped",
+      cancelled: true,
+      locked: false,
+    });
     for (phase of ["headers", "body"]) {
       for (const suffix of ["", "?wrapped"])
         for (const retry of [false, true]) {

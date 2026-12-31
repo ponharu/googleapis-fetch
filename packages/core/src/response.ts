@@ -83,7 +83,15 @@ export async function send(
       const buffered =
         options.responseType !== "stream" && !response.bodyUsed && !response.body?.locked;
       try {
-        const data = await read(buffered ? abortable(response) : response, options.responseType);
+        const data =
+          options.responseType === "stream" &&
+          transport &&
+          transport !== globalThis.fetch &&
+          options.signal &&
+          response.body
+            ? cancellable(response.body, options.signal)
+            : await read(buffered ? abortable(response) : response, options.responseType, status);
+        if (buffered) signal?.throwIfAborted();
         return { data, headers, status, statusText, config };
       } catch (error) {
         signal?.throwIfAborted();
@@ -141,24 +149,52 @@ export async function send(
   function abortable(response: Response) {
     const signal = init.signal;
     if (!transport || !signal || !response.body) return response;
-    // Injected transports may ignore init.signal. Propagate cancellation to their source.
-    const reader = response.body.getReader();
-    const cancel = () => void reader.cancel(signal.reason).catch(() => undefined);
-    signal.addEventListener("abort", cancel, { once: true });
-    const body = new ReadableStream<Uint8Array>({
-      async pull(controller) {
-        const chunk = await reader.read();
-        if (!chunk.done) return controller.enqueue(chunk.value);
-        controller.close();
-      },
-      cancel(reason) {
-        return reader.cancel(reason);
-      },
-    });
-    const cleanup = () => signal.removeEventListener("abort", cancel);
-    void reader.closed.then(cleanup, cleanup);
-    return new Response(body, { headers: response.headers, status: response.status });
+    // Only decode the body here. The Response constructor rejects upstream statuses outside 200–599.
+    return new Response(cancellable(response.body, signal), { headers: response.headers });
   }
+}
+
+function cancellable(source: ReadableStream<Uint8Array>, signal: AbortSignal) {
+  const reader = source.getReader();
+  let stopped = false;
+  let abort: () => void;
+  function release() {
+    stopped = true;
+    signal.removeEventListener("abort", abort);
+    reader.releaseLock();
+  }
+  function cancel(reason: unknown) {
+    const pending = reader.cancel(reason);
+    release();
+    return pending;
+  }
+  return new ReadableStream<Uint8Array>(
+    {
+      start(controller) {
+        abort = () => {
+          // Cancelling only the source would turn an interrupted download into a clean EOF.
+          controller.error(signal.reason);
+          void cancel(signal.reason).catch(() => undefined);
+        };
+        if (signal.aborted) abort();
+        else signal.addEventListener("abort", abort, { once: true });
+      },
+      async pull(controller) {
+        try {
+          const chunk = await reader.read();
+          if (stopped) return;
+          if (!chunk.done) return controller.enqueue(chunk.value);
+          release();
+          controller.close();
+        } catch (error) {
+          if (!stopped) release();
+          throw error;
+        }
+      },
+      cancel,
+    },
+    { highWaterMark: 0 },
+  );
 }
 
 function retryable(error: unknown) {
@@ -196,8 +232,12 @@ function delay(ms: number, signal?: AbortSignal | null) {
   });
 }
 
-async function read(response: Response, type: RequestOptions["responseType"]): Promise<unknown> {
-  if (response.status === 304 && (!type || type === "json")) return "";
+async function read(
+  response: Response,
+  type: RequestOptions["responseType"],
+  status: number,
+): Promise<unknown> {
+  if (status === 304 && (!type || type === "json")) return "";
   switch (type) {
     case undefined: {
       if (response.body === null) return undefined;
