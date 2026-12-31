@@ -477,3 +477,29 @@ export function inspectFailure(error: unknown) {
   const message = error.response.data.message;
   return { status, headers, errors, message };
 }
+
+export async function checkGeneratedDefaults(params: drive_v3.Params$Resource$Files$Get) {
+  const client = drive({ version: "v3", params });
+  const api: StrictDrive<typeof client> = client;
+  const file = { fileId: "item" };
+  // @ts-expect-error Defaults cannot satisfy a required fileId
+  await api.files.get({});
+  // @ts-expect-error The generated interface permits media downloads
+  (await api.files.get(file)).data.id?.toUpperCase();
+  interface JsonParams extends drive_v3.Params$Resource$Files$Get {
+    alt: "json";
+  }
+  const json: JsonParams = { alt: "json" };
+  (await api.files.get(file, { params: json })).data.id?.toUpperCase();
+  const metadata = drive({ version: "v3", params: json });
+  const strict: StrictDrive<typeof metadata> = metadata;
+  (await strict.files.get(file)).data.id?.toUpperCase();
+  // @ts-expect-error Per-call parameters may override the service's JSON default
+  (await strict.files.get(file, { params })).data.id?.toUpperCase();
+  // @ts-expect-error Global params must be an object
+  google.options({ params: "invalid" });
+  // @ts-expect-error Service params must be an object
+  drive({ version: "v3", params: 1 });
+  // @ts-expect-error Call params must be an object
+  await strict.files.get(file, { params: false });
+}

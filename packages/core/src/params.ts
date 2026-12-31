@@ -1,11 +1,11 @@
 import type { ClientOptions, RequestOptions } from "./types.js";
 
-export function mergeParams(...layers: (Record<string, unknown> | undefined)[]) {
+export function mergeParams(...layers: ClientOptions["params"][]) {
   const params: Record<string, unknown> = Object.create(null);
   for (const layer of layers) {
     if (!layer) continue;
     for (const name of Object.keys(layer)) {
-      const value = layer[name];
+      const value = (layer as Record<string, unknown>)[name];
       if (value === undefined) continue;
       if (name === "headers" && isHeaderBag(value) && isHeaderBag(params.headers)) {
         const headers = toHeaders(params.headers);

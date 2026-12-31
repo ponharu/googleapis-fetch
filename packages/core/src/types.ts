@@ -50,7 +50,7 @@ export interface ClientOptions {
   rootUrl?: string;
   fetch?: (input: URL, init: RequestInit) => Promise<Response>;
   fetchImplementation?: ClientOptions["fetch"];
-  params?: Record<string, unknown>;
+  params?: Record<string, unknown> | StandardParameters;
   headers?: HeadersInit;
   signal?: AbortSignal;
   /** Overall deadline in milliseconds. Zero disables the deadline. */
