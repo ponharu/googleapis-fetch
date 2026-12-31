@@ -15,6 +15,7 @@ const server = createServer(async (req, res) => {
   captures.push({
     method: req.method,
     path: url.pathname,
+    part: url.searchParams.getAll("part"),
     alt: url.searchParams.get("alt"),
     mode: url.searchParams.get("uploadType"),
     mime: req.headers["content-type"],
@@ -34,9 +35,7 @@ try {
   const reference = await exercise(official);
   const actual = await exercise(candidate);
   assert.deepEqual(actual, reference);
-  console.log(
-    "Drive transfers and BigQuery and YouTube multipart uploads match the reference client.",
-  );
+  console.log("Drive, BigQuery and YouTube transfers match the reference client.");
 } finally {
   server.close();
   server.closeAllConnections();
@@ -94,8 +93,24 @@ async function exercise(client) {
     requestBody: caption,
     media: { mimeType: "application/octet-stream", body: Readable.from([bytes]) },
   });
-  assert.equal(captures.length, 6);
-  const [simple, multipart, read, upload, videos, captions] = captures.splice(0);
+  await youtube.thumbnails.set({
+    videoId: "sample",
+    media: { mimeType: "image/jpeg", body: Readable.from([bytes]) },
+  });
+  const subtitles = await youtube.captions.download(
+    { id: "sample", alt: "media" },
+    { responseType: "arraybuffer" },
+  );
+  assert.deepEqual(Buffer.from(subtitles.data), bytes);
+  assert.equal(captures.length, 8);
+  const [simple, multipart, read, upload, videos, captions, thumbnail, subtitlesRead] =
+    captures.splice(0);
+  assert.equal(thumbnail.path, "/upload/youtube/v3/thumbnails/set");
+  assert.equal(thumbnail.mode, "media");
+  assert.deepEqual(thumbnail.data, bytes);
+  assert.equal(subtitlesRead.alt, "media");
+  assert.deepEqual(videos.part, ["snippet", "status"]);
+  assert.deepEqual(captions.part, ["snippet"]);
   assert.equal(videos.path, "/upload/youtube/v3/videos");
   assert.equal(captions.path, "/upload/youtube/v3/captions");
   assert.equal(read.alt, "media");
@@ -103,6 +118,8 @@ async function exercise(client) {
   assert.deepEqual(simple.data, bytes);
   assert.equal(upload.path, "/upload/bigquery/v2/projects/example.org%3Asample/jobs");
   return {
+    thumbnail,
+    subtitlesRead,
     simple,
     multipart: checkMultipart(multipart, { name: "binary.dat" }),
     read,

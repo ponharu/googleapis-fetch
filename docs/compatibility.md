@@ -82,8 +82,9 @@ After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the 
 | Tasks          | tasks.list                                                                     |
 | YouTube        | videos.list with an API key and repeated part and id parameters                |
 
-The transfer comparison also checks multipart YouTube `videos.insert` and `captions.insert`
-requests. The pinned Google client declares an optional empty `requestBody` for
+The transfer comparison checks multipart YouTube `videos.insert` and `captions.insert`
+requests, including repeated `part` parameters. It also compares media-only thumbnail
+uploads and binary caption downloads. The pinned Google client declares an optional empty `requestBody` for
 `thumbnails.set`. The Discovery definition has no request schema for this upload,
 so the Fetch declaration accepts `media` alone for the file.
 
