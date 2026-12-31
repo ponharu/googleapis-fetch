@@ -39,6 +39,16 @@
         "default": "./dist/admin.cjs"
       }
     },
+    "./bigquery": {
+      "import": {
+        "types": "./dist/types/googleapis-fetch/src/bigquery.generated.d.ts",
+        "default": "./dist/bigquery.js"
+      },
+      "require": {
+        "types": "./dist/types/googleapis-fetch/src/bigquery.generated.d.cts",
+        "default": "./dist/bigquery.cjs"
+      }
+    },
     "./calendar": {
       "import": {
         "types": "./dist/types/calendar/src/index.d.ts",

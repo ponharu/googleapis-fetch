@@ -34,7 +34,7 @@ try {
   const reference = await exercise(official);
   const actual = await exercise(candidate);
   assert.deepEqual(actual, reference);
-  console.log("Drive media and multipart uploads and binary downloads match the reference client.");
+  console.log("Drive transfers and BigQuery multipart uploads match the reference client.");
 } finally {
   server.close();
   server.closeAllConnections();
@@ -60,11 +60,37 @@ async function exercise(client) {
     { responseType: "arraybuffer" },
   );
   assert.deepEqual(Buffer.from(download.data), bytes);
-  assert.equal(captures.length, 3);
-  const [simple, multipart, read] = captures.splice(0);
+  const projectId = "example.org:sample";
+  const job = {
+    configuration: {
+      load: {
+        destinationTable: { projectId, datasetId: "events", tableId: "log" },
+        sourceFormat: "PARQUET",
+      },
+    },
+  };
+  await client
+    .bigquery({ version: "v2", rootUrl: "http://127.0.0.1:" + server.address().port + "/" })
+    .jobs.insert({
+      projectId,
+      requestBody: job,
+      media: { mimeType: "application/octet-stream", body: Readable.from([bytes]) },
+    });
+  assert.equal(captures.length, 4);
+  const [simple, multipart, read, upload] = captures.splice(0);
   assert.equal(read.alt, "media");
   assert.equal(simple.mode, "media");
   assert.deepEqual(simple.data, bytes);
+  assert.equal(upload.path, "/upload/bigquery/v2/projects/example.org%3Asample/jobs");
+  return {
+    simple,
+    multipart: checkMultipart(multipart, { name: "binary.dat" }),
+    read,
+    upload: checkMultipart(upload, job),
+  };
+}
+
+function checkMultipart(multipart, metadata) {
   assert.equal(multipart.mode, "multipart");
   assert.match(multipart.mime, /^multipart\/related;/i);
   const boundary = /boundary="?([^";\s]+)/i.exec(multipart.mime)[1];
@@ -82,17 +108,13 @@ async function exercise(client) {
     };
   });
   assert.equal(meta.type, "application/json");
-  assert.deepEqual(JSON.parse(meta.payload), { name: "binary.dat" });
+  assert.deepEqual(JSON.parse(meta.payload), metadata);
   assert.equal(media.type, "application/octet-stream");
   assert.deepEqual(Buffer.from(media.payload, "latin1"), bytes);
   return {
-    simple,
-    multipart: {
-      method: multipart.method,
-      path: multipart.path,
-      media,
-      meta: JSON.parse(meta.payload),
-    },
-    read,
+    method: multipart.method,
+    path: multipart.path,
+    media,
+    meta: JSON.parse(meta.payload),
   };
 }

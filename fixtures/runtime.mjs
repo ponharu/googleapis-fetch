@@ -35,9 +35,31 @@ export default {
     await checkTokenExchange();
     await checkKeyRedirect();
     await checkMultipart();
+    await checkBigQuery();
     return new Response(await check());
   },
 };
+
+async function checkBigQuery() {
+  const api = google.bigquery({
+    version: "v2",
+    fetch: async (url, init) => {
+      const request = new Request(url, init);
+      if (
+        request.url !== "https://bigquery.googleapis.com/bigquery/v2/projects/sample/queries" ||
+        request.method !== "POST" ||
+        (await request.json()).query !== "SELECT 1"
+      )
+        throw Error("Unexpected BigQuery request");
+      return Response.json({ rows: [{ f: [{ v: "1" }] }] });
+    },
+  });
+  const { data } = await api.jobs.query({
+    projectId: "sample",
+    requestBody: { query: "SELECT 1", useLegacySql: false },
+  });
+  if (data.rows[0].f[0].v !== "1") throw Error("Unexpected BigQuery result");
+}
 
 async function checkTokenExchange() {
   const client = new google.auth.OAuth2("fixture");

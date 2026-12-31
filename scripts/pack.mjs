@@ -13,7 +13,7 @@ import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import { registry } from "./services.ts";
 import { serviceBundle } from "./measure.mjs";
-import { focusedServices, serviceConsumers } from "./service-consumers.mjs";
+import { consumersFor, focusedServices, serviceConsumers } from "./service-consumers.mjs";
 
 const cwd = mkdtempSync(join(tmpdir(), "client-check-"));
 try {
@@ -177,11 +177,17 @@ async function checkServices() {
   for (const file of ["services.js", "services.cjs"])
     execFileSync(process.execPath, [file], { cwd, stdio: "inherit" });
 
-  for (const consumer of serviceConsumers) {
+  const bigquery = {
+    service: "bigquery",
+    version: "v2",
+    client: "Bigquery",
+    marker: "bigquery.googleapis.com",
+  };
+  for (const consumer of [...serviceConsumers, ...consumersFor([bigquery])]) {
     const code = Buffer.from(await serviceBundle(cwd, consumer.contents)).toString();
     const aggregate = consumer.style === "google";
     assert.equal(code.includes("calendar/v3"), aggregate, consumer.name);
-    for (const service of focusedServices) {
+    for (const service of [bigquery, ...focusedServices]) {
       assert.equal(
         code.includes(service.marker),
         aggregate || consumer.services.includes(service),

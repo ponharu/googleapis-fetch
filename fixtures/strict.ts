@@ -13,7 +13,7 @@ import type {
   drive_v3,
   MethodOptions as DriveOptions,
 } from "@googleapis/drive";
-import { google, withResponseStatus, type StrictClient } from "googleapis";
+import { calendar_v3, google, withResponseStatus, type StrictClient } from "googleapis";
 import {
   drive,
   withResponseStatus as driveWithStatus,
@@ -23,6 +23,7 @@ import {
 export async function checkStrictClients(options: { responseType?: "text" }) {
   const calendar = google.calendar("v3");
   const strict: StrictClient<typeof calendar> = calendar;
+  new calendar_v3.Resource$Events(strict.context);
   const driveClient = drive("v3");
   const standalone: StrictDrive<typeof driveClient> = driveClient;
 
@@ -243,6 +244,11 @@ export function checkCredentials(
 export async function checkStatuses(options: { responseType?: "blob" }, alt: string) {
   const client = google.calendar({ version: "v3", validateStatus: () => true });
   const events = withResponseStatus(client, "enums").events;
+  const resource = withResponseStatus(new calendar_v3.Resource$Events(events.context));
+  const fromResource = await resource.list({ calendarId: "primary" });
+  if (fromResource.status === 304) {
+    const _cache: "" = fromResource.data;
+  }
   const params = { calendarId: "primary", eventId: "event" };
   // @ts-expect-error A status-aware client still checks required parameters
   await events.get({ calendarId: "primary" });

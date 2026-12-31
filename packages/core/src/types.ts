@@ -99,11 +99,13 @@ export type StrictClient<
   Mode extends "required" | "enums" = "required",
   View extends ResponseMode = "default",
 > = {
-  [K in keyof T]: T[K] extends {
-    readonly [strictMethod]?: infer M extends Record<Mode, Record<View, unknown>>;
-  }
-    ? M[Mode][View]
-    : StrictClient<T[K], Mode, View>;
+  [K in keyof T]: K extends "context"
+    ? T[K]
+    : T[K] extends {
+          readonly [strictMethod]?: infer M extends Record<Mode, Record<View, unknown>>;
+        }
+      ? M[Mode][View]
+      : StrictClient<T[K], Mode, View>;
 };
 
 export interface Method<

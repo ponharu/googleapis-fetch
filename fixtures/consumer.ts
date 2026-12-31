@@ -1,4 +1,4 @@
-import { google, type calendar_v3 } from "googleapis";
+import { google, calendar_v3 } from "googleapis";
 import { calendar } from "@googleapis/calendar";
 
 import { serviceAccount } from "./migration.js";
@@ -24,6 +24,8 @@ export async function exercise(rootUrl: string) {
     start: { date: "2026-03-01" },
     end: { date: "2026-03-02" },
   };
+  const warehouse = google.bigquery({ version: "v2", ...options });
+  const projectId = "example.org:sample";
   const results = [
     await api.events.list(request, { params: { fields: "items(id)", maxResults: 2 } }),
     await standalone.events.insert({ calendarId: "primary", requestBody: event }),
@@ -53,6 +55,16 @@ export async function exercise(rootUrl: string) {
     await google
       .tasks({ version: "v1", ...options })
       .tasks.list({ tasklist: "work", showCompleted: false }),
+    await warehouse.jobs.query({
+      projectId,
+      requestBody: { query: "SELECT 1", useLegacySql: false },
+    }),
+    await warehouse.tabledata.insertAll({
+      projectId,
+      datasetId: "events",
+      tableId: "log$20260101",
+      requestBody: { rows: [{ insertId: "first", json: { count: 1, note: null } }] },
+    }),
     await google.classroom({ version: "v1", ...options }).courses.list({ pageSize: 10 }),
     await google
       .driveactivity({ version: "v2", ...options })
@@ -75,7 +87,35 @@ export async function exercise(rootUrl: string) {
     const e = error as { response?: { status: number; data: unknown } };
     failure = { status: e.response?.status, data: e.response?.data };
   }
+  const events = new calendar_v3.Resource$Events(api.context);
+  google.options({ params: { quotaUser: "global", maxResults: 9 } });
+  const callback = await new Promise((resolve, reject) => {
+    const returned = events.list(
+      { calendarId: "primary", maxResults: 0 },
+      { params: { fields: "items(id)", maxResults: 2 } },
+      (error, response) => {
+        if (error) reject(error);
+        else resolve({ data: response?.data, status: response?.status });
+      },
+    );
+    if (returned !== undefined) reject(new Error("Unexpected callback return"));
+  });
+  google.options();
+  const callbackFailure = await new Promise((resolve, reject) => {
+    events.get({ calendarId: "primary", eventId: "missing" }, (error, response) => {
+      if (!error || response) reject(new Error("Expected only a callback error"));
+      else resolve((error as { response?: { status: number } }).response?.status);
+    });
+  });
+  const empty = google.calendar({ version: "v3", rootUrl, auth: new google.auth.OAuth2() });
+  const authFailure = await empty.colors.get().then(
+    () => false,
+    (error: unknown) => error instanceof Error && !("response" in error),
+  );
   return {
+    callback,
+    callbackFailure,
+    authFailure,
     account: await serviceAccount("app@example.org", "synthetic"),
     results: results.map(({ data, status, headers }) => ({
       data,

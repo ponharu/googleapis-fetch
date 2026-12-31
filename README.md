@@ -7,7 +7,7 @@ A lightweight, zero-dependency drop-in replacement for googleapis, built on Fetc
 Use the same Google API calls in Cloudflare Workers, Node.js, Bun and Deno.
 Full compatibility is a work in progress. Check [what changes](docs/compatibility.md#differences-to-check-before-switching) before migrating.
 
-[Quick start](#read-a-calendar) · [15 services](#choose-a-client) · [Migration](docs/migration.md) · [Examples](examples/README.md) · [Benchmarks](docs/benchmarks.md)
+[Quick start](#read-a-calendar) · [16 services](#choose-a-client) · [Migration](docs/migration.md) · [Examples](examples/README.md) · [Benchmarks](docs/benchmarks.md)
 
 ## Switch from googleapis
 
@@ -62,7 +62,7 @@ and service accounts.
 
 ## Choose a client
 
-- **Keep existing calls** — Use `google` from `googleapis-fetch` to access all 15 services
+- **Keep existing calls** — Use `google` from `googleapis-fetch` to access all 16 services
   and share defaults through `google.options()`.
 - **Bundle selected services** — Import a factory from `googleapis-fetch/<service>`.
   Pass options to the factory directly. These clients do not inherit `google.options()`.
@@ -85,6 +85,7 @@ export function clients(accessToken: string) {
 | Service        | Version                                         | Import from                      | Standalone package                                                  |
 | -------------- | ----------------------------------------------- | -------------------------------- | ------------------------------------------------------------------- |
 | Admin          | `directory_v1`, `reports_v1`, `datatransfer_v1` | `googleapis-fetch/admin`         | —                                                                   |
+| BigQuery       | `v2`                                            | `googleapis-fetch/bigquery`      | —                                                                   |
 | Calendar       | `v3`                                            | `googleapis-fetch/calendar`      | [`@ponharu/googleapis-fetch-calendar`](packages/calendar/README.md) |
 | Chat           | `v1`                                            | `googleapis-fetch/chat`          | [`@ponharu/googleapis-fetch-chat`](packages/chat/README.md)         |
 | Classroom      | `v1`                                            | `googleapis-fetch/classroom`     | —                                                                   |
@@ -100,6 +101,7 @@ export function clients(accessToken: string) {
 | Slides         | `v1`                                            | `googleapis-fetch/slides`        | [`@ponharu/googleapis-fetch-slides`](packages/slides/README.md)     |
 | Tasks          | `v1`                                            | `googleapis-fetch/tasks`         | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
 
+See [BigQuery](docs/migration.md#bigquery) for a query example and how to read cell values.
 For [Admin SDK](docs/migration.md#admin-sdk), the version selects Directory, Reports or
 Data Transfer. The OAuth2 API provides user information and token metadata. Use
 `google.auth.OAuth2` to obtain credentials.

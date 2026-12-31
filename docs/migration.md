@@ -42,7 +42,7 @@ Use the [package list](../README.md#choose-a-client) to match your service and v
 
 - For Drive, import `drive` from `@ponharu/googleapis-fetch-drive` and keep calling
   `drive({ version: "v3", auth }).files.list()`.
-- For Admin, Classroom, Drive Activity and OAuth2, install `googleapis-fetch`. Use `google` or
+- For Admin, BigQuery, Classroom, Drive Activity and OAuth2, install `googleapis-fetch`. Use `google` or
   import a single factory from a subpath such as `googleapis-fetch/classroom`.
 
 ## 2. Update imports in the files you want to migrate
@@ -83,6 +83,32 @@ const { data } = await fetchGoogle.sheets("v4").spreadsheets.values.get({
 const cell = data.values?.[0]?.[0];
 const text = typeof cell === "string" ? cell.trim() : undefined;
 ```
+
+### BigQuery
+
+Use `google.bigquery({ version: "v2", auth })` with the aggregate client or import
+the factory directly. This query reads the first cell of the initial response.
+
+```ts
+import { bigquery, type OAuth2Client } from "googleapis-fetch/bigquery";
+
+export async function firstCell(projectId: string, auth: OAuth2Client) {
+  const api = bigquery({ version: "v2", auth });
+  const { data } = await api.jobs.query({
+    projectId,
+    requestBody: { query: "SELECT 1", useLegacySql: false },
+  });
+  const value = data.rows?.[0]?.f?.[0]?.v;
+  return typeof value === "string" ? value : undefined;
+}
+```
+
+Cell values and `Schema$JsonValue` are `unknown`. Check their types before use.
+Rows sent via `tabledata.insertAll` can contain JSON nulls. For an incomplete query or
+more pages, use `jobs.getQueryResults` with the returned job reference and any page token.
+Pass project and table IDs directly, including a domain prefix or partition decorator.
+For load jobs, `jobs.insert` accepts job metadata in `requestBody` and bytes in
+`media.body`. The generated client does not manage resumable upload sessions.
 
 ### Admin SDK
 
