@@ -1,0 +1,64 @@
+{
+  "resources": {
+    "activities": {
+      "methods": {
+        "list": {"httpMethod":"GET","path":"admin/reports/v1/activity/users/{userKey}/applications/{applicationName}","parameters":{"actorIpAddress":{"type":"string"},"agentInfoFilter":{"type":"string"},"applicationInfoFilter":{"type":"string"},"applicationName":{"type":"string","required":true},"customerId":{"type":"string"},"deviceFilter":{"type":"string"},"endTime":{"type":"string"},"eventName":{"type":"string"},"filters":{"type":"string"},"groupIdFilter":{"type":"string"},"includeSensitiveData":{"type":"boolean"},"maxResults":{"type":"integer"},"networkInfoFilter":{"type":"string"},"orgUnitID":{"type":"string"},"pageToken":{"type":"string"},"resourceDetailsFilter":{"type":"string"},"startTime":{"type":"string"},"statusFilter":{"type":"string"},"userKey":{"type":"string","required":true}},"response":{"$ref":"Activities"}},
+        "watch": {"httpMethod":"POST","path":"admin/reports/v1/activity/users/{userKey}/applications/{applicationName}/watch","parameters":{"actorIpAddress":{"type":"string"},"applicationName":{"type":"string","required":true},"customerId":{"type":"string"},"endTime":{"type":"string"},"eventName":{"type":"string"},"filters":{"type":"string"},"groupIdFilter":{"type":"string"},"maxResults":{"type":"integer"},"orgUnitID":{"type":"string"},"pageToken":{"type":"string"},"startTime":{"type":"string"},"userKey":{"type":"string","required":true}},"request":{"$ref":"Channel"},"response":{"$ref":"Channel"}}
+      }
+    },
+    "channels": {
+      "methods": {
+        "stop": {"httpMethod":"POST","path":"admin/reports_v1/channels/stop","parameters":{},"request":{"$ref":"Channel"}}
+      }
+    },
+    "customerUsageReports": {
+      "methods": {
+        "get": {"httpMethod":"GET","path":"admin/reports/v1/usage/dates/{date}","parameters":{"customerId":{"type":"string"},"date":{"type":"string","required":true},"pageToken":{"type":"string"},"parameters":{"type":"string"}},"response":{"$ref":"UsageReports"}}
+      }
+    },
+    "entityUsageReports": {
+      "methods": {
+        "get": {"httpMethod":"GET","path":"admin/reports/v1/usage/{entityType}/{entityKey}/dates/{date}","parameters":{"customerId":{"type":"string"},"date":{"type":"string","required":true},"entityKey":{"type":"string","required":true},"entityType":{"type":"string","required":true},"filters":{"type":"string"},"maxResults":{"type":"integer"},"pageToken":{"type":"string"},"parameters":{"type":"string"}},"response":{"$ref":"UsageReports"}}
+      }
+    },
+    "userUsageReport": {
+      "methods": {
+        "get": {"httpMethod":"GET","path":"admin/reports/v1/usage/users/{userKey}/dates/{date}","parameters":{"customerId":{"type":"string"},"date":{"type":"string","required":true},"filters":{"type":"string"},"groupIdFilter":{"type":"string"},"maxResults":{"type":"integer"},"orgUnitID":{"type":"string"},"pageToken":{"type":"string"},"parameters":{"type":"string"},"userKey":{"type":"string","required":true}},"response":{"$ref":"UsageReports"}}
+      }
+    }
+  },
+  "name": "admin",
+  "version": "reports_v1",
+  "revision": "20261215",
+  "rootUrl": "https://admin.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "Activities": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"Activity"}},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "Activity": {"type":"object","properties":{"actor":{"type":"object","properties":{"agentAttributionInfo":{"$ref":"AgentAttributionInfo"},"applicationInfo":{"type":"object","properties":{"applicationName":{"type":"string"},"impersonation":{"type":"boolean"},"oauthClientId":{"type":"string"}}},"callerType":{"type":"string"},"email":{"type":"string"},"key":{"type":"string"},"profileId":{"type":"string"}}},"etag":{"type":"string"},"events":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"parameters":{"type":"array","items":{"type":"object","properties":{"boolValue":{"type":"boolean"},"intValue":{"type":"string"},"messageValue":{"type":"object","properties":{"parameter":{"type":"array","items":{"$ref":"NestedParameter"}}}},"multiIntValue":{"type":"array","items":{"type":"string"}},"multiMessageValue":{"type":"array","items":{"type":"object","properties":{"parameter":{"type":"array","items":{"$ref":"NestedParameter"}}}}},"multiValue":{"type":"array","items":{"type":"string"}},"name":{"type":"string"},"value":{"type":"string"}}}},"resourceIds":{"type":"array","items":{"type":"string"}},"sensitiveParameters":{"type":"array","items":{"type":"object","properties":{"boolValue":{"type":"boolean"},"intValue":{"type":"string"},"messageValue":{"type":"object","properties":{"parameter":{"type":"array","items":{"$ref":"NestedParameter"}}}},"multiIntValue":{"type":"array","items":{"type":"string"}},"multiMessageValue":{"type":"array","items":{"type":"object","properties":{"parameter":{"type":"array","items":{"$ref":"NestedParameter"}}}}},"multiValue":{"type":"array","items":{"type":"string"}},"name":{"type":"string"},"value":{"type":"string"}}}},"status":{"$ref":"ActivityEventsStatus"},"type":{"type":"string"}}}},"id":{"type":"object","properties":{"applicationName":{"type":"string"},"customerId":{"type":"string"},"time":{"type":"string"},"uniqueQualifier":{"type":"string"}}},"ipAddress":{"type":"string"},"isAgenticAction":{"type":"boolean"},"kind":{"type":"string"},"networkInfo":{"$ref":"ActivityNetworkInfo"},"ownerDomain":{"type":"string"},"resourceDetails":{"type":"array","items":{"$ref":"ResourceDetails"}},"userDeviceInfo":{"$ref":"ActivityUserDeviceInfo"}}},
+    "ActivityEventsStatus": {"type":"object","properties":{"errorCode":{"type":"string"},"errorMessage":{"type":"string"},"eventStatus":{"type":"string"},"httpStatusCode":{"type":"integer"}}},
+    "ActivityNetworkInfo": {"type":"object","properties":{"ipAsn":{"type":"array","items":{"type":"integer"}},"regionCode":{"type":"string"},"subdivisionCode":{"type":"string"}}},
+    "ActivityUserDeviceInfo": {"type":"object","properties":{"deviceId":{"type":"string"},"deviceOsVersion":{"type":"string"},"deviceType":{"type":"string"}}},
+    "AgentAttributionInfo": {"type":"object","properties":{"agentId":{"type":"string"},"agentName":{"type":"string"},"agentOwner":{"$ref":"AgentAttributionInfoAgentOwner"},"agentType":{"type":"string"}}},
+    "AgentAttributionInfoAgentOwner": {"type":"object","properties":{"email":{"type":"string"}}},
+    "AppliedLabel": {"type":"object","properties":{"fieldValues":{"type":"array","items":{"$ref":"FieldValue"}},"id":{"type":"string"},"reason":{"$ref":"Reason"},"title":{"type":"string"}}},
+    "Channel": {"type":"object","properties":{"address":{"type":"string"},"expiration":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"params":{"type":"object","additionalProperties":{"type":"string"}},"payload":{"type":"boolean"},"resourceId":{"type":"string"},"resourceUri":{"type":"string"},"token":{"type":"string"},"type":{"type":"string"}}},
+    "CustomerIdentity": {"type":"object","properties":{"id":{"type":"string"}}},
+    "Date": {"type":"object","properties":{"day":{"type":"integer"},"month":{"type":"integer"},"year":{"type":"integer"}}},
+    "FieldValue": {"type":"object","properties":{"dateValue":{"$ref":"Date"},"displayName":{"type":"string"},"id":{"type":"string"},"integerValue":{"type":"string"},"longTextValue":{"type":"string"},"reason":{"$ref":"Reason"},"selectionListValue":{"$ref":"FieldValueSelectionListValue"},"selectionValue":{"$ref":"FieldValueSelectionValue"},"textListValue":{"$ref":"FieldValueTextListValue"},"textValue":{"type":"string"},"type":{"type":"string"},"unsetValue":{"type":"boolean"},"userListValue":{"$ref":"FieldValueUserListValue"},"userValue":{"$ref":"FieldValueUserValue"}}},
+    "FieldValueSelectionListValue": {"type":"object","properties":{"values":{"type":"array","items":{"$ref":"FieldValueSelectionValue"}}}},
+    "FieldValueSelectionValue": {"type":"object","properties":{"badged":{"type":"boolean"},"displayName":{"type":"string"},"id":{"type":"string"}}},
+    "FieldValueTextListValue": {"type":"object","properties":{"values":{"type":"array","items":{"type":"string"}}}},
+    "FieldValueUserListValue": {"type":"object","properties":{"values":{"type":"array","items":{"$ref":"FieldValueUserValue"}}}},
+    "FieldValueUserValue": {"type":"object","properties":{"email":{"type":"string"}}},
+    "GroupIdentity": {"type":"object","properties":{"groupEmail":{"type":"string"},"id":{"type":"string"}}},
+    "NestedParameter": {"type":"object","properties":{"boolValue":{"type":"boolean"},"intValue":{"type":"string"},"multiBoolValue":{"type":"array","items":{"type":"boolean"}},"multiIntValue":{"type":"array","items":{"type":"string"}},"multiValue":{"type":"array","items":{"type":"string"}},"name":{"type":"string"},"value":{"type":"string"}}},
+    "OwnerDetails": {"type":"object","properties":{"ownerIdentity":{"type":"array","items":{"$ref":"OwnerIdentity"}},"ownerType":{"type":"string"}}},
+    "OwnerIdentity": {"type":"object","properties":{"customerIdentity":{"$ref":"CustomerIdentity"},"groupIdentity":{"$ref":"GroupIdentity"},"sharedDriveIdentity":{"$ref":"SharedDriveIdentity"},"userIdentity":{"$ref":"UserIdentity"}}},
+    "Reason": {"type":"object","properties":{"reasonType":{"type":"string"}}},
+    "ResourceDetails": {"type":"object","properties":{"appliedLabels":{"type":"array","items":{"$ref":"AppliedLabel"}},"id":{"type":"string"},"ownerDetails":{"$ref":"OwnerDetails"},"relation":{"type":"string"},"title":{"type":"string"},"type":{"type":"string"}}},
+    "SharedDriveIdentity": {"type":"object","properties":{"id":{"type":"string"},"sharedDriveName":{"type":"string"}}},
+    "UsageReport": {"type":"object","properties":{"date":{"type":"string"},"entity":{"type":"object","properties":{"customerId":{"type":"string"},"entityId":{"type":"string"},"profileId":{"type":"string"},"type":{"type":"string"},"userEmail":{"type":"string"}}},"etag":{"type":"string"},"kind":{"type":"string"},"parameters":{"type":"array","items":{"type":"object","properties":{"boolValue":{"type":"boolean"},"datetimeValue":{"type":"string"},"intValue":{"type":"string"},"msgValue":{"type":"array","items":{"type":"object","additionalProperties":{"type":"any"}}},"name":{"type":"string"},"stringValue":{"type":"string"}}}}}},
+    "UsageReports": {"type":"object","properties":{"etag":{"type":"string"},"kind":{"type":"string"},"nextPageToken":{"type":"string"},"usageReports":{"type":"array","items":{"$ref":"UsageReport"}},"warnings":{"type":"array","items":{"type":"object","properties":{"code":{"type":"string"},"data":{"type":"array","items":{"type":"object","properties":{"key":{"type":"string"},"value":{"type":"string"}}}},"message":{"type":"string"}}}}}},
+    "UserIdentity": {"type":"object","properties":{"id":{"type":"string"},"userEmail":{"type":"string"}}}
+  }
+}

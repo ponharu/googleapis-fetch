@@ -1,0 +1,386 @@
+{
+  "resources": {
+    "asps": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/users/{userKey}/asps/{codeId}","parameters":{"codeId":{"type":"integer","required":true},"userKey":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/users/{userKey}/asps/{codeId}","parameters":{"codeId":{"type":"integer","required":true},"userKey":{"type":"string","required":true}},"response":{"$ref":"Asp"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/users/{userKey}/asps","parameters":{"userKey":{"type":"string","required":true}},"response":{"$ref":"Asps"}}
+      }
+    },
+    "channels": {
+      "methods": {
+        "stop": {"httpMethod":"POST","path":"admin/directory_v1/channels/stop","parameters":{},"request":{"$ref":"Channel"}}
+      }
+    },
+    "chromeosdevices": {
+      "methods": {
+        "action": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customerId}/devices/chromeos/{resourceId}/action","parameters":{"customerId":{"type":"string","required":true},"resourceId":{"type":"string","required":true}},"request":{"$ref":"ChromeOsDeviceAction"}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/devices/chromeos/{deviceId}","parameters":{"customerId":{"type":"string","required":true},"deviceId":{"type":"string","required":true},"projection":{"type":"string"}},"response":{"$ref":"ChromeOsDevice"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/devices/chromeos","parameters":{"customerId":{"type":"string","required":true},"includeChildOrgunits":{"type":"boolean"},"maxResults":{"type":"integer"},"orderBy":{"type":"string"},"orgUnitPath":{"type":"string"},"pageToken":{"type":"string"},"projection":{"type":"string"},"query":{"type":"string"},"sortOrder":{"type":"string"}},"response":{"$ref":"ChromeOsDevices"}},
+        "moveDevicesToOu": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customerId}/devices/chromeos/moveDevicesToOu","parameters":{"customerId":{"type":"string","required":true},"orgUnitPath":{"type":"string","required":true}},"request":{"$ref":"ChromeOsMoveDevicesToOu"}},
+        "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/customer/{customerId}/devices/chromeos/{deviceId}","parameters":{"customerId":{"type":"string","required":true},"deviceId":{"type":"string","required":true},"projection":{"type":"string"}},"request":{"$ref":"ChromeOsDevice"},"response":{"$ref":"ChromeOsDevice"}},
+        "update": {"httpMethod":"PUT","path":"admin/directory/v1/customer/{customerId}/devices/chromeos/{deviceId}","parameters":{"customerId":{"type":"string","required":true},"deviceId":{"type":"string","required":true},"projection":{"type":"string"}},"request":{"$ref":"ChromeOsDevice"},"response":{"$ref":"ChromeOsDevice"}}
+      }
+    },
+    "customer": {
+      "resources": {
+        "devices": {
+          "resources": {
+            "chromeos": {
+              "methods": {
+                "batchChangeStatus": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customerId}/devices/chromeos:batchChangeStatus","parameters":{"customerId":{"type":"string","required":true}},"request":{"$ref":"BatchChangeChromeOsDeviceStatusRequest"},"response":{"$ref":"BatchChangeChromeOsDeviceStatusResponse"}},
+                "countChromeOsDevices": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/devices/chromeos:countChromeOsDevices","parameters":{"customerId":{"type":"string","required":true},"filter":{"type":"string"},"includeChildOrgunits":{"type":"boolean"},"orgUnitPath":{"type":"string"}},"response":{"$ref":"CountChromeOsDevicesResponse"}},
+                "issueCommand": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customerId}/devices/chromeos/{deviceId}:issueCommand","parameters":{"customerId":{"type":"string","required":true},"deviceId":{"type":"string","required":true}},"request":{"$ref":"DirectoryChromeosdevicesIssueCommandRequest"},"response":{"$ref":"DirectoryChromeosdevicesIssueCommandResponse"}}
+              },
+              "resources": {
+                "commands": {
+                  "methods": {
+                    "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/devices/chromeos/{deviceId}/commands/{commandId}","parameters":{"commandId":{"type":"string","required":true},"customerId":{"type":"string","required":true},"deviceId":{"type":"string","required":true}},"response":{"$ref":"DirectoryChromeosdevicesCommand"}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "customers": {
+      "methods": {
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/customers/{customerKey}","parameters":{"customerKey":{"type":"string","required":true}},"response":{"$ref":"Customer"}},
+        "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/customers/{customerKey}","parameters":{"customerKey":{"type":"string","required":true}},"request":{"$ref":"Customer"},"response":{"$ref":"Customer"}},
+        "update": {"httpMethod":"PUT","path":"admin/directory/v1/customers/{customerKey}","parameters":{"customerKey":{"type":"string","required":true}},"request":{"$ref":"Customer"},"response":{"$ref":"Customer"}}
+      },
+      "resources": {
+        "chrome": {
+          "resources": {
+            "printServers": {
+              "methods": {
+                "batchCreatePrintServers": {"httpMethod":"POST","path":"admin/directory/v1/{+parent}/chrome/printServers:batchCreatePrintServers","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"BatchCreatePrintServersRequest"},"response":{"$ref":"BatchCreatePrintServersResponse"}},
+                "batchDeletePrintServers": {"httpMethod":"POST","path":"admin/directory/v1/{+parent}/chrome/printServers:batchDeletePrintServers","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"BatchDeletePrintServersRequest"},"response":{"$ref":"BatchDeletePrintServersResponse"}},
+                "create": {"httpMethod":"POST","path":"admin/directory/v1/{+parent}/chrome/printServers","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"PrintServer"},"response":{"$ref":"PrintServer"}},
+                "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+                "get": {"httpMethod":"GET","path":"admin/directory/v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"PrintServer"}},
+                "list": {"httpMethod":"GET","path":"admin/directory/v1/{+parent}/chrome/printServers","parameters":{"filter":{"type":"string"},"orderBy":{"type":"string"},"orgUnitId":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListPrintServersResponse"}},
+                "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"PrintServer"},"response":{"$ref":"PrintServer"}}
+              }
+            },
+            "printers": {
+              "methods": {
+                "batchCreatePrinters": {"httpMethod":"POST","path":"admin/directory/v1/{+parent}/chrome/printers:batchCreatePrinters","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"BatchCreatePrintersRequest"},"response":{"$ref":"BatchCreatePrintersResponse"}},
+                "batchDeletePrinters": {"httpMethod":"POST","path":"admin/directory/v1/{+parent}/chrome/printers:batchDeletePrinters","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"BatchDeletePrintersRequest"},"response":{"$ref":"BatchDeletePrintersResponse"}},
+                "create": {"httpMethod":"POST","path":"admin/directory/v1/{+parent}/chrome/printers","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"Printer"},"response":{"$ref":"Printer"}},
+                "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
+                "get": {"httpMethod":"GET","path":"admin/directory/v1/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Printer"}},
+                "list": {"httpMethod":"GET","path":"admin/directory/v1/{+parent}/chrome/printers","parameters":{"filter":{"type":"string"},"orderBy":{"type":"string"},"orgUnitId":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListPrintersResponse"}},
+                "listPrinterModels": {"httpMethod":"GET","path":"admin/directory/v1/{+parent}/chrome/printers:listPrinterModels","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListPrinterModelsResponse"}},
+                "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/{+name}","parameters":{"clearMask":{"type":"string"},"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Printer"},"response":{"$ref":"Printer"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "domainAliases": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customer}/domainaliases/{domainAliasName}","parameters":{"customer":{"type":"string","required":true},"domainAliasName":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/domainaliases/{domainAliasName}","parameters":{"customer":{"type":"string","required":true},"domainAliasName":{"type":"string","required":true}},"response":{"$ref":"DomainAlias"}},
+        "insert": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customer}/domainaliases","parameters":{"customer":{"type":"string","required":true}},"request":{"$ref":"DomainAlias"},"response":{"$ref":"DomainAlias"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/domainaliases","parameters":{"customer":{"type":"string","required":true},"parentDomainName":{"type":"string"}},"response":{"$ref":"DomainAliases"}}
+      }
+    },
+    "domains": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customer}/domains/{domainName}","parameters":{"customer":{"type":"string","required":true},"domainName":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/domains/{domainName}","parameters":{"customer":{"type":"string","required":true},"domainName":{"type":"string","required":true}},"response":{"$ref":"Domains"}},
+        "insert": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customer}/domains","parameters":{"customer":{"type":"string","required":true}},"request":{"$ref":"Domains"},"response":{"$ref":"Domains"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/domains","parameters":{"customer":{"type":"string","required":true}},"response":{"$ref":"Domains2"}}
+      }
+    },
+    "groups": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/groups/{groupKey}","parameters":{"groupKey":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/groups/{groupKey}","parameters":{"groupKey":{"type":"string","required":true}},"response":{"$ref":"Group"}},
+        "insert": {"httpMethod":"POST","path":"admin/directory/v1/groups","parameters":{},"request":{"$ref":"Group"},"response":{"$ref":"Group"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/groups","parameters":{"customer":{"type":"string"},"domain":{"type":"string"},"maxResults":{"type":"integer"},"orderBy":{"type":"string"},"pageToken":{"type":"string"},"query":{"type":"string"},"sortOrder":{"type":"string"},"userKey":{"type":"string"}},"response":{"$ref":"Groups"}},
+        "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/groups/{groupKey}","parameters":{"groupKey":{"type":"string","required":true}},"request":{"$ref":"Group"},"response":{"$ref":"Group"}},
+        "update": {"httpMethod":"PUT","path":"admin/directory/v1/groups/{groupKey}","parameters":{"groupKey":{"type":"string","required":true}},"request":{"$ref":"Group"},"response":{"$ref":"Group"}}
+      },
+      "resources": {
+        "aliases": {
+          "methods": {
+            "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/groups/{groupKey}/aliases/{alias}","parameters":{"alias":{"type":"string","required":true},"groupKey":{"type":"string","required":true}}},
+            "insert": {"httpMethod":"POST","path":"admin/directory/v1/groups/{groupKey}/aliases","parameters":{"groupKey":{"type":"string","required":true}},"request":{"$ref":"Alias"},"response":{"$ref":"Alias"}},
+            "list": {"httpMethod":"GET","path":"admin/directory/v1/groups/{groupKey}/aliases","parameters":{"groupKey":{"type":"string","required":true}},"response":{"$ref":"Aliases"}}
+          }
+        }
+      }
+    },
+    "members": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/groups/{groupKey}/members/{memberKey}","parameters":{"groupKey":{"type":"string","required":true},"memberKey":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/groups/{groupKey}/members/{memberKey}","parameters":{"groupKey":{"type":"string","required":true},"memberKey":{"type":"string","required":true}},"response":{"$ref":"Member"}},
+        "hasMember": {"httpMethod":"GET","path":"admin/directory/v1/groups/{groupKey}/hasMember/{memberKey}","parameters":{"groupKey":{"type":"string","required":true},"memberKey":{"type":"string","required":true}},"response":{"$ref":"MembersHasMember"}},
+        "insert": {"httpMethod":"POST","path":"admin/directory/v1/groups/{groupKey}/members","parameters":{"groupKey":{"type":"string","required":true}},"request":{"$ref":"Member"},"response":{"$ref":"Member"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/groups/{groupKey}/members","parameters":{"groupKey":{"type":"string","required":true},"includeDerivedMembership":{"type":"boolean"},"maxResults":{"type":"integer"},"pageToken":{"type":"string"},"roles":{"type":"string"}},"response":{"$ref":"Members"}},
+        "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/groups/{groupKey}/members/{memberKey}","parameters":{"groupKey":{"type":"string","required":true},"memberKey":{"type":"string","required":true}},"request":{"$ref":"Member"},"response":{"$ref":"Member"}},
+        "update": {"httpMethod":"PUT","path":"admin/directory/v1/groups/{groupKey}/members/{memberKey}","parameters":{"groupKey":{"type":"string","required":true},"memberKey":{"type":"string","required":true}},"request":{"$ref":"Member"},"response":{"$ref":"Member"}}
+      }
+    },
+    "mobiledevices": {
+      "methods": {
+        "action": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customerId}/devices/mobile/{resourceId}/action","parameters":{"customerId":{"type":"string","required":true},"resourceId":{"type":"string","required":true}},"request":{"$ref":"MobileDeviceAction"}},
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customerId}/devices/mobile/{resourceId}","parameters":{"customerId":{"type":"string","required":true},"resourceId":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/devices/mobile/{resourceId}","parameters":{"customerId":{"type":"string","required":true},"projection":{"type":"string"},"resourceId":{"type":"string","required":true}},"response":{"$ref":"MobileDevice"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/devices/mobile","parameters":{"customerId":{"type":"string","required":true},"maxResults":{"type":"integer"},"orderBy":{"type":"string"},"pageToken":{"type":"string"},"projection":{"type":"string"},"query":{"type":"string"},"sortOrder":{"type":"string"}},"response":{"$ref":"MobileDevices"}}
+      }
+    },
+    "orgunits": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customerId}/orgunits/{+orgUnitPath}","parameters":{"customerId":{"type":"string","required":true},"orgUnitPath":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/orgunits/{+orgUnitPath}","parameters":{"customerId":{"type":"string","required":true},"orgUnitPath":{"type":"string","required":true}},"response":{"$ref":"OrgUnit"}},
+        "insert": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customerId}/orgunits","parameters":{"customerId":{"type":"string","required":true}},"request":{"$ref":"OrgUnit"},"response":{"$ref":"OrgUnit"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/orgunits","parameters":{"customerId":{"type":"string","required":true},"orgUnitPath":{"type":"string"},"type":{"type":"string"}},"response":{"$ref":"OrgUnits"}},
+        "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/customer/{customerId}/orgunits/{+orgUnitPath}","parameters":{"customerId":{"type":"string","required":true},"orgUnitPath":{"type":"string","required":true}},"request":{"$ref":"OrgUnit"},"response":{"$ref":"OrgUnit"}},
+        "update": {"httpMethod":"PUT","path":"admin/directory/v1/customer/{customerId}/orgunits/{+orgUnitPath}","parameters":{"customerId":{"type":"string","required":true},"orgUnitPath":{"type":"string","required":true}},"request":{"$ref":"OrgUnit"},"response":{"$ref":"OrgUnit"}}
+      }
+    },
+    "privileges": {
+      "methods": {
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/roles/ALL/privileges","parameters":{"customer":{"type":"string","required":true}},"response":{"$ref":"Privileges"}}
+      }
+    },
+    "resources": {
+      "resources": {
+        "buildings": {
+          "methods": {
+            "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customer}/resources/buildings/{buildingId}","parameters":{"buildingId":{"type":"string","required":true},"customer":{"type":"string","required":true}}},
+            "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/resources/buildings/{buildingId}","parameters":{"buildingId":{"type":"string","required":true},"customer":{"type":"string","required":true}},"response":{"$ref":"Building"}},
+            "insert": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customer}/resources/buildings","parameters":{"coordinatesSource":{"type":"string"},"customer":{"type":"string","required":true}},"request":{"$ref":"Building"},"response":{"$ref":"Building"}},
+            "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/resources/buildings","parameters":{"customer":{"type":"string","required":true},"maxResults":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"Buildings"}},
+            "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/customer/{customer}/resources/buildings/{buildingId}","parameters":{"buildingId":{"type":"string","required":true},"coordinatesSource":{"type":"string"},"customer":{"type":"string","required":true}},"request":{"$ref":"Building"},"response":{"$ref":"Building"}},
+            "update": {"httpMethod":"PUT","path":"admin/directory/v1/customer/{customer}/resources/buildings/{buildingId}","parameters":{"buildingId":{"type":"string","required":true},"coordinatesSource":{"type":"string"},"customer":{"type":"string","required":true}},"request":{"$ref":"Building"},"response":{"$ref":"Building"}}
+          }
+        },
+        "calendars": {
+          "methods": {
+            "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customer}/resources/calendars/{calendarResourceId}","parameters":{"calendarResourceId":{"type":"string","required":true},"customer":{"type":"string","required":true}}},
+            "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/resources/calendars/{calendarResourceId}","parameters":{"calendarResourceId":{"type":"string","required":true},"customer":{"type":"string","required":true}},"response":{"$ref":"CalendarResource"}},
+            "insert": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customer}/resources/calendars","parameters":{"customer":{"type":"string","required":true}},"request":{"$ref":"CalendarResource"},"response":{"$ref":"CalendarResource"}},
+            "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/resources/calendars","parameters":{"customer":{"type":"string","required":true},"maxResults":{"type":"integer"},"orderBy":{"type":"string"},"pageToken":{"type":"string"},"query":{"type":"string"}},"response":{"$ref":"CalendarResources"}},
+            "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/customer/{customer}/resources/calendars/{calendarResourceId}","parameters":{"calendarResourceId":{"type":"string","required":true},"customer":{"type":"string","required":true}},"request":{"$ref":"CalendarResource"},"response":{"$ref":"CalendarResource"}},
+            "update": {"httpMethod":"PUT","path":"admin/directory/v1/customer/{customer}/resources/calendars/{calendarResourceId}","parameters":{"calendarResourceId":{"type":"string","required":true},"customer":{"type":"string","required":true}},"request":{"$ref":"CalendarResource"},"response":{"$ref":"CalendarResource"}}
+          }
+        },
+        "features": {
+          "methods": {
+            "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customer}/resources/features/{featureKey}","parameters":{"customer":{"type":"string","required":true},"featureKey":{"type":"string","required":true}}},
+            "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/resources/features/{featureKey}","parameters":{"customer":{"type":"string","required":true},"featureKey":{"type":"string","required":true}},"response":{"$ref":"Feature"}},
+            "insert": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customer}/resources/features","parameters":{"customer":{"type":"string","required":true}},"request":{"$ref":"Feature"},"response":{"$ref":"Feature"}},
+            "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/resources/features","parameters":{"customer":{"type":"string","required":true},"maxResults":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"Features"}},
+            "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/customer/{customer}/resources/features/{featureKey}","parameters":{"customer":{"type":"string","required":true},"featureKey":{"type":"string","required":true}},"request":{"$ref":"Feature"},"response":{"$ref":"Feature"}},
+            "rename": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customer}/resources/features/{oldName}/rename","parameters":{"customer":{"type":"string","required":true},"oldName":{"type":"string","required":true}},"request":{"$ref":"FeatureRename"}},
+            "update": {"httpMethod":"PUT","path":"admin/directory/v1/customer/{customer}/resources/features/{featureKey}","parameters":{"customer":{"type":"string","required":true},"featureKey":{"type":"string","required":true}},"request":{"$ref":"Feature"},"response":{"$ref":"Feature"}}
+          }
+        }
+      }
+    },
+    "roleAssignments": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customer}/roleassignments/{roleAssignmentId}","parameters":{"customer":{"type":"string","required":true},"roleAssignmentId":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/roleassignments/{roleAssignmentId}","parameters":{"customer":{"type":"string","required":true},"roleAssignmentId":{"type":"string","required":true}},"response":{"$ref":"RoleAssignment"}},
+        "insert": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customer}/roleassignments","parameters":{"customer":{"type":"string","required":true}},"request":{"$ref":"RoleAssignment"},"response":{"$ref":"RoleAssignment"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/roleassignments","parameters":{"customer":{"type":"string","required":true},"includeIndirectRoleAssignments":{"type":"boolean"},"maxResults":{"type":"integer"},"pageToken":{"type":"string"},"roleId":{"type":"string"},"userKey":{"type":"string"}},"response":{"$ref":"RoleAssignments"}}
+      }
+    },
+    "roles": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customer}/roles/{roleId}","parameters":{"customer":{"type":"string","required":true},"roleId":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/roles/{roleId}","parameters":{"customer":{"type":"string","required":true},"roleId":{"type":"string","required":true}},"response":{"$ref":"Role"}},
+        "insert": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customer}/roles","parameters":{"customer":{"type":"string","required":true}},"request":{"$ref":"Role"},"response":{"$ref":"Role"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customer}/roles","parameters":{"customer":{"type":"string","required":true},"maxResults":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"Roles"}},
+        "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/customer/{customer}/roles/{roleId}","parameters":{"customer":{"type":"string","required":true},"roleId":{"type":"string","required":true}},"request":{"$ref":"Role"},"response":{"$ref":"Role"}},
+        "update": {"httpMethod":"PUT","path":"admin/directory/v1/customer/{customer}/roles/{roleId}","parameters":{"customer":{"type":"string","required":true},"roleId":{"type":"string","required":true}},"request":{"$ref":"Role"},"response":{"$ref":"Role"}}
+      }
+    },
+    "schemas": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/customer/{customerId}/schemas/{schemaKey}","parameters":{"customerId":{"type":"string","required":true},"schemaKey":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/schemas/{schemaKey}","parameters":{"customerId":{"type":"string","required":true},"schemaKey":{"type":"string","required":true}},"response":{"$ref":"Schema"}},
+        "insert": {"httpMethod":"POST","path":"admin/directory/v1/customer/{customerId}/schemas","parameters":{"customerId":{"type":"string","required":true}},"request":{"$ref":"Schema"},"response":{"$ref":"Schema"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/customer/{customerId}/schemas","parameters":{"customerId":{"type":"string","required":true}},"response":{"$ref":"Schemas"}},
+        "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/customer/{customerId}/schemas/{schemaKey}","parameters":{"customerId":{"type":"string","required":true},"schemaKey":{"type":"string","required":true}},"request":{"$ref":"Schema"},"response":{"$ref":"Schema"}},
+        "update": {"httpMethod":"PUT","path":"admin/directory/v1/customer/{customerId}/schemas/{schemaKey}","parameters":{"customerId":{"type":"string","required":true},"schemaKey":{"type":"string","required":true}},"request":{"$ref":"Schema"},"response":{"$ref":"Schema"}}
+      }
+    },
+    "tokens": {
+      "methods": {
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/users/{userKey}/tokens/{clientId}","parameters":{"clientId":{"type":"string","required":true},"userKey":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/users/{userKey}/tokens/{clientId}","parameters":{"clientId":{"type":"string","required":true},"userKey":{"type":"string","required":true}},"response":{"$ref":"Token"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/users/{userKey}/tokens","parameters":{"userKey":{"type":"string","required":true}},"response":{"$ref":"Tokens"}}
+      }
+    },
+    "twoStepVerification": {
+      "methods": {
+        "turnOff": {"httpMethod":"POST","path":"admin/directory/v1/users/{userKey}/twoStepVerification/turnOff","parameters":{"userKey":{"type":"string","required":true}}}
+      }
+    },
+    "users": {
+      "methods": {
+        "createGuest": {"httpMethod":"POST","path":"admin/directory/v1/users:createGuest","parameters":{},"request":{"$ref":"DirectoryUsersCreateGuestRequest"},"response":{"$ref":"User"}},
+        "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/users/{userKey}","parameters":{"userKey":{"type":"string","required":true}}},
+        "get": {"httpMethod":"GET","path":"admin/directory/v1/users/{userKey}","parameters":{"customFieldMask":{"type":"string"},"projection":{"type":"string"},"userKey":{"type":"string","required":true},"viewType":{"type":"string"}},"response":{"$ref":"User"}},
+        "insert": {"httpMethod":"POST","path":"admin/directory/v1/users","parameters":{"resolveConflictAccount":{"type":"boolean"}},"request":{"$ref":"User"},"response":{"$ref":"User"}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/users","parameters":{"customFieldMask":{"type":"string"},"customer":{"type":"string"},"domain":{"type":"string"},"event":{"type":"string"},"maxResults":{"type":"integer"},"orderBy":{"type":"string"},"pageToken":{"type":"string"},"projection":{"type":"string"},"query":{"type":"string"},"showDeleted":{"type":"string"},"sortOrder":{"type":"string"},"viewType":{"type":"string"}},"response":{"$ref":"Users"}},
+        "makeAdmin": {"httpMethod":"POST","path":"admin/directory/v1/users/{userKey}/makeAdmin","parameters":{"userKey":{"type":"string","required":true}},"request":{"$ref":"UserMakeAdmin"}},
+        "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/users/{userKey}","parameters":{"userKey":{"type":"string","required":true}},"request":{"$ref":"User"},"response":{"$ref":"User"}},
+        "signOut": {"httpMethod":"POST","path":"admin/directory/v1/users/{userKey}/signOut","parameters":{"userKey":{"type":"string","required":true}}},
+        "undelete": {"httpMethod":"POST","path":"admin/directory/v1/users/{userKey}/undelete","parameters":{"userKey":{"type":"string","required":true}},"request":{"$ref":"UserUndelete"}},
+        "update": {"httpMethod":"PUT","path":"admin/directory/v1/users/{userKey}","parameters":{"userKey":{"type":"string","required":true}},"request":{"$ref":"User"},"response":{"$ref":"User"}},
+        "watch": {"httpMethod":"POST","path":"admin/directory/v1/users/watch","parameters":{"customFieldMask":{"type":"string"},"customer":{"type":"string"},"domain":{"type":"string"},"event":{"type":"string"},"maxResults":{"type":"integer"},"orderBy":{"type":"string"},"pageToken":{"type":"string"},"projection":{"type":"string"},"query":{"type":"string"},"showDeleted":{"type":"string"},"sortOrder":{"type":"string"},"viewType":{"type":"string"}},"request":{"$ref":"Channel"},"response":{"$ref":"Channel"}}
+      },
+      "resources": {
+        "aliases": {
+          "methods": {
+            "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/users/{userKey}/aliases/{alias}","parameters":{"alias":{"type":"string","required":true},"userKey":{"type":"string","required":true}}},
+            "insert": {"httpMethod":"POST","path":"admin/directory/v1/users/{userKey}/aliases","parameters":{"userKey":{"type":"string","required":true}},"request":{"$ref":"Alias"},"response":{"$ref":"Alias"}},
+            "list": {"httpMethod":"GET","path":"admin/directory/v1/users/{userKey}/aliases","parameters":{"event":{"type":"string"},"userKey":{"type":"string","required":true}},"response":{"$ref":"Aliases"}},
+            "watch": {"httpMethod":"POST","path":"admin/directory/v1/users/{userKey}/aliases/watch","parameters":{"event":{"type":"string"},"userKey":{"type":"string","required":true}},"request":{"$ref":"Channel"},"response":{"$ref":"Channel"}}
+          }
+        },
+        "photos": {
+          "methods": {
+            "delete": {"httpMethod":"DELETE","path":"admin/directory/v1/users/{userKey}/photos/thumbnail","parameters":{"userKey":{"type":"string","required":true}}},
+            "get": {"httpMethod":"GET","path":"admin/directory/v1/users/{userKey}/photos/thumbnail","parameters":{"userKey":{"type":"string","required":true}},"response":{"$ref":"UserPhoto"}},
+            "patch": {"httpMethod":"PATCH","path":"admin/directory/v1/users/{userKey}/photos/thumbnail","parameters":{"userKey":{"type":"string","required":true}},"request":{"$ref":"UserPhoto"},"response":{"$ref":"UserPhoto"}},
+            "update": {"httpMethod":"PUT","path":"admin/directory/v1/users/{userKey}/photos/thumbnail","parameters":{"userKey":{"type":"string","required":true}},"request":{"$ref":"UserPhoto"},"response":{"$ref":"UserPhoto"}}
+          }
+        }
+      }
+    },
+    "verificationCodes": {
+      "methods": {
+        "generate": {"httpMethod":"POST","path":"admin/directory/v1/users/{userKey}/verificationCodes/generate","parameters":{"userKey":{"type":"string","required":true}}},
+        "invalidate": {"httpMethod":"POST","path":"admin/directory/v1/users/{userKey}/verificationCodes/invalidate","parameters":{"userKey":{"type":"string","required":true}}},
+        "list": {"httpMethod":"GET","path":"admin/directory/v1/users/{userKey}/verificationCodes","parameters":{"userKey":{"type":"string","required":true}},"response":{"$ref":"VerificationCodes"}}
+      }
+    }
+  },
+  "name": "admin",
+  "version": "directory_v1",
+  "revision": "20261215",
+  "rootUrl": "https://admin.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "Alias": {"type":"object","properties":{"alias":{"type":"string"},"etag":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"primaryEmail":{"type":"string"}}},
+    "Aliases": {"type":"object","properties":{"aliases":{"type":"array","items":{"type":"any"}},"etag":{"type":"string"},"kind":{"type":"string"}}},
+    "Asp": {"type":"object","properties":{"codeId":{"type":"integer"},"creationTime":{"type":"string"},"etag":{"type":"string"},"kind":{"type":"string"},"lastTimeUsed":{"type":"string"},"name":{"type":"string"},"userKey":{"type":"string"}}},
+    "Asps": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"Asp"}},"kind":{"type":"string"}}},
+    "AuxiliaryMessage": {"type":"object","properties":{"auxiliaryMessage":{"type":"string"},"fieldMask":{"type":"string"},"severity":{"type":"string"}}},
+    "BacklightInfo": {"type":"object","properties":{"brightness":{"type":"integer"},"maxBrightness":{"type":"integer"},"path":{"type":"string"}}},
+    "BatchChangeChromeOsDeviceStatusRequest": {"type":"object","properties":{"changeChromeOsDeviceStatusAction":{"type":"string"},"deprovisionReason":{"type":"string"},"deviceIds":{"type":"array","items":{"type":"string"}}}},
+    "BatchChangeChromeOsDeviceStatusResponse": {"type":"object","properties":{"changeChromeOsDeviceStatusResults":{"type":"array","items":{"$ref":"ChangeChromeOsDeviceStatusResult"}}}},
+    "BatchCreatePrintServersRequest": {"type":"object","properties":{"requests":{"type":"array","items":{"$ref":"CreatePrintServerRequest"}}}},
+    "BatchCreatePrintServersResponse": {"type":"object","properties":{"failures":{"type":"array","items":{"$ref":"PrintServerFailureInfo"}},"printServers":{"type":"array","items":{"$ref":"PrintServer"}}}},
+    "BatchCreatePrintersRequest": {"type":"object","properties":{"requests":{"type":"array","items":{"$ref":"CreatePrinterRequest"}}}},
+    "BatchCreatePrintersResponse": {"type":"object","properties":{"failures":{"type":"array","items":{"$ref":"FailureInfo"}},"printers":{"type":"array","items":{"$ref":"Printer"}}}},
+    "BatchDeletePrintServersRequest": {"type":"object","properties":{"printServerIds":{"type":"array","items":{"type":"string"}}}},
+    "BatchDeletePrintServersResponse": {"type":"object","properties":{"failedPrintServers":{"type":"array","items":{"$ref":"PrintServerFailureInfo"}},"printServerIds":{"type":"array","items":{"type":"string"}}}},
+    "BatchDeletePrintersRequest": {"type":"object","properties":{"printerIds":{"type":"array","items":{"type":"string"}}}},
+    "BatchDeletePrintersResponse": {"type":"object","properties":{"failedPrinters":{"type":"array","items":{"$ref":"FailureInfo"}},"printerIds":{"type":"array","items":{"type":"string"}}}},
+    "BluetoothAdapterInfo": {"type":"object","properties":{"address":{"type":"string"},"numConnectedDevices":{"type":"integer"}}},
+    "Building": {"type":"object","properties":{"address":{"$ref":"BuildingAddress"},"buildingId":{"type":"string"},"buildingName":{"type":"string"},"coordinates":{"$ref":"BuildingCoordinates"},"description":{"type":"string"},"etags":{"type":"string"},"floorNames":{"type":"array","items":{"type":"string"}},"kind":{"type":"string"}}},
+    "BuildingAddress": {"type":"object","properties":{"addressLines":{"type":"array","items":{"type":"string"}},"administrativeArea":{"type":"string"},"languageCode":{"type":"string"},"locality":{"type":"string"},"postalCode":{"type":"string"},"regionCode":{"type":"string"},"sublocality":{"type":"string"}}},
+    "BuildingCoordinates": {"type":"object","properties":{"latitude":{"type":"number"},"longitude":{"type":"number"}}},
+    "Buildings": {"type":"object","properties":{"buildings":{"type":"array","items":{"$ref":"Building"}},"etag":{"type":"string"},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "ByteUsage": {"type":"object","properties":{"capacityBytes":{"type":"string"},"usedBytes":{"type":"string"}}},
+    "CalendarResource": {"type":"object","properties":{"buildingId":{"type":"string"},"capacity":{"type":"integer"},"etags":{"type":"string"},"featureInstances":{"type":"any"},"floorName":{"type":"string"},"floorSection":{"type":"string"},"generatedResourceName":{"type":"string"},"kind":{"type":"string"},"resourceCategory":{"type":"string"},"resourceDescription":{"type":"string"},"resourceEmail":{"type":"string"},"resourceId":{"type":"string"},"resourceName":{"type":"string"},"resourceType":{"type":"string"},"userVisibleDescription":{"type":"string"}}},
+    "CalendarResources": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"CalendarResource"}},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "ChangeChromeOsDeviceStatusResult": {"type":"object","properties":{"deviceId":{"type":"string"},"error":{"$ref":"Status"},"response":{"$ref":"ChangeChromeOsDeviceStatusSucceeded"}}},
+    "ChangeChromeOsDeviceStatusSucceeded": {"type":"object","properties":{}},
+    "Channel": {"type":"object","properties":{"address":{"type":"string"},"expiration":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"params":{"type":"object","additionalProperties":{"type":"string"}},"payload":{"type":"boolean"},"resourceId":{"type":"string"},"resourceUri":{"type":"string"},"token":{"type":"string"},"type":{"type":"string"}}},
+    "ChromeOsDevice": {"type":"object","properties":{"activeTimeRanges":{"type":"array","items":{"type":"object","properties":{"activeTime":{"type":"integer"},"date":{"type":"string"}}}},"annotatedAssetId":{"type":"string"},"annotatedLocation":{"type":"string"},"annotatedUser":{"type":"string"},"autoUpdateExpiration":{"type":"string"},"autoUpdateThrough":{"type":"string"},"backlightInfo":{"type":"array","items":{"$ref":"BacklightInfo"}},"bluetoothAdapterInfo":{"type":"array","items":{"$ref":"BluetoothAdapterInfo"}},"bootMode":{"type":"string"},"chromeOsType":{"type":"string"},"cpuInfo":{"type":"array","items":{"type":"object","properties":{"architecture":{"type":"string"},"logicalCpus":{"type":"array","items":{"type":"object","properties":{"cStates":{"type":"array","items":{"type":"object","properties":{"displayName":{"type":"string"},"sessionDuration":{"type":"string"}}}},"currentScalingFrequencyKhz":{"type":"integer"},"idleDuration":{"type":"string"},"maxScalingFrequencyKhz":{"type":"integer"}}}},"maxClockSpeedKhz":{"type":"integer"},"model":{"type":"string"}}}},"cpuStatusReports":{"type":"array","items":{"type":"object","properties":{"cpuTemperatureInfo":{"type":"array","items":{"type":"object","properties":{"label":{"type":"string"},"temperature":{"type":"integer"}}}},"cpuUtilizationPercentageInfo":{"type":"array","items":{"type":"integer"}},"reportTime":{"type":"string"}}}},"deprovisionReason":{"type":"string"},"deviceFiles":{"type":"array","items":{"type":"object","properties":{"createTime":{"type":"string"},"downloadUrl":{"type":"string"},"name":{"type":"string"},"type":{"type":"string"}}}},"deviceId":{"type":"string"},"deviceLicenseType":{"type":"string"},"diskSpaceUsage":{"$ref":"ByteUsage"},"diskVolumeReports":{"type":"array","items":{"type":"object","properties":{"volumeInfo":{"type":"array","items":{"type":"object","properties":{"storageFree":{"type":"string"},"storageTotal":{"type":"string"},"volumeId":{"type":"string"}}}}}}},"dockMacAddress":{"type":"string"},"etag":{"type":"string"},"ethernetMacAddress":{"type":"string"},"ethernetMacAddress0":{"type":"string"},"extendedSupportEligible":{"type":"boolean"},"extendedSupportEnabled":{"type":"boolean"},"extendedSupportStart":{"type":"string"},"fanInfo":{"type":"array","items":{"$ref":"FanInfo"}},"firmwareVersion":{"type":"string"},"firstEnrollmentTime":{"type":"string"},"kind":{"type":"string"},"lastDeprovisionTimestamp":{"type":"string"},"lastEnrollmentTime":{"type":"string"},"lastKnownNetwork":{"type":"array","items":{"type":"object","properties":{"ipAddress":{"type":"string"},"wanIpAddress":{"type":"string"}}}},"lastSync":{"type":"string"},"macAddress":{"type":"string"},"manufactureDate":{"type":"string"},"meid":{"type":"string"},"model":{"type":"string"},"notes":{"type":"string"},"orderNumber":{"type":"string"},"orgUnitId":{"type":"string"},"orgUnitPath":{"type":"string"},"osUpdateStatus":{"$ref":"OsUpdateStatus"},"osVersion":{"type":"string"},"osVersionCompliance":{"type":"string"},"platformVersion":{"type":"string"},"recentUsers":{"type":"array","items":{"type":"object","properties":{"email":{"type":"string"},"type":{"type":"string"}}}},"screenshotFiles":{"type":"array","items":{"type":"object","properties":{"createTime":{"type":"string"},"downloadUrl":{"type":"string"},"name":{"type":"string"},"type":{"type":"string"}}}},"serialNumber":{"type":"string"},"status":{"type":"string"},"supportEndDate":{"type":"string"},"systemRamFreeReports":{"type":"array","items":{"type":"object","properties":{"reportTime":{"type":"string"},"systemRamFreeInfo":{"type":"array","items":{"type":"string"}}}}},"systemRamTotal":{"type":"string"},"tpmVersionInfo":{"type":"object","properties":{"family":{"type":"string"},"firmwareVersion":{"type":"string"},"manufacturer":{"type":"string"},"specLevel":{"type":"string"},"tpmModel":{"type":"string"},"vendorSpecific":{"type":"string"}}},"willAutoRenew":{"type":"boolean"}}},
+    "ChromeOsDeviceAction": {"type":"object","properties":{"action":{"type":"string"},"deprovisionReason":{"type":"string"}}},
+    "ChromeOsDevices": {"type":"object","properties":{"chromeosdevices":{"type":"array","items":{"$ref":"ChromeOsDevice"}},"etag":{"type":"string"},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "ChromeOsMoveDevicesToOu": {"type":"object","properties":{"deviceIds":{"type":"array","items":{"type":"string"}}}},
+    "CountChromeOsDevicesResponse": {"type":"object","properties":{"count":{"type":"string"}}},
+    "CreatePrintServerRequest": {"type":"object","properties":{"parent":{"type":"string"},"printServer":{"$ref":"PrintServer"}}},
+    "CreatePrinterRequest": {"type":"object","properties":{"parent":{"type":"string"},"printer":{"$ref":"Printer"}}},
+    "Customer": {"type":"object","properties":{"alternateEmail":{"type":"string"},"customerCreationTime":{"type":"string"},"customerDomain":{"type":"string"},"etag":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"language":{"type":"string"},"phoneNumber":{"type":"string"},"postalAddress":{"$ref":"CustomerPostalAddress"}}},
+    "CustomerPostalAddress": {"type":"object","properties":{"addressLine1":{"type":"string"},"addressLine2":{"type":"string"},"addressLine3":{"type":"string"},"contactName":{"type":"string"},"countryCode":{"type":"string"},"locality":{"type":"string"},"organizationName":{"type":"string"},"postalCode":{"type":"string"},"region":{"type":"string"}}},
+    "DirectoryChromeosdevicesCommand": {"type":"object","properties":{"commandExpireTime":{"type":"string"},"commandId":{"type":"string"},"commandResult":{"$ref":"DirectoryChromeosdevicesCommandResult"},"issueTime":{"type":"string"},"payload":{"type":"string"},"state":{"type":"string"},"type":{"type":"string"}}},
+    "DirectoryChromeosdevicesCommandResult": {"type":"object","properties":{"commandResultPayload":{"type":"string"},"errorMessage":{"type":"string"},"executeTime":{"type":"string"},"result":{"type":"string"}}},
+    "DirectoryChromeosdevicesIssueCommandRequest": {"type":"object","properties":{"commandType":{"type":"string"},"payload":{"type":"string"}}},
+    "DirectoryChromeosdevicesIssueCommandResponse": {"type":"object","properties":{"commandId":{"type":"string"}}},
+    "DirectoryUsersCreateGuestRequest": {"type":"object","properties":{"customer":{"type":"string"},"primaryGuestEmail":{"type":"string"}}},
+    "DomainAlias": {"type":"object","properties":{"creationTime":{"type":"string"},"domainAliasName":{"type":"string"},"etag":{"type":"string"},"kind":{"type":"string"},"parentDomainName":{"type":"string"},"verified":{"type":"boolean"}}},
+    "DomainAliases": {"type":"object","properties":{"domainAliases":{"type":"array","items":{"$ref":"DomainAlias"}},"etag":{"type":"string"},"kind":{"type":"string"}}},
+    "Domains": {"type":"object","properties":{"creationTime":{"type":"string"},"domainAliases":{"type":"array","items":{"$ref":"DomainAlias"}},"domainName":{"type":"string"},"etag":{"type":"string"},"isPrimary":{"type":"boolean"},"kind":{"type":"string"},"verified":{"type":"boolean"}}},
+    "Domains2": {"type":"object","properties":{"domains":{"type":"array","items":{"$ref":"Domains"}},"etag":{"type":"string"},"kind":{"type":"string"}}},
+    "Empty": {"type":"object","properties":{}},
+    "ExpirationDetails": {"type":"object","properties":{"expireTime":{"type":"string"}}},
+    "ExternalId": {"type":"object","properties":{"id":{"type":"string"},"namespace":{"type":"string"}}},
+    "FailureInfo": {"type":"object","properties":{"errorCode":{"type":"string"},"errorMessage":{"type":"string"},"printer":{"$ref":"Printer"},"printerId":{"type":"string"}}},
+    "FanInfo": {"type":"object","properties":{"speedRpm":{"type":"integer"}}},
+    "Feature": {"type":"object","properties":{"etags":{"type":"string"},"kind":{"type":"string"},"name":{"type":"string"}}},
+    "FeatureInstance": {"type":"object","properties":{"feature":{"$ref":"Feature"}}},
+    "FeatureRename": {"type":"object","properties":{"newName":{"type":"string"}}},
+    "Features": {"type":"object","properties":{"etag":{"type":"string"},"features":{"type":"array","items":{"$ref":"Feature"}},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "Group": {"type":"object","properties":{"adminCreated":{"type":"boolean"},"aliases":{"type":"array","items":{"type":"string"}},"description":{"type":"string"},"directMembersCount":{"type":"string"},"email":{"type":"string"},"etag":{"type":"string"},"externalIds":{"type":"array","items":{"$ref":"ExternalId"}},"id":{"type":"string"},"kind":{"type":"string"},"name":{"type":"string"},"nonEditableAliases":{"type":"array","items":{"type":"string"}}}},
+    "GroupAlias": {"type":"object","properties":{"alias":{"type":"string"},"etag":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"primaryEmail":{"type":"string"}}},
+    "Groups": {"type":"object","properties":{"etag":{"type":"string"},"groups":{"type":"array","items":{"$ref":"Group"}},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "GuestAccountInfo": {"type":"object","properties":{"primaryGuestEmail":{"type":"string"}}},
+    "ListPrintServersResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"printServers":{"type":"array","items":{"$ref":"PrintServer"}}}},
+    "ListPrinterModelsResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"printerModels":{"type":"array","items":{"$ref":"PrinterModel"}}}},
+    "ListPrintersResponse": {"type":"object","properties":{"nextPageToken":{"type":"string"},"printers":{"type":"array","items":{"$ref":"Printer"}}}},
+    "Member": {"type":"object","properties":{"delivery_settings":{"type":"string"},"email":{"type":"string"},"etag":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"role":{"type":"string"},"status":{"type":"string"},"type":{"type":"string"}}},
+    "Members": {"type":"object","properties":{"etag":{"type":"string"},"kind":{"type":"string"},"members":{"type":"array","items":{"$ref":"Member"}},"nextPageToken":{"type":"string"}}},
+    "MembersHasMember": {"type":"object","properties":{"isMember":{"type":"boolean"}}},
+    "MobileDevice": {"type":"object","properties":{"adbStatus":{"type":"boolean"},"applications":{"type":"array","items":{"type":"object","properties":{"displayName":{"type":"string"},"packageName":{"type":"string"},"permission":{"type":"array","items":{"type":"string"}},"versionCode":{"type":"integer"},"versionName":{"type":"string"}}}},"basebandVersion":{"type":"string"},"bootloaderVersion":{"type":"string"},"brand":{"type":"string"},"buildNumber":{"type":"string"},"defaultLanguage":{"type":"string"},"developerOptionsStatus":{"type":"boolean"},"deviceCompromisedStatus":{"type":"string"},"deviceId":{"type":"string"},"devicePasswordStatus":{"type":"string"},"email":{"type":"array","items":{"type":"string"}},"encryptionStatus":{"type":"string"},"etag":{"type":"string"},"firstSync":{"type":"string"},"hardware":{"type":"string"},"hardwareId":{"type":"string"},"imei":{"type":"string"},"kernelVersion":{"type":"string"},"kind":{"type":"string"},"lastSync":{"type":"string"},"managedAccountIsOnOwnerProfile":{"type":"boolean"},"manufacturer":{"type":"string"},"meid":{"type":"string"},"model":{"type":"string"},"name":{"type":"array","items":{"type":"string"}},"networkOperator":{"type":"string"},"os":{"type":"string"},"otherAccountsInfo":{"type":"array","items":{"type":"string"}},"privilege":{"type":"string"},"releaseVersion":{"type":"string"},"resourceId":{"type":"string"},"securityPatchLevel":{"type":"string"},"serialNumber":{"type":"string"},"status":{"type":"string"},"supportsWorkProfile":{"type":"boolean"},"type":{"type":"string"},"unknownSourcesStatus":{"type":"boolean"},"userAgent":{"type":"string"},"wifiMacAddress":{"type":"string"}}},
+    "MobileDeviceAction": {"type":"object","properties":{"action":{"type":"string"}}},
+    "MobileDevices": {"type":"object","properties":{"etag":{"type":"string"},"kind":{"type":"string"},"mobiledevices":{"type":"array","items":{"$ref":"MobileDevice"}},"nextPageToken":{"type":"string"}}},
+    "OrgUnit": {"type":"object","properties":{"blockInheritance":{"type":"boolean"},"description":{"type":"string"},"etag":{"type":"string"},"kind":{"type":"string"},"name":{"type":"string"},"orgUnitId":{"type":"string"},"orgUnitPath":{"type":"string"},"parentOrgUnitId":{"type":"string"},"parentOrgUnitPath":{"type":"string"}}},
+    "OrgUnits": {"type":"object","properties":{"etag":{"type":"string"},"kind":{"type":"string"},"organizationUnits":{"type":"array","items":{"$ref":"OrgUnit"}}}},
+    "OsUpdateStatus": {"type":"object","properties":{"rebootTime":{"type":"string"},"state":{"type":"string"},"targetKioskAppVersion":{"type":"string"},"targetOsVersion":{"type":"string"},"updateCheckTime":{"type":"string"},"updateTime":{"type":"string"}}},
+    "PrintServer": {"type":"object","properties":{"createTime":{"type":"string"},"description":{"type":"string"},"displayName":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"orgUnitId":{"type":"string"},"uri":{"type":"string"}}},
+    "PrintServerFailureInfo": {"type":"object","properties":{"errorCode":{"type":"string"},"errorMessage":{"type":"string"},"printServer":{"$ref":"PrintServer"},"printServerId":{"type":"string"}}},
+    "Printer": {"type":"object","properties":{"auxiliaryMessages":{"type":"array","items":{"$ref":"AuxiliaryMessage"}},"createTime":{"type":"string"},"description":{"type":"string"},"displayName":{"type":"string"},"id":{"type":"string"},"makeAndModel":{"type":"string"},"name":{"type":"string"},"orgUnitId":{"type":"string"},"uri":{"type":"string"},"useDriverlessConfig":{"type":"boolean"}}},
+    "PrinterModel": {"type":"object","properties":{"displayName":{"type":"string"},"makeAndModel":{"type":"string"},"manufacturer":{"type":"string"}}},
+    "Privilege": {"type":"object","properties":{"childPrivileges":{"type":"array","items":{"$ref":"Privilege"}},"etag":{"type":"string"},"isOuScopable":{"type":"boolean"},"kind":{"type":"string"},"privilegeName":{"type":"string"},"serviceId":{"type":"string"},"serviceName":{"type":"string"}}},
+    "Privileges": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"Privilege"}},"kind":{"type":"string"}}},
+    "Role": {"type":"object","properties":{"etag":{"type":"string"},"isSuperAdminRole":{"type":"boolean"},"isSystemRole":{"type":"boolean"},"kind":{"type":"string"},"roleDescription":{"type":"string"},"roleId":{"type":"string"},"roleName":{"type":"string"},"rolePrivileges":{"type":"array","items":{"type":"object","properties":{"privilegeName":{"type":"string"},"serviceId":{"type":"string"}}}}}},
+    "RoleAssignment": {"type":"object","properties":{"assignedTo":{"type":"string"},"assigneeType":{"type":"string"},"condition":{"type":"string"},"etag":{"type":"string"},"expirationDetails":{"$ref":"ExpirationDetails"},"kind":{"type":"string"},"orgUnitId":{"type":"string"},"roleAssignmentId":{"type":"string"},"roleId":{"type":"string"},"scopeType":{"type":"string"}}},
+    "RoleAssignments": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"RoleAssignment"}},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "Roles": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"Role"}},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "Schema": {"type":"object","properties":{"displayName":{"type":"string"},"etag":{"type":"string"},"fields":{"type":"array","items":{"$ref":"SchemaFieldSpec"}},"kind":{"type":"string"},"schemaId":{"type":"string"},"schemaName":{"type":"string"}}},
+    "SchemaFieldSpec": {"type":"object","properties":{"displayName":{"type":"string"},"etag":{"type":"string"},"fieldId":{"type":"string"},"fieldName":{"type":"string"},"fieldType":{"type":"string"},"indexed":{"type":"boolean"},"kind":{"type":"string"},"multiValued":{"type":"boolean"},"numericIndexingSpec":{"type":"object","properties":{"maxValue":{"type":"number"},"minValue":{"type":"number"}}},"readAccessType":{"type":"string"}}},
+    "Schemas": {"type":"object","properties":{"etag":{"type":"string"},"kind":{"type":"string"},"schemas":{"type":"array","items":{"$ref":"Schema"}}}},
+    "Status": {"type":"object","properties":{"code":{"type":"integer"},"details":{"type":"array","items":{"type":"object","additionalProperties":{"type":"any"}}},"message":{"type":"string"}}},
+    "Token": {"type":"object","properties":{"anonymous":{"type":"boolean"},"clientId":{"type":"string"},"displayText":{"type":"string"},"etag":{"type":"string"},"kind":{"type":"string"},"nativeApp":{"type":"boolean"},"scopes":{"type":"array","items":{"type":"string"}},"userKey":{"type":"string"}}},
+    "Tokens": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"Token"}},"kind":{"type":"string"}}},
+    "User": {"type":"object","properties":{"addresses":{"type":"any"},"agreedToTerms":{"type":"boolean"},"aliases":{"type":"array","items":{"type":"string"}},"archivalTime":{"type":"string"},"archived":{"type":"boolean"},"changePasswordAtNextLogin":{"type":"boolean"},"creationTime":{"type":"string"},"customSchemas":{"type":"object","additionalProperties":{"$ref":"UserCustomProperties"}},"customerId":{"type":"string"},"deletionTime":{"type":"string"},"emails":{"type":"any"},"etag":{"type":"string"},"externalIds":{"type":"any"},"gender":{"type":"any"},"guestAccountInfo":{"$ref":"GuestAccountInfo"},"hashFunction":{"type":"string"},"id":{"type":"string"},"ims":{"type":"any"},"includeInGlobalAddressList":{"type":"boolean"},"ipWhitelisted":{"type":"boolean"},"isAdmin":{"type":"boolean"},"isDelegatedAdmin":{"type":"boolean"},"isEnforcedIn2Sv":{"type":"boolean"},"isEnrolledIn2Sv":{"type":"boolean"},"isGuestUser":{"type":"boolean"},"isMailboxSetup":{"type":"boolean"},"keywords":{"type":"any"},"kind":{"type":"string"},"languages":{"type":"any"},"lastLoginTime":{"type":"string"},"locations":{"type":"any"},"name":{"$ref":"UserName"},"nonEditableAliases":{"type":"array","items":{"type":"string"}},"notes":{"type":"any"},"orgUnitPath":{"type":"string"},"organizations":{"type":"any"},"password":{"type":"string"},"phones":{"type":"any"},"posixAccounts":{"type":"any"},"primaryEmail":{"type":"string"},"recoveryEmail":{"type":"string"},"recoveryPhone":{"type":"string"},"relations":{"type":"any"},"sshPublicKeys":{"type":"any"},"suspended":{"type":"boolean"},"suspensionReason":{"type":"string"},"suspensionTime":{"type":"string"},"thumbnailPhotoEtag":{"type":"string"},"thumbnailPhotoUrl":{"type":"string"},"websites":{"type":"any"}}},
+    "UserAbout": {"type":"object","properties":{"contentType":{"type":"string"},"value":{"type":"string"}}},
+    "UserAddress": {"type":"object","properties":{"country":{"type":"string"},"countryCode":{"type":"string"},"customType":{"type":"string"},"extendedAddress":{"type":"string"},"formatted":{"type":"string"},"locality":{"type":"string"},"poBox":{"type":"string"},"postalCode":{"type":"string"},"primary":{"type":"boolean"},"region":{"type":"string"},"sourceIsStructured":{"type":"boolean"},"streetAddress":{"type":"string"},"type":{"type":"string"}}},
+    "UserAlias": {"type":"object","properties":{"alias":{"type":"string"},"etag":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"primaryEmail":{"type":"string"}}},
+    "UserCustomProperties": {"type":"object","additionalProperties":{"type":"any"}},
+    "UserEmail": {"type":"object","properties":{"address":{"type":"string"},"customType":{"type":"string"},"primary":{"type":"boolean"},"public_key_encryption_certificates":{"type":"object","properties":{"certificate":{"type":"string"},"is_default":{"type":"boolean"},"state":{"type":"string"}}},"type":{"type":"string"}}},
+    "UserExternalId": {"type":"object","properties":{"customType":{"type":"string"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "UserGender": {"type":"object","properties":{"addressMeAs":{"type":"string"},"customGender":{"type":"string"},"type":{"type":"string"}}},
+    "UserIm": {"type":"object","properties":{"customProtocol":{"type":"string"},"customType":{"type":"string"},"im":{"type":"string"},"primary":{"type":"boolean"},"protocol":{"type":"string"},"type":{"type":"string"}}},
+    "UserKeyword": {"type":"object","properties":{"customType":{"type":"string"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "UserLanguage": {"type":"object","properties":{"customLanguage":{"type":"string"},"languageCode":{"type":"string"},"preference":{"type":"string"}}},
+    "UserLocation": {"type":"object","properties":{"area":{"type":"string"},"buildingId":{"type":"string"},"customType":{"type":"string"},"deskCode":{"type":"string"},"floorName":{"type":"string"},"floorSection":{"type":"string"},"type":{"type":"string"}}},
+    "UserMakeAdmin": {"type":"object","properties":{"status":{"type":"boolean"}}},
+    "UserName": {"type":"object","properties":{"displayName":{"type":"string"},"familyName":{"type":"string"},"fullName":{"type":"string"},"givenName":{"type":"string"}}},
+    "UserOrganization": {"type":"object","properties":{"costCenter":{"type":"string"},"customType":{"type":"string"},"department":{"type":"string"},"description":{"type":"string"},"domain":{"type":"string"},"fullTimeEquivalent":{"type":"integer"},"location":{"type":"string"},"name":{"type":"string"},"primary":{"type":"boolean"},"symbol":{"type":"string"},"title":{"type":"string"},"type":{"type":"string"}}},
+    "UserPhone": {"type":"object","properties":{"customType":{"type":"string"},"primary":{"type":"boolean"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "UserPhoto": {"type":"object","properties":{"etag":{"type":"string"},"height":{"type":"integer"},"id":{"type":"string"},"kind":{"type":"string"},"mimeType":{"type":"string"},"photoData":{"type":"string"},"primaryEmail":{"type":"string"},"width":{"type":"integer"}}},
+    "UserPosixAccount": {"type":"object","properties":{"accountId":{"type":"string"},"gecos":{"type":"string"},"gid":{"type":"string"},"homeDirectory":{"type":"string"},"operatingSystemType":{"type":"string"},"primary":{"type":"boolean"},"shell":{"type":"string"},"systemId":{"type":"string"},"uid":{"type":"string"},"username":{"type":"string"}}},
+    "UserRelation": {"type":"object","properties":{"customType":{"type":"string"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "UserSshPublicKey": {"type":"object","properties":{"expirationTimeUsec":{"type":"string"},"fingerprint":{"type":"string"},"key":{"type":"string"}}},
+    "UserUndelete": {"type":"object","properties":{"orgUnitPath":{"type":"string"}}},
+    "UserWebsite": {"type":"object","properties":{"customType":{"type":"string"},"primary":{"type":"boolean"},"type":{"type":"string"},"value":{"type":"string"}}},
+    "Users": {"type":"object","properties":{"etag":{"type":"string"},"kind":{"type":"string"},"nextPageToken":{"type":"string"},"trigger_event":{"type":"string"},"users":{"type":"array","items":{"$ref":"User"}}}},
+    "VerificationCode": {"type":"object","properties":{"etag":{"type":"string"},"kind":{"type":"string"},"userId":{"type":"string"},"verificationCode":{"type":"string"}}},
+    "VerificationCodes": {"type":"object","properties":{"etag":{"type":"string"},"items":{"type":"array","items":{"$ref":"VerificationCode"}},"kind":{"type":"string"}}}
+  }
+}
