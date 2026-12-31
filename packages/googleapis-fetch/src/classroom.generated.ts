@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -243,55 +244,74 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Courses$Delete extends StandardParameters {
+    /** Identifier of the course to delete. This identifier can be either the Classroom-assigned identifier or an alias. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Get extends StandardParameters {
+    /** Identifier of the course to return. This identifier can be either the Classroom-assigned identifier or an alias. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Getgradingperiodsettings extends StandardParameters {
+    /** Required. The identifier of the course. */
     "courseId"?: string;
   }
 
   export interface Params$Resource$Courses$List extends StandardParameters {
+    /** Restricts returned courses to those in one of the specified states. If unspecified, Courses in any state are returned. */
     "courseStates"?: string[];
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
+    /** Restricts returned courses to those having a student with the specified identifier. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user If specified, `teacher_id` must be empty. */
     "studentId"?: string;
+    /** Restricts returned courses to those having a teacher with the specified identifier. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user If specified, `student_id` must be empty. */
     "teacherId"?: string;
   }
 
   export interface Params$Resource$Courses$Patch extends StandardParameters {
+    /** Identifier of the course to update. This identifier can be either the Classroom-assigned identifier or an alias. */
     "id"?: string;
+    /** Mask that identifies which fields on the course to update. This field is required to do an update. The update will fail if invalid fields are specified. The following fields are valid: * `courseState` * `description` * `descriptionHeading` * `name` * `ownerId` * `room` * `section` * `subject` * `learningStandardSettings` * `levels` Note: patches to ownerId are treated as being effective immediately, but in practice it may take some time for the ownership transfer of all affected resources to complete. When set in a query parameter, this field should be specified as `updateMask=,,...` */
     "updateMask"?: string;
     requestBody?: Schema$Course;
   }
 
   export interface Params$Resource$Courses$Update extends StandardParameters {
+    /** Identifier of the course to update. This identifier can be either the Classroom-assigned identifier or an alias. */
     "id"?: string;
     requestBody?: Schema$Course;
   }
 
   export interface Params$Resource$Courses$Updategradingperiodsettings extends StandardParameters {
+    /** Required. The identifier of the course. */
     "courseId"?: string;
+    /** Mask that identifies which fields in the GradingPeriodSettings to update. The GradingPeriodSettings `grading_periods` list will be fully replaced by the grading periods specified in the update request. For example: * Grading periods included in the list without an ID are considered additions, and a new ID will be assigned when the request is made. * Grading periods that currently exist, but are missing from the request will be considered deletions. * Grading periods with an existing ID and modified data are considered edits. Unmodified data will be left as is. * Grading periods included with an unknown ID will result in an error. The following fields may be specified: * `grading_periods` * `apply_to_existing_coursework` */
     "updateMask"?: string;
     requestBody?: Schema$GradingPeriodSettings;
   }
 
   export interface Params$Resource$Courses$Aliases$Create extends StandardParameters {
+    /** Identifier of the course to alias. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
     requestBody?: Schema$CourseAlias;
   }
 
   export interface Params$Resource$Courses$Aliases$Delete extends StandardParameters {
+    /** Alias to delete. This may not be the Classroom-assigned identifier. */
     "alias"?: string;
+    /** Identifier of the course whose alias should be deleted. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
   }
 
   export interface Params$Resource$Courses$Aliases$List extends StandardParameters {
+    /** The identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
   }
 
@@ -302,84 +322,126 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Courses$Announcements$Create extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
     requestBody?: Schema$Announcement;
   }
 
   export interface Params$Resource$Courses$Announcements$Delete extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the announcement to delete. This identifier is a Classroom-assigned identifier. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Announcements$Get extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the announcement. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Announcements$Getaddoncontext extends StandardParameters {
+    /** Optional. Token that authorizes the request. The token is passed as a query parameter when the user is redirected from Classroom to the add-on's URL. The authorization token is required when neither of the following is true: * The add-on has attachments on the post. * The developer project issuing the request is the same project that created the post. */
     "addOnToken"?: string;
+    /** Optional. The identifier of the attachment. This field is required for all requests except when the user is in the [Attachment Discovery iframe](https://developers.google.com/workspace/classroom/add-ons/get-started/iframes/attachment-discovery-iframe). */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Announcements$List extends StandardParameters {
+    /** Restriction on the `state` of announcements returned. If this argument is left unspecified, the default value is `PUBLISHED`. */
     "announcementStates"?: string[];
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Optional sort ordering for results. A comma-separated list of fields with an optional sort direction keyword. Supported field is `updateTime`. Supported direction keywords are `asc` and `desc`. If not specified, `updateTime desc` is the default behavior. Examples: `updateTime asc`, `updateTime` */
     "orderBy"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Courses$Announcements$Modifyassignees extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the announcement. */
     "id"?: string;
     requestBody?: Schema$ModifyAnnouncementAssigneesRequest;
   }
 
   export interface Params$Resource$Courses$Announcements$Patch extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the announcement. */
     "id"?: string;
+    /** Mask that identifies which fields on the announcement to update. This field is required to do an update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the Announcement object. If a field that does not support empty values is included in the update mask and not set in the Announcement object, an `INVALID_ARGUMENT` error is returned. The following fields may be specified by teachers: * `text` * `state` * `scheduled_time` */
     "updateMask"?: string;
     requestBody?: Schema$Announcement;
   }
 
   export interface Params$Resource$Courses$Announcements$Addonattachments$Create extends StandardParameters {
+    /** Optional. Token that authorizes the request. The token is passed as a query parameter when the user is redirected from Classroom to the add-on's URL. This authorization token is required for in-Classroom attachment creation but optional for partner-first attachment creation. Returns an error if not provided for partner-first attachment creation and the developer projects that created the attachment and its parent stream item do not match. */
     "addOnToken"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which to create the attachment. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
     requestBody?: Schema$AddOnAttachment;
   }
 
   export interface Params$Resource$Courses$Announcements$Addonattachments$Delete extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Announcements$Addonattachments$Get extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Announcements$Addonattachments$List extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` whose attachments should be enumerated. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** The maximum number of attachments to return. The service may return fewer than this value. If unspecified, at most 20 attachments will be returned. The maximum value is 20; values above 20 will be coerced to 20. */
     "pageSize"?: number;
+    /** A page token, received from a previous `ListAddOnAttachments` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListAddOnAttachments` must match the call that provided the page token. */
     "pageToken"?: string;
+    /** Optional. Identifier of the post under the course whose attachments to enumerate. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Announcements$Addonattachments$Patch extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the post under which the attachment is attached. */
     "itemId"?: string;
+    /** Required. Identifier of the post under which the attachment is attached. */
     "postId"?: string;
+    /** Required. Mask that identifies which fields on the attachment to update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the `AddOnAttachment` object. If a field that does not support empty values is included in the update mask and not set in the `AddOnAttachment` object, an `INVALID_ARGUMENT` error is returned. The following fields may be specified by teachers: * `title` * `teacher_view_uri` * `student_view_uri` * `student_work_review_uri` * `due_date` * `due_time` * `max_points` */
     "updateMask"?: string;
     requestBody?: Schema$AddOnAttachment;
   }
@@ -397,125 +459,187 @@ export namespace classroom_v1 {
     "delete": Method<Params$Resource$Courses$Announcements$Delete, Schema$Empty, "courseId" | "id">;
     "get": Method<Params$Resource$Courses$Announcements$Get, Schema$Announcement, "courseId" | "id">;
     "getAddOnContext": Method<Params$Resource$Courses$Announcements$Getaddoncontext, Schema$AddOnContext, "courseId" | "itemId">;
-    "list": Method<Params$Resource$Courses$Announcements$List, Schema$ListAnnouncementsResponse, "courseId">;
+    "list": Method<Params$Resource$Courses$Announcements$List, Schema$ListAnnouncementsResponse, "courseId", false, { "announcementStates"?: ("ANNOUNCEMENT_STATE_UNSPECIFIED" | "PUBLISHED" | "DRAFT" | "DELETED")[] }>;
     "modifyAssignees": Method<Params$Resource$Courses$Announcements$Modifyassignees, Schema$Announcement, "courseId" | "id">;
     "patch": Method<Params$Resource$Courses$Announcements$Patch, Schema$Announcement, "courseId" | "id">;
     "addOnAttachments": Resource$Courses$Announcements$Addonattachments;
   }
 
   export interface Params$Resource$Courses$Coursework$Create extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
     requestBody?: Schema$CourseWork;
   }
 
   export interface Params$Resource$Courses$Coursework$Delete extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work to delete. This identifier is a Classroom-assigned identifier. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Get extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Getaddoncontext extends StandardParameters {
+    /** Optional. Token that authorizes the request. The token is passed as a query parameter when the user is redirected from Classroom to the add-on's URL. The authorization token is required when neither of the following is true: * The add-on has attachments on the post. * The developer project issuing the request is the same project that created the post. */
     "addOnToken"?: string;
+    /** Optional. The identifier of the attachment. This field is required for all requests except when the user is in the [Attachment Discovery iframe](https://developers.google.com/workspace/classroom/add-ons/get-started/iframes/attachment-discovery-iframe). */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$List extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Restriction on the work status to return. Only courseWork that matches is returned. If unspecified, items with a work status of `PUBLISHED` is returned. */
     "courseWorkStates"?: string[];
+    /** Optional sort ordering for results. A comma-separated list of fields with an optional sort direction keyword. Supported fields are `updateTime` and `dueDate`. Supported direction keywords are `asc` and `desc`. If not specified, `updateTime desc` is the default behavior. Examples: `dueDate asc,updateTime desc`, `updateTime,dueDate desc` */
     "orderBy"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Modifyassignees extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the coursework. */
     "id"?: string;
     requestBody?: Schema$ModifyCourseWorkAssigneesRequest;
   }
 
   export interface Params$Resource$Courses$Coursework$Patch extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work. */
     "id"?: string;
+    /** Mask that identifies which fields on the course work to update. This field is required to do an update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the `CourseWork` object. If a field that does not support empty values is included in the update mask and not set in the `CourseWork` object, an `INVALID_ARGUMENT` error is returned. The following fields may be specified by teachers: * `title` * `description` * `state` * `due_date` * `due_time` * `max_points` * `scheduled_time` * `submission_modification_mode` * `topic_id` * `grading_period_id` * `learning_goals` */
     "updateMask"?: string;
     requestBody?: Schema$CourseWork;
   }
 
   export interface Params$Resource$Courses$Coursework$Updaterubric extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Required. Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Optional. Identifier of the rubric. */
     "id"?: string;
+    /** Optional. Mask that identifies which fields on the rubric to update. This field is required to do an update. The update fails if invalid fields are specified. There are multiple options to define the criteria of a rubric: the `source_spreadsheet_id` and the `criteria` list. Only one of these can be used at a time to define a rubric. The rubric `criteria` list is fully replaced by the rubric criteria specified in the update request. For example, if a criterion or level is missing from the request, it is deleted. New criteria and levels are added and an ID is assigned. Existing criteria and levels retain the previously assigned ID if the ID is specified in the request. The following fields can be specified by teachers: * `criteria` * `source_spreadsheet_id` */
     "updateMask"?: string;
     requestBody?: Schema$Rubric;
   }
 
   export interface Params$Resource$Courses$Coursework$Addonattachments$Create extends StandardParameters {
+    /** Optional. Token that authorizes the request. The token is passed as a query parameter when the user is redirected from Classroom to the add-on's URL. This authorization token is required for in-Classroom attachment creation but optional for partner-first attachment creation. Returns an error if not provided for partner-first attachment creation and the developer projects that created the attachment and its parent stream item do not match. */
     "addOnToken"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which to create the attachment. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
     requestBody?: Schema$AddOnAttachment;
   }
 
   export interface Params$Resource$Courses$Coursework$Addonattachments$Delete extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Addonattachments$Get extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Addonattachments$List extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` whose attachments should be enumerated. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** The maximum number of attachments to return. The service may return fewer than this value. If unspecified, at most 20 attachments will be returned. The maximum value is 20; values above 20 will be coerced to 20. */
     "pageSize"?: number;
+    /** A page token, received from a previous `ListAddOnAttachments` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListAddOnAttachments` must match the call that provided the page token. */
     "pageToken"?: string;
+    /** Optional. Identifier of the post under the course whose attachments to enumerate. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Addonattachments$Patch extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the post under which the attachment is attached. */
     "itemId"?: string;
+    /** Required. Identifier of the post under which the attachment is attached. */
     "postId"?: string;
+    /** Required. Mask that identifies which fields on the attachment to update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the `AddOnAttachment` object. If a field that does not support empty values is included in the update mask and not set in the `AddOnAttachment` object, an `INVALID_ARGUMENT` error is returned. The following fields may be specified by teachers: * `title` * `teacher_view_uri` * `student_view_uri` * `student_work_review_uri` * `due_date` * `due_time` * `max_points` */
     "updateMask"?: string;
     requestBody?: Schema$AddOnAttachment;
   }
 
   export interface Params$Resource$Courses$Coursework$Addonattachments$Studentsubmissions$Get extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
+    /** Required. Identifier of the student’s submission. */
     "submissionId"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Addonattachments$Studentsubmissions$List extends StandardParameters {
+    /** Required. Identifier of the add-on attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Required. Identifier of the `CourseWork` under which the attachment is attached. */
     "itemId"?: string;
+    /** Optional. Maximum number of submissions to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** Optional. A page token, received from a previous `ListAddOnAttachmentStudentSubmissions` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListAddOnAttachmentStudentSubmissions` must match the call that provided the page token. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Addonattachments$Studentsubmissions$Patch extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
+    /** Required. Identifier of the student's submission. */
     "submissionId"?: string;
+    /** Required. Mask that identifies which fields on the attachment to update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the `AddOnAttachmentStudentSubmission` object. The following fields may be specified by teachers: * `points_earned` */
     "updateMask"?: string;
     requestBody?: Schema$AddOnAttachmentStudentSubmission;
   }
@@ -536,34 +660,50 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Courses$Coursework$Rubrics$Create extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Required. Identifier of the course work. */
     "courseWorkId"?: string;
     requestBody?: Schema$Rubric;
   }
 
   export interface Params$Resource$Courses$Coursework$Rubrics$Delete extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Required. Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Required. Identifier of the rubric. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Rubrics$Get extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Required. Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Required. Identifier of the rubric. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Rubrics$List extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Required. Identifier of the course work. */
     "courseWorkId"?: string;
+    /** The maximum number of rubrics to return. If unspecified, at most 1 rubric is returned. The maximum value is 1; values above 1 are coerced to 1. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Rubrics$Patch extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Required. Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Optional. Identifier of the rubric. */
     "id"?: string;
+    /** Optional. Mask that identifies which fields on the rubric to update. This field is required to do an update. The update fails if invalid fields are specified. There are multiple options to define the criteria of a rubric: the `source_spreadsheet_id` and the `criteria` list. Only one of these can be used at a time to define a rubric. The rubric `criteria` list is fully replaced by the rubric criteria specified in the update request. For example, if a criterion or level is missing from the request, it is deleted. New criteria and levels are added and an ID is assigned. Existing criteria and levels retain the previously assigned ID if the ID is specified in the request. The following fields can be specified by teachers: * `criteria` * `source_spreadsheet_id` */
     "updateMask"?: string;
     requestBody?: Schema$Rubric;
   }
@@ -577,60 +717,86 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Courses$Coursework$Studentsubmissions$Get extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Identifier of the student submission. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Studentsubmissions$List extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the student work to request. This may be set to the string literal `"-"` to request student work for all course work in the specified course. */
     "courseWorkId"?: string;
+    /** Requested lateness value. If specified, returned student submissions are restricted by the requested value. If unspecified, submissions are returned regardless of `late` value. */
     "late"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
+    /** Requested submission states. If specified, returned student submissions match one of the specified submission states. */
     "states"?: string[];
+    /** Optional argument to restrict returned student work to those owned by the student with the specified identifier. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user */
     "userId"?: string;
   }
 
   export interface Params$Resource$Courses$Coursework$Studentsubmissions$Modifyattachments extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Identifier of the student submission. */
     "id"?: string;
     requestBody?: Schema$ModifyAttachmentsRequest;
   }
 
   export interface Params$Resource$Courses$Coursework$Studentsubmissions$Patch extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Identifier of the student submission. */
     "id"?: string;
+    /** Mask that identifies which fields on the student submission to update. This field is required to do an update. The update fails if invalid fields are specified. The following fields may be specified by teachers: * `draft_grade` * `assigned_grade` */
     "updateMask"?: string;
     requestBody?: Schema$StudentSubmission;
   }
 
   export interface Params$Resource$Courses$Coursework$Studentsubmissions$Reclaim extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Identifier of the student submission. */
     "id"?: string;
     requestBody?: Schema$ReclaimStudentSubmissionRequest;
   }
 
   export interface Params$Resource$Courses$Coursework$Studentsubmissions$Return extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Identifier of the student submission. */
     "id"?: string;
     requestBody?: Schema$ReturnStudentSubmissionRequest;
   }
 
   export interface Params$Resource$Courses$Coursework$Studentsubmissions$Turnin extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work. */
     "courseWorkId"?: string;
+    /** Identifier of the student submission. */
     "id"?: string;
     requestBody?: Schema$TurnInStudentSubmissionRequest;
   }
 
   export interface Resource$Courses$Coursework$Studentsubmissions {
     "get": Method<Params$Resource$Courses$Coursework$Studentsubmissions$Get, Schema$StudentSubmission, "courseId" | "courseWorkId" | "id">;
-    "list": Method<Params$Resource$Courses$Coursework$Studentsubmissions$List, Schema$ListStudentSubmissionsResponse, "courseId" | "courseWorkId">;
+    "list": Method<Params$Resource$Courses$Coursework$Studentsubmissions$List, Schema$ListStudentSubmissionsResponse, "courseId" | "courseWorkId", false, { "late"?: "LATE_VALUES_UNSPECIFIED" | "LATE_ONLY" | "NOT_LATE_ONLY"; "states"?: ("SUBMISSION_STATE_UNSPECIFIED" | "NEW" | "CREATED" | "TURNED_IN" | "RETURNED" | "RECLAIMED_BY_STUDENT")[] }>;
     "modifyAttachments": Method<Params$Resource$Courses$Coursework$Studentsubmissions$Modifyattachments, Schema$StudentSubmission, "courseId" | "courseWorkId" | "id">;
     "patch": Method<Params$Resource$Courses$Coursework$Studentsubmissions$Patch, Schema$StudentSubmission, "courseId" | "courseWorkId" | "id">;
     "reclaim": Method<Params$Resource$Courses$Coursework$Studentsubmissions$Reclaim, Schema$Empty, "courseId" | "courseWorkId" | "id">;
@@ -643,7 +809,7 @@ export namespace classroom_v1 {
     "delete": Method<Params$Resource$Courses$Coursework$Delete, Schema$Empty, "courseId" | "id">;
     "get": Method<Params$Resource$Courses$Coursework$Get, Schema$CourseWork, "courseId" | "id">;
     "getAddOnContext": Method<Params$Resource$Courses$Coursework$Getaddoncontext, Schema$AddOnContext, "courseId" | "itemId">;
-    "list": Method<Params$Resource$Courses$Coursework$List, Schema$ListCourseWorkResponse, "courseId">;
+    "list": Method<Params$Resource$Courses$Coursework$List, Schema$ListCourseWorkResponse, "courseId", false, { "courseWorkStates"?: ("COURSE_WORK_STATE_UNSPECIFIED" | "PUBLISHED" | "DRAFT" | "DELETED")[] }>;
     "modifyAssignees": Method<Params$Resource$Courses$Coursework$Modifyassignees, Schema$CourseWork, "courseId" | "id">;
     "patch": Method<Params$Resource$Courses$Coursework$Patch, Schema$CourseWork, "courseId" | "id">;
     "updateRubric": Method<Params$Resource$Courses$Coursework$Updaterubric, Schema$Rubric, "courseId" | "courseWorkId">;
@@ -653,80 +819,122 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Create extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
     requestBody?: Schema$CourseWorkMaterial;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Delete extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work material to delete. This identifier is a Classroom-assigned identifier. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Get extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work material. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Getaddoncontext extends StandardParameters {
+    /** Optional. Token that authorizes the request. The token is passed as a query parameter when the user is redirected from Classroom to the add-on's URL. The authorization token is required when neither of the following is true: * The add-on has attachments on the post. * The developer project issuing the request is the same project that created the post. */
     "addOnToken"?: string;
+    /** Optional. The identifier of the attachment. This field is required for all requests except when the user is in the [Attachment Discovery iframe](https://developers.google.com/workspace/classroom/add-ons/get-started/iframes/attachment-discovery-iframe). */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$List extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Restriction on the work status to return. Only course work material that matches is returned. If unspecified, items with a work status of `PUBLISHED` is returned. */
     "courseWorkMaterialStates"?: string[];
+    /** Optional filtering for course work material with at least one Drive material whose ID matches the provided string. If `material_link` is also specified, course work material must have materials matching both filters. */
     "materialDriveId"?: string;
+    /** Optional filtering for course work material with at least one link material whose URL partially matches the provided string. */
     "materialLink"?: string;
+    /** Optional sort ordering for results. A comma-separated list of fields with an optional sort direction keyword. Supported field is `updateTime`. Supported direction keywords are `asc` and `desc`. If not specified, `updateTime desc` is the default behavior. Examples: `updateTime asc`, `updateTime` */
     "orderBy"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Patch extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the course work material. */
     "id"?: string;
+    /** Mask that identifies which fields on the course work material to update. This field is required to do an update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the course work material object. If a field that does not support empty values is included in the update mask and not set in the course work material object, an `INVALID_ARGUMENT` error is returned. The following fields may be specified by teachers: * `title` * `description` * `state` * `scheduled_time` * `topic_id` * `learning_goals` */
     "updateMask"?: string;
     requestBody?: Schema$CourseWorkMaterial;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Addonattachments$Create extends StandardParameters {
+    /** Optional. Token that authorizes the request. The token is passed as a query parameter when the user is redirected from Classroom to the add-on's URL. This authorization token is required for in-Classroom attachment creation but optional for partner-first attachment creation. Returns an error if not provided for partner-first attachment creation and the developer projects that created the attachment and its parent stream item do not match. */
     "addOnToken"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which to create the attachment. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
     requestBody?: Schema$AddOnAttachment;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Addonattachments$Delete extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Addonattachments$Get extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Addonattachments$List extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` whose attachments should be enumerated. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** The maximum number of attachments to return. The service may return fewer than this value. If unspecified, at most 20 attachments will be returned. The maximum value is 20; values above 20 will be coerced to 20. */
     "pageSize"?: number;
+    /** A page token, received from a previous `ListAddOnAttachments` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListAddOnAttachments` must match the call that provided the page token. */
     "pageToken"?: string;
+    /** Optional. Identifier of the post under the course whose attachments to enumerate. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Courseworkmaterials$Addonattachments$Patch extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the post under which the attachment is attached. */
     "itemId"?: string;
+    /** Required. Identifier of the post under which the attachment is attached. */
     "postId"?: string;
+    /** Required. Mask that identifies which fields on the attachment to update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the `AddOnAttachment` object. If a field that does not support empty values is included in the update mask and not set in the `AddOnAttachment` object, an `INVALID_ARGUMENT` error is returned. The following fields may be specified by teachers: * `title` * `teacher_view_uri` * `student_view_uri` * `student_work_review_uri` * `due_date` * `due_time` * `max_points` */
     "updateMask"?: string;
     requestBody?: Schema$AddOnAttachment;
   }
@@ -744,72 +952,110 @@ export namespace classroom_v1 {
     "delete": Method<Params$Resource$Courses$Courseworkmaterials$Delete, Schema$Empty, "courseId" | "id">;
     "get": Method<Params$Resource$Courses$Courseworkmaterials$Get, Schema$CourseWorkMaterial, "courseId" | "id">;
     "getAddOnContext": Method<Params$Resource$Courses$Courseworkmaterials$Getaddoncontext, Schema$AddOnContext, "courseId" | "itemId">;
-    "list": Method<Params$Resource$Courses$Courseworkmaterials$List, Schema$ListCourseWorkMaterialResponse, "courseId">;
+    "list": Method<Params$Resource$Courses$Courseworkmaterials$List, Schema$ListCourseWorkMaterialResponse, "courseId", false, { "courseWorkMaterialStates"?: ("COURSEWORK_MATERIAL_STATE_UNSPECIFIED" | "PUBLISHED" | "DRAFT" | "DELETED")[] }>;
     "patch": Method<Params$Resource$Courses$Courseworkmaterials$Patch, Schema$CourseWorkMaterial, "courseId" | "id">;
     "addOnAttachments": Resource$Courses$Courseworkmaterials$Addonattachments;
   }
 
   export interface Params$Resource$Courses$Posts$Getaddoncontext extends StandardParameters {
+    /** Optional. Token that authorizes the request. The token is passed as a query parameter when the user is redirected from Classroom to the add-on's URL. The authorization token is required when neither of the following is true: * The add-on has attachments on the post. * The developer project issuing the request is the same project that created the post. */
     "addOnToken"?: string;
+    /** Optional. The identifier of the attachment. This field is required for all requests except when the user is in the [Attachment Discovery iframe](https://developers.google.com/workspace/classroom/add-ons/get-started/iframes/attachment-discovery-iframe). */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Posts$Addonattachments$Create extends StandardParameters {
+    /** Optional. Token that authorizes the request. The token is passed as a query parameter when the user is redirected from Classroom to the add-on's URL. This authorization token is required for in-Classroom attachment creation but optional for partner-first attachment creation. Returns an error if not provided for partner-first attachment creation and the developer projects that created the attachment and its parent stream item do not match. */
     "addOnToken"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which to create the attachment. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
     requestBody?: Schema$AddOnAttachment;
   }
 
   export interface Params$Resource$Courses$Posts$Addonattachments$Delete extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Posts$Addonattachments$Get extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Posts$Addonattachments$List extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` whose attachments should be enumerated. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** The maximum number of attachments to return. The service may return fewer than this value. If unspecified, at most 20 attachments will be returned. The maximum value is 20; values above 20 will be coerced to 20. */
     "pageSize"?: number;
+    /** A page token, received from a previous `ListAddOnAttachments` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListAddOnAttachments` must match the call that provided the page token. */
     "pageToken"?: string;
+    /** Optional. Identifier of the post under the course whose attachments to enumerate. Deprecated, use `item_id` instead. */
     "postId"?: string;
   }
 
   export interface Params$Resource$Courses$Posts$Addonattachments$Patch extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the post under which the attachment is attached. */
     "itemId"?: string;
+    /** Required. Identifier of the post under which the attachment is attached. */
     "postId"?: string;
+    /** Required. Mask that identifies which fields on the attachment to update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the `AddOnAttachment` object. If a field that does not support empty values is included in the update mask and not set in the `AddOnAttachment` object, an `INVALID_ARGUMENT` error is returned. The following fields may be specified by teachers: * `title` * `teacher_view_uri` * `student_view_uri` * `student_work_review_uri` * `due_date` * `due_time` * `max_points` */
     "updateMask"?: string;
     requestBody?: Schema$AddOnAttachment;
   }
 
   export interface Params$Resource$Courses$Posts$Addonattachments$Studentsubmissions$Get extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
+    /** Required. Identifier of the student’s submission. */
     "submissionId"?: string;
   }
 
   export interface Params$Resource$Courses$Posts$Addonattachments$Studentsubmissions$Patch extends StandardParameters {
+    /** Required. Identifier of the attachment. */
     "attachmentId"?: string;
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. This field is required, but is not marked as such while we are migrating from post_id. */
     "itemId"?: string;
+    /** Optional. Deprecated, use `item_id` instead. */
     "postId"?: string;
+    /** Required. Identifier of the student's submission. */
     "submissionId"?: string;
+    /** Required. Mask that identifies which fields on the attachment to update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the `AddOnAttachmentStudentSubmission` object. The following fields may be specified by teachers: * `points_earned` */
     "updateMask"?: string;
     requestBody?: Schema$AddOnAttachmentStudentSubmission;
   }
@@ -834,44 +1080,62 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Courses$Studentgroups$Create extends StandardParameters {
+    /** Required. The identifier of the course. */
     "courseId"?: string;
     requestBody?: Schema$StudentGroup;
   }
 
   export interface Params$Resource$Courses$Studentgroups$Delete extends StandardParameters {
+    /** Required. The identifier of the course containing the student group to delete. */
     "courseId"?: string;
+    /** Required. The identifier of the student group to delete. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Studentgroups$List extends StandardParameters {
+    /** Required. The identifier of the course. */
     "courseId"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum, which is currently set to 75 items. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Courses$Studentgroups$Patch extends StandardParameters {
+    /** Required. Identifier of the course. */
     "courseId"?: string;
+    /** Required. Identifier of the student group. */
     "id"?: string;
+    /** Required. Mask that identifies which fields on the student group to update. This field is required to do an update. The update fails if invalid fields are specified. The following fields can be specified by teachers: * `title` */
     "updateMask"?: string;
     requestBody?: Schema$StudentGroup;
   }
 
   export interface Params$Resource$Courses$Studentgroups$Studentgroupmembers$Create extends StandardParameters {
+    /** Required. The identifier of the course. */
     "courseId"?: string;
+    /** Required. The identifier of the student group. */
     "studentGroupId"?: string;
     requestBody?: Schema$StudentGroupMember;
   }
 
   export interface Params$Resource$Courses$Studentgroups$Studentgroupmembers$Delete extends StandardParameters {
+    /** Required. The identifier of the course containing the relevant student group. */
     "courseId"?: string;
+    /** Required. The identifier of the student group containing the student group member to delete. */
     "studentGroupId"?: string;
+    /** Required. The identifier of the student group member to delete. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Courses$Studentgroups$Studentgroupmembers$List extends StandardParameters {
+    /** Required. The identifier of the course. */
     "courseId"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
+    /** Required. The identifier of the student group. */
     "studentGroupId"?: string;
   }
 
@@ -890,24 +1154,33 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Courses$Students$Create extends StandardParameters {
+    /** Identifier of the course to create the student in. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Enrollment code of the course to create the student in. This code is required if userId corresponds to the requesting user; it may be omitted if the requesting user has administrative permissions to create students for any user. */
     "enrollmentCode"?: string;
     requestBody?: Schema$Student;
   }
 
   export interface Params$Resource$Courses$Students$Delete extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the student to delete. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user */
     "userId"?: string;
   }
 
   export interface Params$Resource$Courses$Students$Get extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the student to return. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user */
     "userId"?: string;
   }
 
   export interface Params$Resource$Courses$Students$List extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Maximum number of items to return. The default is 30 if unspecified or `0`. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
   }
 
@@ -919,23 +1192,31 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Courses$Teachers$Create extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
     requestBody?: Schema$Teacher;
   }
 
   export interface Params$Resource$Courses$Teachers$Delete extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the teacher to delete. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user */
     "userId"?: string;
   }
 
   export interface Params$Resource$Courses$Teachers$Get extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the teacher to return. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user */
     "userId"?: string;
   }
 
   export interface Params$Resource$Courses$Teachers$List extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Maximum number of items to return. The default is 30 if unspecified or `0`. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
   }
 
@@ -947,29 +1228,40 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Courses$Topics$Create extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
     requestBody?: Schema$Topic;
   }
 
   export interface Params$Resource$Courses$Topics$Delete extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the topic to delete. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Topics$Get extends StandardParameters {
+    /** Identifier of the course. */
     "courseId"?: string;
+    /** Identifier of the topic. */
     "id"?: string;
   }
 
   export interface Params$Resource$Courses$Topics$List extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Courses$Topics$Patch extends StandardParameters {
+    /** Identifier of the course. This identifier can be either the Classroom-assigned identifier or an alias. */
     "courseId"?: string;
+    /** Identifier of the topic. */
     "id"?: string;
+    /** Mask that identifies which fields on the topic to update. This field is required to do an update. The update fails if invalid fields are specified. If a field supports empty values, it can be cleared by specifying it in the update mask and not in the Topic object. If a field that does not support empty values is included in the update mask and not set in the Topic object, an `INVALID_ARGUMENT` error is returned. The following fields may be specified: * `name` */
     "updateMask"?: string;
     requestBody?: Schema$Topic;
   }
@@ -987,7 +1279,7 @@ export namespace classroom_v1 {
     "delete": Method<Params$Resource$Courses$Delete, Schema$Empty, "id">;
     "get": Method<Params$Resource$Courses$Get, Schema$Course, "id">;
     "getGradingPeriodSettings": Method<Params$Resource$Courses$Getgradingperiodsettings, Schema$GradingPeriodSettings, "courseId">;
-    "list": Method<Params$Resource$Courses$List, Schema$ListCoursesResponse>;
+    "list": Method<Params$Resource$Courses$List, Schema$ListCoursesResponse, never, false, { "courseStates"?: ("COURSE_STATE_UNSPECIFIED" | "ACTIVE" | "ARCHIVED" | "PROVISIONED" | "DECLINED" | "SUSPENDED")[] }>;
     "patch": Method<Params$Resource$Courses$Patch, Schema$Course, "id">;
     "update": Method<Params$Resource$Courses$Update, Schema$Course, "id">;
     "updateGradingPeriodSettings": Method<Params$Resource$Courses$Updategradingperiodsettings, Schema$GradingPeriodSettings, "courseId">;
@@ -1003,6 +1295,7 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Invitations$Accept extends StandardParameters {
+    /** Identifier of the invitation to accept. */
     "id"?: string;
   }
 
@@ -1011,17 +1304,23 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Invitations$Delete extends StandardParameters {
+    /** Identifier of the invitation to delete. */
     "id"?: string;
   }
 
   export interface Params$Resource$Invitations$Get extends StandardParameters {
+    /** Identifier of the invitation to return. */
     "id"?: string;
   }
 
   export interface Params$Resource$Invitations$List extends StandardParameters {
+    /** Restricts returned invitations to those for a course with the specified identifier. */
     "courseId"?: string;
+    /** Maximum number of items to return. The default is 500 if unspecified or `0`. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
+    /** Restricts returned invitations to those for a specific user. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user */
     "userId"?: string;
   }
 
@@ -1038,6 +1337,7 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Registrations$Delete extends StandardParameters {
+    /** The `registration_id` of the `Registration` to be deleted. */
     "registrationId"?: string;
   }
 
@@ -1047,30 +1347,42 @@ export namespace classroom_v1 {
   }
 
   export interface Params$Resource$Userprofiles$Get extends StandardParameters {
+    /** Identifier of the profile to return. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user */
     "userId"?: string;
   }
 
   export interface Params$Resource$Userprofiles$Guardianinvitations$Create extends StandardParameters {
+    /** ID of the student (in standard format) */
     "studentId"?: string;
     requestBody?: Schema$GuardianInvitation;
   }
 
   export interface Params$Resource$Userprofiles$Guardianinvitations$Get extends StandardParameters {
+    /** The `id` field of the `GuardianInvitation` being requested. */
     "invitationId"?: string;
+    /** The ID of the student whose guardian invitation is being requested. */
     "studentId"?: string;
   }
 
   export interface Params$Resource$Userprofiles$Guardianinvitations$List extends StandardParameters {
+    /** If specified, only results with the specified `invited_email_address` are returned. */
     "invitedEmailAddress"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
+    /** If specified, only results with the specified `state` values are returned. Otherwise, results with a `state` of `PENDING` are returned. */
     "states"?: string[];
+    /** The ID of the student whose guardian invitations are to be returned. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user * the string literal `"-"`, indicating that results should be returned for all students that the requesting user is permitted to view guardian invitations. */
     "studentId"?: string;
   }
 
   export interface Params$Resource$Userprofiles$Guardianinvitations$Patch extends StandardParameters {
+    /** The `id` field of the `GuardianInvitation` to be modified. */
     "invitationId"?: string;
+    /** The ID of the student whose guardian invitation is to be modified. */
     "studentId"?: string;
+    /** Mask that identifies which fields on the course to update. This field is required to do an update. The update fails if invalid fields are specified. The following fields are valid: * `state` When set in a query parameter, this field should be specified as `updateMask=,,...` */
     "updateMask"?: string;
     requestBody?: Schema$GuardianInvitation;
   }
@@ -1078,24 +1390,32 @@ export namespace classroom_v1 {
   export interface Resource$Userprofiles$Guardianinvitations {
     "create": Method<Params$Resource$Userprofiles$Guardianinvitations$Create, Schema$GuardianInvitation, "studentId">;
     "get": Method<Params$Resource$Userprofiles$Guardianinvitations$Get, Schema$GuardianInvitation, "invitationId" | "studentId">;
-    "list": Method<Params$Resource$Userprofiles$Guardianinvitations$List, Schema$ListGuardianInvitationsResponse, "studentId">;
+    "list": Method<Params$Resource$Userprofiles$Guardianinvitations$List, Schema$ListGuardianInvitationsResponse, "studentId", false, { "states"?: ("GUARDIAN_INVITATION_STATE_UNSPECIFIED" | "PENDING" | "COMPLETE")[] }>;
     "patch": Method<Params$Resource$Userprofiles$Guardianinvitations$Patch, Schema$GuardianInvitation, "invitationId" | "studentId">;
   }
 
   export interface Params$Resource$Userprofiles$Guardians$Delete extends StandardParameters {
+    /** The `id` field from a `Guardian`. */
     "guardianId"?: string;
+    /** The student whose guardian is to be deleted. One of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user */
     "studentId"?: string;
   }
 
   export interface Params$Resource$Userprofiles$Guardians$Get extends StandardParameters {
+    /** The `id` field from a `Guardian`. */
     "guardianId"?: string;
+    /** The student whose guardian is being requested. One of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user */
     "studentId"?: string;
   }
 
   export interface Params$Resource$Userprofiles$Guardians$List extends StandardParameters {
+    /** Filter results by the email address that the original invitation was sent to, resulting in this guardian link. This filter can only be used by domain administrators. */
     "invitedEmailAddress"?: string;
+    /** Maximum number of items to return. Zero or unspecified indicates that the server may assign a maximum. The server may return fewer than the specified number of results. */
     "pageSize"?: number;
+    /** nextPageToken value returned from a previous list call, indicating that the subsequent page of results should be returned. The list request must be otherwise identical to the one that resulted in this token. */
     "pageToken"?: string;
+    /** Filter results by the student who the guardian is linked to. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user * the string literal `"-"`, indicating that results should be returned for all students that the requesting user has access to view. */
     "studentId"?: string;
   }
 

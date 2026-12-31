@@ -2,46 +2,46 @@
   "resources": {
     "conferenceRecords": {
       "methods": {
-        "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"ConferenceRecord"}},
-        "list": {"httpMethod":"GET","path":"v2/conferenceRecords","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"}},"response":{"$ref":"ListConferenceRecordsResponse"}}
+        "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Resource name of the conference."}},"response":{"$ref":"ConferenceRecord"}},
+        "list": {"httpMethod":"GET","path":"v2/conferenceRecords","parameters":{"filter":{"type":"string","description":"Optional. User specified filtering condition in [EBNF format](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form). The following are the filterable fields: * `space.meeting_code` * `space.name` * `start_time` * `end_time` For example, consider the following filters: * `space.name = \"spaces/NAME\"` * `space.meeting_code = \"abc-mnop-xyz\"` * `start_time>=\"2024-01-01T00:00:00.000Z\" AND start_time<=\"2024-01-02T00:00:00.000Z\"` * `end_time IS NULL`"},"pageSize":{"type":"integer","description":"Optional. Maximum number of conference records to return. The service might return fewer than this value. If unspecified, at most 25 conference records are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future."},"pageToken":{"type":"string","description":"Optional. Page token returned from previous List Call."}},"response":{"$ref":"ListConferenceRecordsResponse"}}
       },
       "resources": {
         "participants": {
           "methods": {
-            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Participant"}},
-            "list": {"httpMethod":"GET","path":"v2/{+parent}/participants","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListParticipantsResponse"}}
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Resource name of the participant."}},"response":{"$ref":"Participant"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/participants","parameters":{"filter":{"type":"string","description":"Optional. User specified filtering condition in [EBNF format](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form). The following are the filterable fields: * `earliest_start_time` * `latest_end_time` For example, `latest_end_time IS NULL` returns active participants in the conference."},"pageSize":{"type":"integer","description":"Maximum number of participants to return. The service might return fewer than this value. If unspecified, at most 100 participants are returned. The maximum value is 250; values above 250 are coerced to 250. Maximum might change in the future."},"pageToken":{"type":"string","description":"Page token returned from previous List Call."},"parent":{"type":"string","required":true,"description":"Required. Format: `conferenceRecords/{conference_record}`"}},"response":{"$ref":"ListParticipantsResponse"}}
           },
           "resources": {
             "participantSessions": {
               "methods": {
-                "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"ParticipantSession"}},
-                "list": {"httpMethod":"GET","path":"v2/{+parent}/participantSessions","parameters":{"filter":{"type":"string"},"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListParticipantSessionsResponse"}}
+                "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Resource name of the participant."}},"response":{"$ref":"ParticipantSession"}},
+                "list": {"httpMethod":"GET","path":"v2/{+parent}/participantSessions","parameters":{"filter":{"type":"string","description":"Optional. User specified filtering condition in [EBNF format](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form). The following are the filterable fields: * `start_time` * `end_time` For example, `end_time IS NULL` returns active participant sessions in the conference record."},"pageSize":{"type":"integer","description":"Optional. Maximum number of participant sessions to return. The service might return fewer than this value. If unspecified, at most 100 participants are returned. The maximum value is 250; values above 250 are coerced to 250. Maximum might change in the future."},"pageToken":{"type":"string","description":"Optional. Page token returned from previous List Call."},"parent":{"type":"string","required":true,"description":"Required. Format: `conferenceRecords/{conference_record}/participants/{participant}`"}},"response":{"$ref":"ListParticipantSessionsResponse"}}
               }
             }
           }
         },
         "recordings": {
           "methods": {
-            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Recording"}},
-            "list": {"httpMethod":"GET","path":"v2/{+parent}/recordings","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListRecordingsResponse"}}
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Resource name of the recording."}},"response":{"$ref":"Recording"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/recordings","parameters":{"pageSize":{"type":"integer","description":"Maximum number of recordings to return. The service might return fewer than this value. If unspecified, at most 10 recordings are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future."},"pageToken":{"type":"string","description":"Page token returned from previous List Call."},"parent":{"type":"string","required":true,"description":"Required. Format: `conferenceRecords/{conference_record}`"}},"response":{"$ref":"ListRecordingsResponse"}}
           }
         },
         "smartNotes": {
           "methods": {
-            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"SmartNote"}},
-            "list": {"httpMethod":"GET","path":"v2/{+parent}/smartNotes","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListSmartNotesResponse"}}
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Resource name of the smart note. Format: conferenceRecords/{conference_record}/smartNotes/{smart_note}"}},"response":{"$ref":"SmartNote"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/smartNotes","parameters":{"pageSize":{"type":"integer","description":"Optional. Maximum number of smart notes to return. The service might return fewer than this value. If unspecified, at most 10 smart notes are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future."},"pageToken":{"type":"string","description":"Optional. Page token returned from previous List Call."},"parent":{"type":"string","required":true,"description":"Required. Format: `conferenceRecords/{conference_record}`"}},"response":{"$ref":"ListSmartNotesResponse"}}
           }
         },
         "transcripts": {
           "methods": {
-            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Transcript"}},
-            "list": {"httpMethod":"GET","path":"v2/{+parent}/transcripts","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListTranscriptsResponse"}}
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Resource name of the transcript."}},"response":{"$ref":"Transcript"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/transcripts","parameters":{"pageSize":{"type":"integer","description":"Maximum number of transcripts to return. The service might return fewer than this value. If unspecified, at most 10 transcripts are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future."},"pageToken":{"type":"string","description":"Page token returned from previous List Call."},"parent":{"type":"string","required":true,"description":"Required. Format: `conferenceRecords/{conference_record}`"}},"response":{"$ref":"ListTranscriptsResponse"}}
           },
           "resources": {
             "entries": {
               "methods": {
-                "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"TranscriptEntry"}},
-                "list": {"httpMethod":"GET","path":"v2/{+parent}/entries","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListTranscriptEntriesResponse"}}
+                "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Resource name of the `TranscriptEntry`."}},"response":{"$ref":"TranscriptEntry"}},
+                "list": {"httpMethod":"GET","path":"v2/{+parent}/entries","parameters":{"pageSize":{"type":"integer","description":"Maximum number of entries to return. The service might return fewer than this value. If unspecified, at most 10 entries are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future."},"pageToken":{"type":"string","description":"Page token returned from previous List Call."},"parent":{"type":"string","required":true,"description":"Required. Format: `conferenceRecords/{conference_record}/transcripts/{transcript}`"}},"response":{"$ref":"ListTranscriptEntriesResponse"}}
               }
             }
           }
@@ -51,19 +51,19 @@
     "spaces": {
       "methods": {
         "create": {"httpMethod":"POST","path":"v2/spaces","parameters":{},"request":{"$ref":"Space"},"response":{"$ref":"Space"}},
-        "endActiveConference": {"httpMethod":"POST","path":"v2/{+name}:endActiveConference","parameters":{"name":{"type":"string","required":true}},"request":{"$ref":"EndActiveConferenceRequest"},"response":{"$ref":"Empty"}},
-        "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Space"}},
-        "patch": {"httpMethod":"PATCH","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Space"},"response":{"$ref":"Space"}}
+        "endActiveConference": {"httpMethod":"POST","path":"v2/{+name}:endActiveConference","parameters":{"name":{"type":"string","required":true,"description":"Required. Resource name of the space. Format: `spaces/{space}`. `{space}` is the resource identifier for the space. It's a unique, server-generated ID and is case sensitive. For example, `jQCFfuBOdN5z`. For more information, see [How Meet identifies a meeting space](https://developers.google.com/workspace/meet/api/guides/meeting-spaces#identify-meeting-space)."}},"request":{"$ref":"EndActiveConferenceRequest"},"response":{"$ref":"Empty"}},
+        "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Resource name of the space. Format: `spaces/{space}` or `spaces/{meetingCode}`. `{space}` is the resource identifier for the space. It's a unique, server-generated ID and is case sensitive. For example, `jQCFfuBOdN5z`. `{meetingCode}` is an alias for the space. It's a typeable, unique character string and is non-case sensitive. For example, `abc-mnop-xyz`. The maximum length is 128 characters. A `meetingCode` shouldn't be stored long term as it can become dissociated from a meeting space and can be reused for different meeting spaces in the future. Generally, a `meetingCode` expires 365 days after last use. For more information, see [Learn about meeting codes in Google Meet](https://support.google.com/meet/answer/10710509). For more information, see [How Meet identifies a meeting space](https://developers.google.com/workspace/meet/api/guides/meeting-spaces#identify-meeting-space)."}},"response":{"$ref":"Space"}},
+        "patch": {"httpMethod":"PATCH","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Immutable. Resource name of the space. Format: `spaces/{space}`. `{space}` is the resource identifier for the space. It's a unique, server-generated ID and is case sensitive. For example, `jQCFfuBOdN5z`. For more information, see [How Meet identifies a meeting space](https://developers.google.com/workspace/meet/api/guides/meeting-spaces#identify-meeting-space)."},"updateMask":{"type":"string","description":"Optional. Field mask used to specify the fields to be updated in the space. If update_mask isn't provided(not set, set with empty paths, or only has \"\" as paths), it defaults to update all fields provided with values in the request. Using \"*\" as update_mask will update all fields, including deleting fields not set in the request."}},"request":{"$ref":"Space"},"response":{"$ref":"Space"}}
       },
       "resources": {
         "members": {
           "methods": {
-            "batchUpdate": {"httpMethod":"POST","path":"v2/{+parent}/members:batchUpdate","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"BatchUpdateMembersRequest"},"response":{"$ref":"BatchUpdateMembersResponse"}},
-            "create": {"httpMethod":"POST","path":"v2/{+parent}/members","parameters":{"parent":{"type":"string","required":true}},"request":{"$ref":"Member"},"response":{"$ref":"Member"}},
-            "delete": {"httpMethod":"DELETE","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Empty"}},
-            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true}},"response":{"$ref":"Member"}},
-            "list": {"httpMethod":"GET","path":"v2/{+parent}/members","parameters":{"pageSize":{"type":"integer"},"pageToken":{"type":"string"},"parent":{"type":"string","required":true}},"response":{"$ref":"ListMembersResponse"}},
-            "patch": {"httpMethod":"PATCH","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true},"updateMask":{"type":"string"}},"request":{"$ref":"Member"},"response":{"$ref":"Member"}}
+            "batchUpdate": {"httpMethod":"POST","path":"v2/{+parent}/members:batchUpdate","parameters":{"parent":{"type":"string","required":true,"description":"Required. The parent resource shared by all Members being updated. Format: spaces/{space}"}},"request":{"$ref":"BatchUpdateMembersRequest"},"response":{"$ref":"BatchUpdateMembersResponse"}},
+            "create": {"httpMethod":"POST","path":"v2/{+parent}/members","parameters":{"parent":{"type":"string","required":true,"description":"Required. Format: spaces/{space}"}},"request":{"$ref":"Member"},"response":{"$ref":"Member"}},
+            "delete": {"httpMethod":"DELETE","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Format: “spaces/{space}/members/{member}”"}},"response":{"$ref":"Empty"}},
+            "get": {"httpMethod":"GET","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Required. Format: “spaces/{space}/members/{member}”"}},"response":{"$ref":"Member"}},
+            "list": {"httpMethod":"GET","path":"v2/{+parent}/members","parameters":{"pageSize":{"type":"integer","description":"Optional. Maximum number of members to return. The service might return fewer than this value. If unspecified or set to 0, at most 250 members are returned. The maximum value is 500; values above 500 are coerced to 500. Maximum might change in the future."},"pageToken":{"type":"string","description":"Optional. Page token returned from previous List Call."},"parent":{"type":"string","required":true,"description":"Required. Format: spaces/{space}"}},"response":{"$ref":"ListMembersResponse"}},
+            "patch": {"httpMethod":"PATCH","path":"v2/{+name}","parameters":{"name":{"type":"string","required":true,"description":"Identifier. Resource name of the member. Format: `spaces/{space}/members/{member}`"},"updateMask":{"type":"string","description":"Optional. Field mask used to specify the fields to be updated in the member. If update_mask isn't provided(not set, set with empty paths, or only has \"\" as paths), it defaults to update all fields provided with values in the request. Using \"*\" as update_mask will update all fields, including deleting fields not set in the request. In case of BatchUpdate, it must be absent or the same as the update_mask in BatchUpdateMembersRequest when UpdateMemberRequest is built as a child request of BatchUpdateMembersRequest."}},"request":{"$ref":"Member"},"response":{"$ref":"Member"}}
           }
         }
       }

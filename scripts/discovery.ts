@@ -26,6 +26,8 @@ interface Field {
   additionalProperties?: Field;
   items?: Field;
   repeated?: boolean;
+  enum?: string[];
+  description?: string;
   required?: boolean;
 }
 interface Method {
@@ -50,7 +52,8 @@ interface Discovery extends Resource {
   schemas: Record<string, Field>;
 }
 const commonExports = `export type * from "../../core/src/common.js";
-export type * as Common from "../../core/src/common.js";`;
+export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";`;
 
 const mode = process.argv[2];
 if (mode && !["--check", "--update", "--upstream"].includes(mode)) throw Error("Unknown mode");
@@ -171,7 +174,7 @@ function normalizeResource(resource: Resource): Resource {
       map(resource.methods, (m) => ({
         httpMethod: m.httpMethod,
         path: m.path,
-        parameters: m.parameters && map(m.parameters, field),
+        parameters: m.parameters && map(m.parameters, parameter),
         request: m.request && field(m.request),
         response: m.response && field(m.response),
         supportsMediaDownload: m.supportsMediaDownload,
@@ -180,6 +183,14 @@ function normalizeResource(resource: Resource): Resource {
         },
       })),
     resources: resource.resources && map(resource.resources, normalizeResource),
+  };
+}
+
+function parameter(f: Field): Field {
+  return {
+    ...field(f),
+    enum: f.enum ?? f.items?.enum,
+    description: f.description?.trim() || undefined,
   };
 }
 
@@ -217,9 +228,18 @@ function generate(d: Discovery) {
       map(r.methods, (m, key) => {
         count++;
         const params = "Params$" + (parts.length ? typeName : "") + "$" + capitalize(key);
-        const properties = Object.entries(m.parameters ?? {}).map(
-          ([k, v]) => `    ${quote(k)}?: ${type(v)};`,
-        );
+        const enums: string[] = [];
+        const properties = Object.entries(m.parameters ?? {}).map(([k, v]) => {
+          const values = v.enum;
+          if (values?.length) {
+            const union = values.map(quote).join(" | ");
+            const literal = v.repeated || v.type === "array" ? `(${union})[]` : union;
+            enums.push(`${quote(k)}?: ${literal}`);
+          }
+          const description = v.description?.replace(/\s+/g, " ").replaceAll("*/", "* /");
+          const doc = description ? `    /** ${description} */\n` : "";
+          return `${doc}    ${quote(k)}?: ${type(v)};`;
+        });
         if (m.request) properties.push(`    requestBody?: ${type(m.request)};`);
         if (m.mediaUpload) {
           hasUpload = true;
@@ -232,9 +252,11 @@ function generate(d: Discovery) {
           .filter(([, v]) => v.required)
           .map(([k]) => k);
         const requiredKeys = required.map(quote).join(" | ");
-        const keys = m.supportsMediaDownload
-          ? `, ${requiredKeys || "never"}, true`
-          : requiredKeys && ", " + requiredKeys;
+        const keys = enums.length
+          ? `, ${requiredKeys || "never"}, ${!!m.supportsMediaDownload}, { ${enums.join("; ")} }`
+          : m.supportsMediaDownload
+            ? `, ${requiredKeys || "never"}, true`
+            : requiredKeys && ", " + requiredKeys;
         members.push(
           `    ${quote(key)}: Method<${params}, ${m.response ? type(m.response) : m.supportsMediaDownload ? "unknown" : "void"}${keys}>;`,
         );

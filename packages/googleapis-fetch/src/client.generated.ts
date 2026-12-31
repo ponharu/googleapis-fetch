@@ -33,6 +33,7 @@ export { slides_v1 };
 export { tasks_v1 };
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { OAuth2Client } from "../../auth/src/index.js";
 export { auth };
 export class GoogleApis {

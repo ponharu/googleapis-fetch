@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -88,34 +89,48 @@ export namespace meet_v2 {
   }
 
   export interface Params$Resource$Conferencerecords$Get extends StandardParameters {
+    /** Required. Resource name of the conference. */
     "name"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$List extends StandardParameters {
+    /** Optional. User specified filtering condition in [EBNF format](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form). The following are the filterable fields: * `space.meeting_code` * `space.name` * `start_time` * `end_time` For example, consider the following filters: * `space.name = "spaces/NAME"` * `space.meeting_code = "abc-mnop-xyz"` * `start_time>="2024-01-01T00:00:00.000Z" AND start_time<="2024-01-02T00:00:00.000Z"` * `end_time IS NULL` */
     "filter"?: string;
+    /** Optional. Maximum number of conference records to return. The service might return fewer than this value. If unspecified, at most 25 conference records are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future. */
     "pageSize"?: number;
+    /** Optional. Page token returned from previous List Call. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$Participants$Get extends StandardParameters {
+    /** Required. Resource name of the participant. */
     "name"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$Participants$List extends StandardParameters {
+    /** Optional. User specified filtering condition in [EBNF format](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form). The following are the filterable fields: * `earliest_start_time` * `latest_end_time` For example, `latest_end_time IS NULL` returns active participants in the conference. */
     "filter"?: string;
+    /** Maximum number of participants to return. The service might return fewer than this value. If unspecified, at most 100 participants are returned. The maximum value is 250; values above 250 are coerced to 250. Maximum might change in the future. */
     "pageSize"?: number;
+    /** Page token returned from previous List Call. */
     "pageToken"?: string;
+    /** Required. Format: `conferenceRecords/{conference_record}` */
     "parent"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$Participants$Participantsessions$Get extends StandardParameters {
+    /** Required. Resource name of the participant. */
     "name"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$Participants$Participantsessions$List extends StandardParameters {
+    /** Optional. User specified filtering condition in [EBNF format](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form). The following are the filterable fields: * `start_time` * `end_time` For example, `end_time IS NULL` returns active participant sessions in the conference record. */
     "filter"?: string;
+    /** Optional. Maximum number of participant sessions to return. The service might return fewer than this value. If unspecified, at most 100 participants are returned. The maximum value is 250; values above 250 are coerced to 250. Maximum might change in the future. */
     "pageSize"?: number;
+    /** Optional. Page token returned from previous List Call. */
     "pageToken"?: string;
+    /** Required. Format: `conferenceRecords/{conference_record}/participants/{participant}` */
     "parent"?: string;
   }
 
@@ -131,12 +146,16 @@ export namespace meet_v2 {
   }
 
   export interface Params$Resource$Conferencerecords$Recordings$Get extends StandardParameters {
+    /** Required. Resource name of the recording. */
     "name"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$Recordings$List extends StandardParameters {
+    /** Maximum number of recordings to return. The service might return fewer than this value. If unspecified, at most 10 recordings are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future. */
     "pageSize"?: number;
+    /** Page token returned from previous List Call. */
     "pageToken"?: string;
+    /** Required. Format: `conferenceRecords/{conference_record}` */
     "parent"?: string;
   }
 
@@ -146,12 +165,16 @@ export namespace meet_v2 {
   }
 
   export interface Params$Resource$Conferencerecords$Smartnotes$Get extends StandardParameters {
+    /** Required. Resource name of the smart note. Format: conferenceRecords/{conference_record}/smartNotes/{smart_note} */
     "name"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$Smartnotes$List extends StandardParameters {
+    /** Optional. Maximum number of smart notes to return. The service might return fewer than this value. If unspecified, at most 10 smart notes are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future. */
     "pageSize"?: number;
+    /** Optional. Page token returned from previous List Call. */
     "pageToken"?: string;
+    /** Required. Format: `conferenceRecords/{conference_record}` */
     "parent"?: string;
   }
 
@@ -161,22 +184,30 @@ export namespace meet_v2 {
   }
 
   export interface Params$Resource$Conferencerecords$Transcripts$Get extends StandardParameters {
+    /** Required. Resource name of the transcript. */
     "name"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$Transcripts$List extends StandardParameters {
+    /** Maximum number of transcripts to return. The service might return fewer than this value. If unspecified, at most 10 transcripts are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future. */
     "pageSize"?: number;
+    /** Page token returned from previous List Call. */
     "pageToken"?: string;
+    /** Required. Format: `conferenceRecords/{conference_record}` */
     "parent"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$Transcripts$Entries$Get extends StandardParameters {
+    /** Required. Resource name of the `TranscriptEntry`. */
     "name"?: string;
   }
 
   export interface Params$Resource$Conferencerecords$Transcripts$Entries$List extends StandardParameters {
+    /** Maximum number of entries to return. The service might return fewer than this value. If unspecified, at most 10 entries are returned. The maximum value is 100; values above 100 are coerced to 100. Maximum might change in the future. */
     "pageSize"?: number;
+    /** Page token returned from previous List Call. */
     "pageToken"?: string;
+    /** Required. Format: `conferenceRecords/{conference_record}/transcripts/{transcript}` */
     "parent"?: string;
   }
 
@@ -205,46 +236,59 @@ export namespace meet_v2 {
   }
 
   export interface Params$Resource$Spaces$Endactiveconference extends StandardParameters {
+    /** Required. Resource name of the space. Format: `spaces/{space}`. `{space}` is the resource identifier for the space. It's a unique, server-generated ID and is case sensitive. For example, `jQCFfuBOdN5z`. For more information, see [How Meet identifies a meeting space](https://developers.google.com/workspace/meet/api/guides/meeting-spaces#identify-meeting-space). */
     "name"?: string;
     requestBody?: Schema$EndActiveConferenceRequest;
   }
 
   export interface Params$Resource$Spaces$Get extends StandardParameters {
+    /** Required. Resource name of the space. Format: `spaces/{space}` or `spaces/{meetingCode}`. `{space}` is the resource identifier for the space. It's a unique, server-generated ID and is case sensitive. For example, `jQCFfuBOdN5z`. `{meetingCode}` is an alias for the space. It's a typeable, unique character string and is non-case sensitive. For example, `abc-mnop-xyz`. The maximum length is 128 characters. A `meetingCode` shouldn't be stored long term as it can become dissociated from a meeting space and can be reused for different meeting spaces in the future. Generally, a `meetingCode` expires 365 days after last use. For more information, see [Learn about meeting codes in Google Meet](https://support.google.com/meet/answer/10710509). For more information, see [How Meet identifies a meeting space](https://developers.google.com/workspace/meet/api/guides/meeting-spaces#identify-meeting-space). */
     "name"?: string;
   }
 
   export interface Params$Resource$Spaces$Patch extends StandardParameters {
+    /** Immutable. Resource name of the space. Format: `spaces/{space}`. `{space}` is the resource identifier for the space. It's a unique, server-generated ID and is case sensitive. For example, `jQCFfuBOdN5z`. For more information, see [How Meet identifies a meeting space](https://developers.google.com/workspace/meet/api/guides/meeting-spaces#identify-meeting-space). */
     "name"?: string;
+    /** Optional. Field mask used to specify the fields to be updated in the space. If update_mask isn't provided(not set, set with empty paths, or only has "" as paths), it defaults to update all fields provided with values in the request. Using "*" as update_mask will update all fields, including deleting fields not set in the request. */
     "updateMask"?: string;
     requestBody?: Schema$Space;
   }
 
   export interface Params$Resource$Spaces$Members$Batchupdate extends StandardParameters {
+    /** Required. The parent resource shared by all Members being updated. Format: spaces/{space} */
     "parent"?: string;
     requestBody?: Schema$BatchUpdateMembersRequest;
   }
 
   export interface Params$Resource$Spaces$Members$Create extends StandardParameters {
+    /** Required. Format: spaces/{space} */
     "parent"?: string;
     requestBody?: Schema$Member;
   }
 
   export interface Params$Resource$Spaces$Members$Delete extends StandardParameters {
+    /** Required. Format: “spaces/{space}/members/{member}” */
     "name"?: string;
   }
 
   export interface Params$Resource$Spaces$Members$Get extends StandardParameters {
+    /** Required. Format: “spaces/{space}/members/{member}” */
     "name"?: string;
   }
 
   export interface Params$Resource$Spaces$Members$List extends StandardParameters {
+    /** Optional. Maximum number of members to return. The service might return fewer than this value. If unspecified or set to 0, at most 250 members are returned. The maximum value is 500; values above 500 are coerced to 500. Maximum might change in the future. */
     "pageSize"?: number;
+    /** Optional. Page token returned from previous List Call. */
     "pageToken"?: string;
+    /** Required. Format: spaces/{space} */
     "parent"?: string;
   }
 
   export interface Params$Resource$Spaces$Members$Patch extends StandardParameters {
+    /** Identifier. Resource name of the member. Format: `spaces/{space}/members/{member}` */
     "name"?: string;
+    /** Optional. Field mask used to specify the fields to be updated in the member. If update_mask isn't provided(not set, set with empty paths, or only has "" as paths), it defaults to update all fields provided with values in the request. Using "*" as update_mask will update all fields, including deleting fields not set in the request. In case of BatchUpdate, it must be absent or the same as the update_mask in BatchUpdateMembersRequest when UpdateMemberRequest is built as a child request of BatchUpdateMembersRequest. */
     "updateMask"?: string;
     requestBody?: Schema$Member;
   }

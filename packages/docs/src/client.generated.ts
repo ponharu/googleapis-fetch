@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -27,6 +28,7 @@ export namespace docs_v1 {
   }
 
   export interface Params$Resource$Documents$Batchupdate extends StandardParameters {
+    /** The ID of the document to update. */
     "documentId"?: string;
     requestBody?: Schema$BatchUpdateDocumentRequest;
   }
@@ -36,16 +38,20 @@ export namespace docs_v1 {
   }
 
   export interface Params$Resource$Documents$Get extends StandardParameters {
+    /** The comments view mode to apply to the document. This allows viewing the document with comments omitted or included. If one is not specified, COMMENTS_VIEW_MODE_OMITTED is used. If you set comments_view_mode to any value, you must also set include_tabs_content to `true` or use a field mask that references the Document.tabs field (or any subfield). If you set comments_view_mode to COMMENTS_VIEW_MODE_INCLUDED, you must also explicitly set suggestions_view_mode to SUGGESTIONS_INLINE. If you set comments_view_mode to COMMENTS_VIEW_MODE_INCLUDED or COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS, you may not set suggestions_view_mode to PREVIEW_WITHOUT_SUGGESTIONS or PREVIEW_SUGGESTIONS_ACCEPTED. */
     "commentsViewMode"?: string;
+    /** The ID of the document to retrieve. */
     "documentId"?: string;
+    /** Whether to populate the `Document.tabs` field instead of the text content fields like `body` and `documentStyle` on `Document`. - When `true`: Document content populates in the `Document.tabs` field instead of the text content fields in `Document`. - When `false`: The content of the document's first tab populates the content fields in `Document` excluding `Document.tabs`. If a document has only one tab, then that tab is used to populate the document content. `Document.tabs` will be empty. If you use a field mask that references the `Document.tabs` field (or any subfield), the API implicitly treats the request as if you set `include_tabs_content` to `true`. */
     "includeTabsContent"?: boolean;
+    /** The suggestions view mode to apply to the document. This allows viewing the document with all suggestions inline, accepted or rejected. If one is not specified, DEFAULT_FOR_CURRENT_ACCESS is used. */
     "suggestionsViewMode"?: string;
   }
 
   export interface Resource$Documents {
     "batchUpdate": Method<Params$Resource$Documents$Batchupdate, Schema$BatchUpdateDocumentResponse, "documentId">;
     "create": Method<Params$Resource$Documents$Create, Schema$Document>;
-    "get": Method<Params$Resource$Documents$Get, Schema$Document, "documentId">;
+    "get": Method<Params$Resource$Documents$Get, Schema$Document, "documentId", false, { "commentsViewMode"?: "COMMENTS_VIEW_MODE_UNSPECIFIED" | "COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS" | "COMMENTS_VIEW_MODE_OMITTED" | "COMMENTS_VIEW_MODE_INCLUDED"; "suggestionsViewMode"?: "DEFAULT_FOR_CURRENT_ACCESS" | "SUGGESTIONS_INLINE" | "PREVIEW_SUGGESTIONS_ACCEPTED" | "PREVIEW_WITHOUT_SUGGESTIONS" }>;
   }
 
   export interface Docs {

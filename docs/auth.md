@@ -101,6 +101,23 @@ const auth = new google.auth.GoogleAuth({
 const drive = google.drive({ version: "v3", auth });
 ```
 
+To check the choice in TypeScript, use `StrictGoogleAuthOptions` from the aggregate or
+standalone package. The aggregate also exports it as `Auth.StrictGoogleAuthOptions`.
+
+```ts
+import { google, type StrictGoogleAuthOptions } from "googleapis-fetch";
+
+function createAuth(apiKey: string) {
+  const options = { apiKey } satisfies StrictGoogleAuthOptions;
+  return new google.auth.GoogleAuth(options);
+}
+```
+
+This type requires one source and the fields listed above for JSON credentials.
+It rejects `keyFile`, `keyFilename` and automatic credential discovery. Existing
+constructor calls still compile with the original options. Validate untyped JSON,
+empty strings and key contents at runtime.
+
 For domain-wide delegation, set `clientOptions: { subject }` to an authorized user's email.
 Alternatively use `new google.auth.JWT({ email, key, scopes, subject })`. The runtime needs
 Web Crypto for signing and Fetch for the token exchange. Keep private keys on the server.

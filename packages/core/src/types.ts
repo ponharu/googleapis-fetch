@@ -91,9 +91,11 @@ type MethodParams<P> = {} extends P ? P | undefined : P;
 
 declare const strictMethod: unique symbol;
 
-/** Require each method's Discovery parameters at the call site. */
-export type StrictClient<T> = {
-  [K in keyof T]: T[K] extends { readonly [strictMethod]?: infer M } ? M : StrictClient<T[K]>;
+/** Require Discovery parameters and optionally check their enum values. */
+export type StrictClient<T, Mode extends "required" | "enums" = "required"> = {
+  [K in keyof T]: T[K] extends { readonly [strictMethod]?: infer M extends Record<Mode, unknown> }
+    ? M[Mode]
+    : StrictClient<T[K], Mode>;
 };
 
 export interface Method<
@@ -101,11 +103,17 @@ export interface Method<
   T,
   Keys extends keyof P = never,
   Download extends boolean = false,
+  Enums = unknown,
 > extends Calls<P, T> {
-  readonly [strictMethod]?: Download extends true
-    ? DownloadCalls<P & Required<Pick<P, Keys>>, T>
-    : StrictCalls<P & Required<Pick<P, Keys>>, T>;
+  readonly [strictMethod]?: {
+    required: CheckedCalls<P & Required<Pick<P, Keys>>, T, Download>;
+    enums: CheckedCalls<P & Required<Pick<P, Keys>> & Enums, T, Download>;
+  };
 }
+
+type CheckedCalls<P, T, Download extends boolean> = Download extends true
+  ? DownloadCalls<P, T>
+  : StrictCalls<P, T>;
 
 // Only calls that rule out alt=media can assume the Discovery metadata schema.
 type DownloadCalls<P, T> = (unknown extends T ? unknown : StrictCalls<P & { alt?: "json" }, T>) &
