@@ -14,7 +14,14 @@ import type {
   Common as DriveCommon,
   MethodOptions as DriveOptions,
 } from "@googleapis/drive";
-import { calendar_v3, google, withResponseStatus, type StrictClient } from "googleapis";
+import {
+  type ApiError,
+  isApiError,
+  calendar_v3,
+  google,
+  withResponseStatus,
+  type StrictClient,
+} from "googleapis";
 import {
   drive,
   drive_v3,
@@ -458,4 +465,15 @@ export async function checkDefaults(
   const dynamicView: StrictDrive<typeof dynamic> = dynamic;
   // @ts-expect-error Widened alt can select media
   (await dynamicView.files.get(file)).data.id?.toUpperCase();
+}
+
+export function inspectFailure(error: unknown) {
+  if (!isApiError(error)) return;
+  const failure: ApiError = error;
+  const status: number = failure.status;
+  const headers: Headers = failure.response.headers;
+  const errors: unknown[] | undefined = failure.errors;
+  // @ts-expect-error The server payload must be narrowed before use.
+  const message = error.response.data.message;
+  return { status, headers, errors, message };
 }

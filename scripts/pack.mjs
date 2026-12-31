@@ -73,6 +73,7 @@ try {
       .join("\n");
     execFileSync(process.execPath, ["--input-type=" + type, "-e", code], { cwd, stdio: "inherit" });
   }
+  checkApiErrors(imports.filter((name) => !name.endsWith("/helpers")));
   await checkServices();
   const migration = readFileSync("fixtures/migration.ts", "utf8")
     .replaceAll('from "googleapis"', 'from "googleapis-fetch"')
@@ -135,6 +136,24 @@ try {
   );
 } finally {
   rmSync(cwd, { recursive: true, force: true });
+}
+
+function checkApiErrors(entries) {
+  const code = `
+    import assert from "node:assert/strict";
+    import { createRequire } from "node:module";
+    const require = createRequire(import.meta.url);
+    const { calendar } = require("@ponharu/googleapis-fetch-calendar");
+    const client = calendar({ version: "v3", fetch: async () => new Response("gone", {status: 410}) });
+    const error = await client.events.list({calendarId: "primary"}).catch(error => error);
+    assert.equal(error.response.data, "gone");
+    for (const entry of ${JSON.stringify(entries)}) {
+      for (const api of [await import(entry), require(entry)]) {
+        assert.ok(api.isApiError(error), entry);
+        assert.ok(api.isApiError(new api.ApiError(error.response)), entry);
+      }
+    }`;
+  execFileSync(process.execPath, ["--input-type=module", "-e", code], { cwd, stdio: "inherit" });
 }
 
 async function checkServices() {

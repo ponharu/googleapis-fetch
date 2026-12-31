@@ -11,7 +11,7 @@ import type {
 } from "./types.js";
 
 export * from "./types.js";
-export { ApiError } from "./response.js";
+export { ApiError, isApiError } from "./response.js";
 
 /** Return the same service with status-aware response types. */
 export function withResponseStatus<
