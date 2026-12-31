@@ -265,3 +265,17 @@ test("constructed resources share live defaults without serializing credentials"
   await events.list({ calendarId: "primary" });
   expect(calls[0].url.searchParams.get("key")).toBe("replacement");
 });
+
+test("service response types and download parameters follow request precedence", async () => {
+  const google = new GoogleApis({
+    fetch: async (url) => Response.json({ alt: url.searchParams.get("alt") }),
+  });
+  const drive = google.drive({ version: "v3", responseType: "text", params: { alt: "media" } });
+  const file = { fileId: "item" };
+  expect((await drive.files.get(file, { responseType: undefined })).data).toBe('{"alt":"media"}');
+  const request = { responseType: "json", params: { alt: "json" } } as const;
+  expect((await drive.files.get(file, request)).data).toEqual({ alt: "json" });
+  expect((await drive.files.get({ ...file, alt: "media" }, request)).data).toEqual({
+    alt: "media",
+  });
+});

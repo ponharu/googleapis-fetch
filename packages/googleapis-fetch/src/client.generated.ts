@@ -93,21 +93,21 @@ export class GoogleApis {
   }
 
   readonly admin = createAdminFactory(adminVersions, options => this.withDefaults(options));
-  readonly bigquery: typeof bigquery = (input) => new bigquery_v2.Bigquery(this.configure("v2", input));
-  readonly calendar: typeof calendar = (input) => new calendar_v3.Calendar(this.configure("v3", input));
-  readonly chat: typeof chat = (input) => new chat_v1.Chat(this.configure("v1", input));
-  readonly classroom: typeof classroom = (input) => new classroom_v1.Classroom(this.configure("v1", input));
-  readonly docs: typeof docs = (input) => new docs_v1.Docs(this.configure("v1", input));
-  readonly drive: typeof drive = (input) => new drive_v3.Drive(this.configure("v3", input));
-  readonly driveactivity: typeof driveactivity = (input) => new driveactivity_v2.Driveactivity(this.configure("v2", input));
-  readonly forms: typeof forms = (input) => new forms_v1.Forms(this.configure("v1", input));
-  readonly gmail: typeof gmail = (input) => new gmail_v1.Gmail(this.configure("v1", input));
-  readonly meet: typeof meet = (input) => new meet_v2.Meet(this.configure("v2", input));
-  readonly oauth2: typeof oauth2 = (input) => new oauth2_v2.Oauth2(this.configure("v2", input));
-  readonly people: typeof people = (input) => new people_v1.People(this.configure("v1", input));
-  readonly sheets: typeof sheets = (input) => new sheets_v4.Sheets(this.configure("v4", input));
-  readonly slides: typeof slides = (input) => new slides_v1.Slides(this.configure("v1", input));
-  readonly tasks: typeof tasks = (input) => new tasks_v1.Tasks(this.configure("v1", input));
+  readonly bigquery = ((input: Parameters<typeof bigquery>[0]) => new bigquery_v2.Bigquery(this.configure("v2", input))) as typeof bigquery;
+  readonly calendar = ((input: Parameters<typeof calendar>[0]) => new calendar_v3.Calendar(this.configure("v3", input))) as typeof calendar;
+  readonly chat = ((input: Parameters<typeof chat>[0]) => new chat_v1.Chat(this.configure("v1", input))) as typeof chat;
+  readonly classroom = ((input: Parameters<typeof classroom>[0]) => new classroom_v1.Classroom(this.configure("v1", input))) as typeof classroom;
+  readonly docs = ((input: Parameters<typeof docs>[0]) => new docs_v1.Docs(this.configure("v1", input))) as typeof docs;
+  readonly drive = ((input: Parameters<typeof drive>[0]) => new drive_v3.Drive(this.configure("v3", input))) as typeof drive;
+  readonly driveactivity = ((input: Parameters<typeof driveactivity>[0]) => new driveactivity_v2.Driveactivity(this.configure("v2", input))) as typeof driveactivity;
+  readonly forms = ((input: Parameters<typeof forms>[0]) => new forms_v1.Forms(this.configure("v1", input))) as typeof forms;
+  readonly gmail = ((input: Parameters<typeof gmail>[0]) => new gmail_v1.Gmail(this.configure("v1", input))) as typeof gmail;
+  readonly meet = ((input: Parameters<typeof meet>[0]) => new meet_v2.Meet(this.configure("v2", input))) as typeof meet;
+  readonly oauth2 = ((input: Parameters<typeof oauth2>[0]) => new oauth2_v2.Oauth2(this.configure("v2", input))) as typeof oauth2;
+  readonly people = ((input: Parameters<typeof people>[0]) => new people_v1.People(this.configure("v1", input))) as typeof people;
+  readonly sheets = ((input: Parameters<typeof sheets>[0]) => new sheets_v4.Sheets(this.configure("v4", input))) as typeof sheets;
+  readonly slides = ((input: Parameters<typeof slides>[0]) => new slides_v1.Slides(this.configure("v1", input))) as typeof slides;
+  readonly tasks = ((input: Parameters<typeof tasks>[0]) => new tasks_v1.Tasks(this.configure("v1", input))) as typeof tasks;
 }
 
 export const google = /* @__PURE__ */ new GoogleApis();
