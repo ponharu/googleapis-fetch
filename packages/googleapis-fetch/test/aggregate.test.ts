@@ -313,3 +313,30 @@ test("service response types and download parameters follow request precedence",
     alt: "media",
   });
 });
+
+test("multipart progress uses the most specific callback and resets per request", async () => {
+  const api = new GoogleApis();
+  const events: string[] = [];
+  const globalDrive = api.drive("v3");
+  api.options({
+    fetch: async (_, init) => {
+      await new Response(init.body).arrayBuffer();
+      return Response.json({});
+    },
+    onUploadProgress: ({ bytesRead }) => events.push("global " + bytesRead),
+  });
+  const service = api.drive({
+    version: "v3",
+    onUploadProgress: ({ bytesRead }) => events.push("service " + bytesRead),
+  });
+  const params = () => ({
+    requestBody: { name: "test" },
+    media: { body: new Blob(["abc"]).stream() },
+  });
+  await globalDrive.files.create(params());
+  await service.files.create(params());
+  await service.files.create(params(), {
+    onUploadProgress: ({ bytesRead }) => events.push("request " + bytesRead),
+  });
+  expect(events).toEqual(["global 3", "service 3", "request 3"]);
+});

@@ -74,7 +74,7 @@ export async function request(
   }
   const init: RequestInit & { duplex?: "half" } = { method: method.httpMethod, headers, signal };
   if (media) {
-    init.body = upload(media, requestBody, url, headers);
+    init.body = upload(media, requestBody, url, headers, settings.onUploadProgress, signal);
     if (init.body instanceof ReadableStream) init.duplex = "half";
   } else if (requestBody !== undefined) {
     if (!headers.has("content-type")) headers.set("content-type", "application/json");

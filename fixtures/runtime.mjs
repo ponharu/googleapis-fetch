@@ -131,8 +131,10 @@ async function signedClient() {
 
 async function checkMultipart() {
   let cancelled = false;
+  const progress = [];
   const drive = google.drive({
     version: "v3",
+    onUploadProgress: ({ bytesRead }) => progress.push(bytesRead),
     fetch: async (url, init) => {
       const request = new Request(url, init);
       if (url.searchParams.get("fields") === "id") {
@@ -151,7 +153,8 @@ async function checkMultipart() {
   });
   const source = new ReadableStream({
     start(c) {
-      c.enqueue(new TextEncoder().encode("payload"));
+      c.enqueue(new TextEncoder().encode("pay"));
+      c.enqueue(new TextEncoder().encode("load"));
       c.close();
     },
   });
@@ -164,6 +167,7 @@ async function checkMultipart() {
     },
   });
   await drive.files.create({ fields: "id", requestBody, media: { body: pending } });
+  if (progress.join() !== "3,7") throw Error("Invalid upload progress");
   if (!cancelled || pending.locked) throw Error("Upload cancellation failed");
 }
 

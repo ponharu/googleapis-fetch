@@ -47,13 +47,18 @@ async function exercise(client) {
     rootUrl: "http://127.0.0.1:" + server.address().port + "/",
   });
   for (const metadata of [undefined, { name: "binary.dat" }]) {
-    const result = await drive.files.create({
-      requestBody: metadata,
-      media: {
-        mimeType: "application/octet-stream",
-        body: Readable.from([bytes.subarray(0, 3), bytes.subarray(3)]),
+    const progress = [];
+    const result = await drive.files.create(
+      {
+        requestBody: metadata,
+        media: {
+          mimeType: "application/octet-stream",
+          body: Readable.from([bytes.subarray(0, 3), bytes.subarray(3)]),
+        },
       },
-    });
+      { onUploadProgress: (event) => progress.push(event) },
+    );
+    assert.deepEqual(progress, metadata ? [{ bytesRead: 3 }, { bytesRead: bytes.length }] : []);
     assert.equal(result.data.id, "sample");
   }
   const download = await drive.files.get(

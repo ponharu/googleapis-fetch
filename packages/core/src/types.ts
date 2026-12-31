@@ -45,14 +45,18 @@ export interface ServiceConfig extends ResourceConfig {
   rootUrl: string;
 }
 
-export interface ClientOptions {
+export type OptionParams = Record<string, unknown> | StandardParameters;
+
+export interface ClientOptions<P extends OptionParams = Record<string, unknown>> {
   auth?: ClientAuth | RecordAuth;
   rootUrl?: string;
   fetch?: (input: URL, init: RequestInit) => Promise<Response>;
   fetchImplementation?: ClientOptions["fetch"];
-  params?: Record<string, unknown>;
+  params?: P;
   headers?: HeadersInit;
   signal?: AbortSignal;
+  /** Cumulative media bytes read from a streaming multipart upload. */
+  onUploadProgress?: (event: { bytesRead: number }) => void;
   /** Overall deadline in milliseconds. Zero disables the deadline. */
   timeout?: number;
   validateStatus?: (status: number) => boolean;
@@ -72,12 +76,14 @@ interface ResponseTypes {
   stream: ReadableStream<Uint8Array> | null;
 }
 
-export interface RequestOptions extends ClientOptions {
+export interface RequestOptions<
+  P extends OptionParams = Record<string, unknown>,
+> extends ClientOptions<P> {
   responseType?: "json" | keyof ResponseTypes;
 }
 
 export type OptionsInput<T> = Omit<T, "params"> & {
-  params?: Record<string, unknown> | StandardParameters;
+  params?: OptionParams;
 };
 
 type RequestInput = OptionsInput<RequestOptions>;

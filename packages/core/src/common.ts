@@ -1,4 +1,4 @@
-import type { RequestOptions } from "./types.js";
+import type { OptionParams, RequestOptions } from "./types.js";
 
 export type {
   ApiResponse,
@@ -13,4 +13,5 @@ export type {
   StrictClient,
 } from "./types.js";
 
-export type StreamMethodOptions = RequestOptions & { responseType: "stream" };
+export type StreamMethodOptions<P extends OptionParams = Record<string, unknown>> =
+  RequestOptions<P> & { responseType: "stream" };
