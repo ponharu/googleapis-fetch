@@ -58,6 +58,15 @@ export async function exercise(rootUrl: string) {
       .driveactivity({ version: "v2", ...options })
       .activity.query({ requestBody: { itemName: "items/example" } }),
     await google.oauth2({ version: "v2", ...options }).userinfo.get(),
+    await google
+      .admin({ version: "directory_v1", ...options })
+      .users.list({ customer: "my_customer", maxResults: 10 }),
+    await google
+      .admin({ version: "reports_v1", ...options })
+      .activities.list({ userKey: "all", applicationName: "login" }),
+    await google
+      .admin({ version: "datatransfer_v1", ...options })
+      .applications.list({ customerId: "my_customer" }),
   ];
   let failure;
   try {

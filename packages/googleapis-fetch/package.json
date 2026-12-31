@@ -29,6 +29,36 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./admin": {
+      "import": {
+        "types": "./dist/types/googleapis-fetch/src/admin.generated.d.ts",
+        "default": "./dist/admin.js"
+      },
+      "require": {
+        "types": "./dist/types/googleapis-fetch/src/admin.generated.d.cts",
+        "default": "./dist/admin.cjs"
+      }
+    },
+    "./calendar": {
+      "import": {
+        "types": "./dist/types/calendar/src/index.d.ts",
+        "default": "./dist/calendar.js"
+      },
+      "require": {
+        "types": "./dist/types/calendar/src/index.d.cts",
+        "default": "./dist/calendar.cjs"
+      }
+    },
+    "./chat": {
+      "import": {
+        "types": "./dist/types/chat/src/index.d.ts",
+        "default": "./dist/chat.js"
+      },
+      "require": {
+        "types": "./dist/types/chat/src/index.d.cts",
+        "default": "./dist/chat.cjs"
+      }
+    },
     "./classroom": {
       "import": {
         "types": "./dist/types/googleapis-fetch/src/classroom.generated.d.ts",
@@ -37,6 +67,26 @@
       "require": {
         "types": "./dist/types/googleapis-fetch/src/classroom.generated.d.cts",
         "default": "./dist/classroom.cjs"
+      }
+    },
+    "./docs": {
+      "import": {
+        "types": "./dist/types/docs/src/index.d.ts",
+        "default": "./dist/docs.js"
+      },
+      "require": {
+        "types": "./dist/types/docs/src/index.d.cts",
+        "default": "./dist/docs.cjs"
+      }
+    },
+    "./drive": {
+      "import": {
+        "types": "./dist/types/drive/src/index.d.ts",
+        "default": "./dist/drive.js"
+      },
+      "require": {
+        "types": "./dist/types/drive/src/index.d.cts",
+        "default": "./dist/drive.cjs"
       }
     },
     "./driveactivity": {
@@ -49,6 +99,36 @@
         "default": "./dist/driveactivity.cjs"
       }
     },
+    "./forms": {
+      "import": {
+        "types": "./dist/types/forms/src/index.d.ts",
+        "default": "./dist/forms.js"
+      },
+      "require": {
+        "types": "./dist/types/forms/src/index.d.cts",
+        "default": "./dist/forms.cjs"
+      }
+    },
+    "./gmail": {
+      "import": {
+        "types": "./dist/types/gmail/src/index.d.ts",
+        "default": "./dist/gmail.js"
+      },
+      "require": {
+        "types": "./dist/types/gmail/src/index.d.cts",
+        "default": "./dist/gmail.cjs"
+      }
+    },
+    "./meet": {
+      "import": {
+        "types": "./dist/types/meet/src/index.d.ts",
+        "default": "./dist/meet.js"
+      },
+      "require": {
+        "types": "./dist/types/meet/src/index.d.cts",
+        "default": "./dist/meet.cjs"
+      }
+    },
     "./oauth2": {
       "import": {
         "types": "./dist/types/googleapis-fetch/src/oauth2.generated.d.ts",
@@ -57,6 +137,46 @@
       "require": {
         "types": "./dist/types/googleapis-fetch/src/oauth2.generated.d.cts",
         "default": "./dist/oauth2.cjs"
+      }
+    },
+    "./people": {
+      "import": {
+        "types": "./dist/types/people/src/index.d.ts",
+        "default": "./dist/people.js"
+      },
+      "require": {
+        "types": "./dist/types/people/src/index.d.cts",
+        "default": "./dist/people.cjs"
+      }
+    },
+    "./sheets": {
+      "import": {
+        "types": "./dist/types/sheets/src/index.d.ts",
+        "default": "./dist/sheets.js"
+      },
+      "require": {
+        "types": "./dist/types/sheets/src/index.d.cts",
+        "default": "./dist/sheets.cjs"
+      }
+    },
+    "./slides": {
+      "import": {
+        "types": "./dist/types/slides/src/index.d.ts",
+        "default": "./dist/slides.js"
+      },
+      "require": {
+        "types": "./dist/types/slides/src/index.d.cts",
+        "default": "./dist/slides.cjs"
+      }
+    },
+    "./tasks": {
+      "import": {
+        "types": "./dist/types/tasks/src/index.d.ts",
+        "default": "./dist/tasks.js"
+      },
+      "require": {
+        "types": "./dist/types/tasks/src/index.d.cts",
+        "default": "./dist/tasks.cjs"
       }
     },
     "./package.json": "./package.json"
