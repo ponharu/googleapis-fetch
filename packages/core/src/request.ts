@@ -18,6 +18,7 @@ export async function request(
   options?: RequestOptions,
 ) {
   const settings = options ? mergeOptions(defaults, options) : defaults;
+  const deadline = settings.timeout ? performance.now() + settings.timeout : undefined;
   const signal = requestSignal(settings);
   signal?.throwIfAborted();
   const params = mergeParams(defaults.params, options?.params, input) as Params;
@@ -79,7 +80,7 @@ export async function request(
     if (!headers.has("content-type")) headers.set("content-type", "application/json");
     init.body = JSON.stringify(requestBody);
   }
-  const result = send(url, init, settings, recover);
+  const result = send(url, init, settings, deadline, recover);
   return signal ? withSignal(result, signal) : result;
 }
 

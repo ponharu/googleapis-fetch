@@ -17,10 +17,11 @@ export class ApiError extends Error {
   ) {
     const { data } = response;
     const payload = data as {
-      error?: { message?: unknown; errors?: unknown };
+      error?: string | { message?: unknown; errors?: unknown };
       message?: unknown;
     } | null;
-    const message = payload?.error?.message;
+    const error = payload?.error;
+    const message = typeof error === "string" ? error : error?.message;
     super(
       (typeof message === "string" && message) ||
         (typeof payload?.message === "string" && payload.message) ||
@@ -32,7 +33,7 @@ export class ApiError extends Error {
     Object.defineProperty(this, apiErrorBrand, { value: true });
     this.name = "ApiError";
     this.code = this.status = response.status;
-    const errors = payload?.error?.errors;
+    const errors = typeof error === "string" ? undefined : error?.errors;
     this.errors = Array.isArray(errors) ? errors : undefined;
   }
 }
@@ -41,6 +42,7 @@ export async function send(
   url: URL,
   init: RequestInit,
   options: RequestOptions,
+  deadline: number | undefined,
   recover?: () => Promise<Headers | undefined>,
 ): Promise<ApiResponse<unknown>> {
   const config = { url, method: init.method! };
@@ -102,7 +104,7 @@ export async function send(
     }
     if (attempt < retries && [408, 429, 500, 502, 503, 504].includes(status)) {
       const wait = retryAfter(response.headers) ?? backoff(attempt, options);
-      if (wait <= 60_000) {
+      if (wait <= 60_000 && (deadline === undefined || performance.now() + wait < deadline)) {
         void response.body?.cancel().catch(() => undefined);
         attempt++;
         await delay(wait, signal);

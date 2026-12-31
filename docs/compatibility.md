@@ -46,6 +46,8 @@ The default allows three retries. Use `retry: false` or `retryConfig: { httpMeth
 
 After building, `node scripts/runtime.mjs workers` tests native fetch against a loopback server that disconnects before headers and during JSON transfer.
 
+If an HTTP retry delay would reach or exceed the remaining request timeout, the SDK returns the HTTP failure immediately. The budget includes time spent waiting for credentials and earlier attempts. A caller-provided signal has no visible deadline and can interrupt a wait at any time.
+
 The request timeout and abort signal bound the wait for credentials, transport, retry delays and buffered bodies. A custom fetch function must honor `init.signal` to stop its own underlying work. If it returns a response after cancellation, the client discards the body.
 
 For a streaming download, pass an explicit abort signal to stop reading after headers arrive.
