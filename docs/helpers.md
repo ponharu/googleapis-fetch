@@ -130,6 +130,9 @@ other query options consistent across calls.
 
 ## YouTube video uploads
 
+Use this helper on Node.js or Cloudflare Workers. Browser Fetch may hide the status
+and headers of a 308 response in manual redirect mode. Browser uploads are unsupported.
+
 Use `googleapis-fetch/youtube/helpers` to upload a video in chunks with an OAuth2 client
 authorized for video uploads. The [YouTube protocol](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol)
 separates creating a video upload session from transferring its bytes.

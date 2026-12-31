@@ -140,3 +140,20 @@ it("honors a retry delay on an incomplete status probe", async ({ onTestFinished
   await vi.advanceTimersByTimeAsync(1);
   await expect(pending).resolves.toEqual({ id: "done" });
 });
+
+it("retains confirmed completion when credentials fail during a metadata probe", async () => {
+  const getRequestHeaders = vi
+    .fn()
+    .mockResolvedValueOnce(await auth.getRequestHeaders())
+    .mockResolvedValueOnce(await auth.getRequestHeaders())
+    .mockRejectedValueOnce(new Error("renewal failed"));
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 308 }))
+    .mockResolvedValueOnce(new Response("bad", { status: 201, headers: { "retry-after": "0" } }));
+  await expect(resumeUpload(session, body, { auth: { getRequestHeaders }, fetch })).rejects.toThrow(
+    UploadMetadataError,
+  );
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(getRequestHeaders).toHaveBeenCalledTimes(3);
+});

@@ -47,7 +47,15 @@ export async function transfer<Metadata>(
     signal?.throwIfAborted();
     if (!confirmed && body.size !== size) throw new Error("Upload source changed");
     if (!probe) limit = end;
-    const credentials = await authorize?.();
+    let credentials: Headers | undefined;
+    if (authorize) {
+      try {
+        credentials = await authorize();
+      } catch (error) {
+        signal?.throwIfAborted();
+        throw confirmed ?? error;
+      }
+    }
     signal?.throwIfAborted();
     let response: Response;
     try {
