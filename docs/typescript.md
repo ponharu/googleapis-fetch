@@ -69,8 +69,9 @@ input and request bodies separately. Google enforces service-specific constraint
 ## Narrow responses by status
 
 Import `withResponseStatus` from the same package as the service.
-Call `withResponseStatus(client)` to get the same service with status-aware types
-for promises and callbacks. This returns a `StrictClient<typeof client, "required", "status">`.
+Pass the original service or resource to `withResponseStatus(client)` before applying
+any `StrictClient` annotation. The helper returns the same instance with status-aware
+promise and callback types as `StrictClient<typeof client, "required", "status">`.
 Pass `"enums"` as the second argument to check enum values too.
 
 ```ts
@@ -103,9 +104,10 @@ Explicit text, stream, Blob and ArrayBuffer reads keep their requested represent
 even for accepted errors. On 204, 205 and 304 they return an empty string, `null`,
 an empty Blob or an empty ArrayBuffer, respectively. The download rules above still apply.
 
-This view only changes static checks. It assumes nonempty successful metadata matches
-the Discovery schema and cannot see inherited `alt` settings. Validate untrusted payloads
-at runtime, including responses from custom endpoints.
+This view only changes static checks. It assumes successful metadata responses use
+the documented JSON format and cannot see inherited `alt` settings. A custom endpoint
+returning `application/octet-stream` can produce a Blob even for a zero-length stream.
+Set an explicit response type for binary data and validate untrusted payloads at runtime.
 
 ## Check parameter values
 
