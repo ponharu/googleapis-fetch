@@ -66,9 +66,12 @@ export type StrictGoogleAuthOptions = GoogleAuthOptions & {
 class ApiKeyClient extends JWT {
   constructor(
     private readonly apiKey: string,
-    options?: JWTOptions,
+    private readonly settings?: JWTOptions,
   ) {
-    super(options);
+    super(settings);
+  }
+  override createScoped(scopes: string | string[]): JWT {
+    return new ApiKeyClient(this.apiKey, { ...this.settings, scopes });
   }
   override async getRequestHeaders() {
     return new Headers({ "x-goog-api-key": this.apiKey });

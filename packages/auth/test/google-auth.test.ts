@@ -167,3 +167,12 @@ it("keeps AuthPlus defaults separate from concurrent explicit clients", async ()
   expect(await auth.getClient()).toBe(original);
   expect((await auth.getRequestHeaders()).get("x-goog-api-key")).toBe("default");
 });
+
+it("preserves API key authentication when creating a scoped client", async () => {
+  const auth = new AuthPlus();
+  const client = auth.fromAPIKey("sample");
+  const scoped = client.createScoped(["example"]);
+  expect(scoped).not.toBe(client);
+  expect((await scoped.getRequestHeaders()).get("x-goog-api-key")).toBe("sample");
+  await expect(scoped.getAccessToken()).rejects.toThrow("API keys");
+});
