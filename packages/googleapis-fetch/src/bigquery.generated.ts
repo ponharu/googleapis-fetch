@@ -1748,9 +1748,7 @@ export namespace bigquery_v2 {
     "encoding"?: string | null;
   }
 
-  export interface Schema$JsonValue {
-
-  }
+  export type Schema$JsonValue = unknown;
 
   export interface Schema$LinkedDatasetMetadata {
     "linkState"?: string | null;

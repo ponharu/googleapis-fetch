@@ -103,7 +103,8 @@ export async function firstCell(projectId: string, auth: OAuth2Client) {
 }
 ```
 
-Cell values are `unknown`. Check their types before use. For an incomplete query or
+Cell values and `Schema$JsonValue` are `unknown`. Check their types before use.
+Rows sent via `tabledata.insertAll` can contain JSON nulls. For an incomplete query or
 more pages, use `jobs.getQueryResults` with the returned job reference and any page token.
 Pass project and table IDs directly, including a domain prefix or partition decorator.
 For load jobs, `jobs.insert` accepts job metadata in `requestBody` and bytes in

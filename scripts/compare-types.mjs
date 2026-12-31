@@ -116,6 +116,7 @@ function declarations(file, namespace) {
         : undefined;
     if (!fields) continue;
     for (const declaration of item.declarations) {
+      if (ts.isTypeAliasDeclaration(declaration)) continue;
       for (const member of declaration.members) {
         let key;
         if (ts.isPropertySignature(member)) key = member.name.text;

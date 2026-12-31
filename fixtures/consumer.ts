@@ -63,7 +63,7 @@ export async function exercise(rootUrl: string) {
       projectId,
       datasetId: "events",
       tableId: "log$20260101",
-      requestBody: { rows: [{ insertId: "first", json: { count: 1 } }] },
+      requestBody: { rows: [{ insertId: "first", json: { count: 1, note: null } }] },
     }),
     await google.classroom({ version: "v1", ...options }).courses.list({ pageSize: 10 }),
     await google

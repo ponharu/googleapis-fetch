@@ -8,7 +8,10 @@ it("generates a client from in-memory Discovery data without a registry entry", 
     revision: "20261201",
     rootUrl: "https://example.org/",
     servicePath: "api/",
-    schemas: { Result: { type: "object", properties: { value: { type: "string" } } } },
+    schemas: {
+      Value: { type: "any" },
+      Result: { type: "object", properties: { value: { type: "string" } } },
+    },
     resources: {
       items: {
         methods: {
@@ -24,6 +27,7 @@ it("generates a client from in-memory Discovery data without a registry entry", 
   };
   const normalized = normalize(document);
   const output = generate(normalized, false);
+  expect(output.code).toContain("export type Schema$Value = unknown;");
   expect(output.count).toBe(1);
   expect(output.code).toContain('"path":"api/items/{id}"');
   expect(output.code).toContain('Method<Params$Resource$Items$Get, Schema$Result, "id">');
