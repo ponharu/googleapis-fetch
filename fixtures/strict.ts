@@ -358,6 +358,20 @@ export async function checkDefaults(
   params: { alt?: string },
 ) {
   const file = { fileId: "item" };
+  const original: calendar_v3.Options = { version: "v3" };
+  const calendar: calendar_v3.Calendar = google.calendar(original);
+  // @ts-expect-error A service option typo should not be silently accepted
+  google.calendar({ version: "v3", responsetype: "text" });
+  // @ts-expect-error The same check applies to versioned constructors
+  new calendar_v3.Calendar({ timeout: 500, responsetype: "text" });
+  // @ts-expect-error Check nested retry options on ordinary requests
+  await calendar.events.list({}, { retryConfig: { retry: 1, unknownSetting: true } });
+  const stored = { version: "v3", responseType: "text", label: "sample" } as const;
+  const service = google.calendar(stored);
+  (await service.events.list()).data.toUpperCase();
+  const override = await service.events.list({}, { ...optional, validateStatus: (s) => s === 200 });
+  // @ts-expect-error The optional override can inherit text
+  override.data.size.toFixed();
   class Files extends drive_v3.Resource$Files {}
   const plain: drive_v3.Drive = new drive_v3.Drive({ timeout: 500 });
   (await new Files(plain.context).get(file)).data.id?.toUpperCase();

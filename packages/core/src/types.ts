@@ -117,13 +117,32 @@ interface MethodDetails {
 }
 
 // Guard literals against extra keys while keeping the structural fallback for variables.
-export type KnownOptions<O, Extra extends string = never> = O &
-  (O extends object ? Record<Exclude<keyof O, keyof RequestOptions | Extra>, never> : unknown);
+type KnownKeys<O, Allowed> = O extends object
+  ? Record<Exclude<keyof O, keyof Allowed>, never>
+  : unknown;
+type KnownOptions<O> = O &
+  KnownKeys<O, RequestOptions> &
+  (O extends { retryConfig: infer Retry }
+    ? { retryConfig: KnownKeys<Retry, NonNullable<RequestOptions["retryConfig"]>> }
+    : unknown);
+
+export type ServiceSettings<R, P> = { responseType: R; params?: P };
 
 export interface ServiceConstructor<T> {
   readonly prototype: T;
   new <const O extends RequestOptions>(options: () => O): Configured<T, O>;
-  new <const O extends RequestOptions>(options: KnownOptions<O>): Configured<T, O>;
+  new <
+    R extends RequestOptions["responseType"],
+    const P extends RequestOptions["params"] = undefined,
+  >(
+    options: ClientOptions & ServiceSettings<R, P>,
+  ): Configured<T, ServiceSettings<R, P>>;
+  new <
+    R extends RequestOptions["responseType"] = undefined,
+    const P extends RequestOptions["params"] = undefined,
+  >(
+    options: ClientOptions & Partial<ServiceSettings<R, P>>,
+  ): Configured<T, Partial<ServiceSettings<R, P>>>;
   new (options?: RequestOptions | (() => RequestOptions)): T;
 }
 
