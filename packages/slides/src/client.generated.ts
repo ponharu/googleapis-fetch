@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -35,6 +36,7 @@ export namespace slides_v1 {
   }
 
   export interface Params$Resource$Presentations$Batchupdate extends StandardParameters {
+    /** The presentation to apply the updates to. */
     "presentationId"?: string;
     requestBody?: Schema$BatchUpdatePresentationRequest;
   }
@@ -44,32 +46,41 @@ export namespace slides_v1 {
   }
 
   export interface Params$Resource$Presentations$Get extends StandardParameters {
+    /** The comments view mode to apply to the presentation. This allows viewing the presentation with comments omitted or included. If one is not specified, COMMENTS_VIEW_MODE_OMITTED is used. */
     "commentsViewMode"?: string;
+    /** The ID of the presentation to retrieve. */
     "presentationId"?: string;
   }
 
   export interface Params$Resource$Presentations$Pages$Get extends StandardParameters {
+    /** The comments view mode to apply to the page. This allows viewing the page with comments omitted or included. If one is not specified, COMMENTS_VIEW_MODE_OMITTED is used. */
     "commentsViewMode"?: string;
+    /** The object ID of the page to retrieve. */
     "pageObjectId"?: string;
+    /** The ID of the presentation to retrieve. */
     "presentationId"?: string;
   }
 
   export interface Params$Resource$Presentations$Pages$Getthumbnail extends StandardParameters {
+    /** The object ID of the page whose thumbnail to retrieve. */
     "pageObjectId"?: string;
+    /** The ID of the presentation to retrieve. */
     "presentationId"?: string;
+    /** The optional mime type of the thumbnail image. If you don't specify the mime type, the mime type defaults to PNG. */
     "thumbnailProperties.mimeType"?: string;
+    /** The optional thumbnail image size. If you don't specify the size, the server chooses a default size of the image. */
     "thumbnailProperties.thumbnailSize"?: string;
   }
 
   export interface Resource$Presentations$Pages {
-    "get": Method<Params$Resource$Presentations$Pages$Get, Schema$Page, "pageObjectId" | "presentationId">;
-    "getThumbnail": Method<Params$Resource$Presentations$Pages$Getthumbnail, Schema$Thumbnail, "pageObjectId" | "presentationId">;
+    "get": Method<Params$Resource$Presentations$Pages$Get, Schema$Page, "pageObjectId" | "presentationId", false, { "commentsViewMode"?: "COMMENTS_VIEW_MODE_UNSPECIFIED" | "COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS" | "COMMENTS_VIEW_MODE_OMITTED" | "COMMENTS_VIEW_MODE_INCLUDED" }>;
+    "getThumbnail": Method<Params$Resource$Presentations$Pages$Getthumbnail, Schema$Thumbnail, "pageObjectId" | "presentationId", false, { "thumbnailProperties.mimeType"?: "PNG"; "thumbnailProperties.thumbnailSize"?: "THUMBNAIL_SIZE_UNSPECIFIED" | "LARGE" | "MEDIUM" | "SMALL" | "WIDTH2000_PX" }>;
   }
 
   export interface Resource$Presentations {
     "batchUpdate": Method<Params$Resource$Presentations$Batchupdate, Schema$BatchUpdatePresentationResponse, "presentationId">;
     "create": Method<Params$Resource$Presentations$Create, Schema$Presentation>;
-    "get": Method<Params$Resource$Presentations$Get, Schema$Presentation, "presentationId">;
+    "get": Method<Params$Resource$Presentations$Get, Schema$Presentation, "presentationId", false, { "commentsViewMode"?: "COMMENTS_VIEW_MODE_UNSPECIFIED" | "COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS" | "COMMENTS_VIEW_MODE_OMITTED" | "COMMENTS_VIEW_MODE_INCLUDED" }>;
     "pages": Resource$Presentations$Pages;
   }
 

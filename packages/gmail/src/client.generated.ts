@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters, type MediaUpload } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -171,51 +172,68 @@ export namespace gmail_v1 {
   }
 
   export interface Params$Resource$Users$Getprofile extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Stop extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Watch extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$WatchRequest;
   }
 
   export interface Params$Resource$Users$Drafts$Create extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Draft;
     media?: MediaUpload;
   }
 
   export interface Params$Resource$Users$Drafts$Delete extends StandardParameters {
+    /** The ID of the draft to delete. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Drafts$Get extends StandardParameters {
+    /** The format to return the draft in. */
     "format"?: string;
+    /** The ID of the draft to retrieve. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Drafts$List extends StandardParameters {
+    /** Include drafts from `SPAM` and `TRASH` in the results. */
     "includeSpamTrash"?: boolean;
+    /** Maximum number of drafts to return. This field defaults to 100. The maximum allowed value for this field is 500. */
     "maxResults"?: number;
+    /** Page token to retrieve a specific page of results in the list. */
     "pageToken"?: string;
+    /** Only return draft messages matching the specified query. Supports the same query format as the Gmail search box. For example, `"from:someuser@example.com rfc822msgid: is:unread"`. */
     "q"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Drafts$Send extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Draft;
     media?: MediaUpload;
   }
 
   export interface Params$Resource$Users$Drafts$Update extends StandardParameters {
+    /** The ID of the draft to update. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Draft;
     media?: MediaUpload;
@@ -224,52 +242,68 @@ export namespace gmail_v1 {
   export interface Resource$Users$Drafts {
     "create": Method<Params$Resource$Users$Drafts$Create, Schema$Draft, "userId">;
     "delete": Method<Params$Resource$Users$Drafts$Delete, void, "id" | "userId">;
-    "get": Method<Params$Resource$Users$Drafts$Get, Schema$Draft, "id" | "userId">;
+    "get": Method<Params$Resource$Users$Drafts$Get, Schema$Draft, "id" | "userId", false, { "format"?: "minimal" | "full" | "raw" | "metadata" }>;
     "list": Method<Params$Resource$Users$Drafts$List, Schema$ListDraftsResponse, "userId">;
     "send": Method<Params$Resource$Users$Drafts$Send, Schema$Message, "userId">;
     "update": Method<Params$Resource$Users$Drafts$Update, Schema$Draft, "id" | "userId">;
   }
 
   export interface Params$Resource$Users$History$List extends StandardParameters {
+    /** History types to be returned by the function */
     "historyTypes"?: string[];
+    /** Only return messages with a label matching the ID. */
     "labelId"?: string;
+    /** Maximum number of history records to return. This field defaults to 100. The maximum allowed value for this field is 500. */
     "maxResults"?: number;
+    /** Page token to retrieve a specific page of results in the list. */
     "pageToken"?: string;
+    /** Required. Returns history records after the specified `startHistoryId`. The supplied `startHistoryId` should be obtained from the `historyId` of a message, thread, or previous `list` response. History IDs increase chronologically but are not contiguous with random gaps in between valid IDs. Supplying an invalid or out of date `startHistoryId` typically returns an `HTTP 404` error code. A `historyId` is typically valid for at least a week, but in some rare circumstances may be valid for only a few hours. If you receive an `HTTP 404` error response, your application should perform a full sync. If you receive no `nextPageToken` in the response, there are no updates to retrieve and you can store the returned `historyId` for a future request. */
     "startHistoryId"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Resource$Users$History {
-    "list": Method<Params$Resource$Users$History$List, Schema$ListHistoryResponse, "userId">;
+    "list": Method<Params$Resource$Users$History$List, Schema$ListHistoryResponse, "userId", false, { "historyTypes"?: ("messageAdded" | "messageDeleted" | "labelAdded" | "labelRemoved")[] }>;
   }
 
   export interface Params$Resource$Users$Labels$Create extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Label;
   }
 
   export interface Params$Resource$Users$Labels$Delete extends StandardParameters {
+    /** The ID of the label to delete. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Labels$Get extends StandardParameters {
+    /** The ID of the label to retrieve. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Labels$List extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Labels$Patch extends StandardParameters {
+    /** The ID of the label to update. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Label;
   }
 
   export interface Params$Resource$Users$Labels$Update extends StandardParameters {
+    /** The ID of the label to update. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Label;
   }
@@ -284,79 +318,111 @@ export namespace gmail_v1 {
   }
 
   export interface Params$Resource$Users$Messages$Batchdelete extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$BatchDeleteMessagesRequest;
   }
 
   export interface Params$Resource$Users$Messages$Batchmodify extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$BatchModifyMessagesRequest;
   }
 
   export interface Params$Resource$Users$Messages$Delete extends StandardParameters {
+    /** The ID of the message to delete. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Messages$Get extends StandardParameters {
+    /** The format to return the message in. */
     "format"?: string;
+    /** The ID of the message to retrieve. This ID is usually retrieved using `messages.list`. The ID is also contained in the result when a message is inserted (`messages.insert`) or imported (`messages.import`). */
     "id"?: string;
+    /** When given and format is `METADATA`, only include headers specified. */
     "metadataHeaders"?: string[];
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Messages$Import extends StandardParameters {
+    /** Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator. Only used for Google Workspace accounts. */
     "deleted"?: boolean;
+    /** Source for Gmail's internal date of the message. */
     "internalDateSource"?: string;
+    /** Ignore the Gmail spam classifier decision and never mark this email as SPAM in the mailbox. */
     "neverMarkSpam"?: boolean;
+    /** Process calendar invites in the email and add any extracted meetings to the Google Calendar for this user. */
     "processForCalendar"?: boolean;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Message;
     media?: MediaUpload;
   }
 
   export interface Params$Resource$Users$Messages$Insert extends StandardParameters {
+    /** Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator. Only used for Google Workspace accounts. */
     "deleted"?: boolean;
+    /** Source for Gmail's internal date of the message. */
     "internalDateSource"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Message;
     media?: MediaUpload;
   }
 
   export interface Params$Resource$Users$Messages$List extends StandardParameters {
+    /** Include messages from `SPAM` and `TRASH` in the results. */
     "includeSpamTrash"?: boolean;
+    /** Only return messages with labels that match all of the specified label IDs. Messages in a thread might have labels that other messages in the same thread don't have. To learn more, see [Manage labels on messages and threads](https://developers.google.com/workspace/gmail/api/guides/labels#manage_labels_on_messages_threads). */
     "labelIds"?: string[];
+    /** Maximum number of messages to return. This field defaults to 100. The maximum allowed value for this field is 500. */
     "maxResults"?: number;
+    /** Page token to retrieve a specific page of results in the list. */
     "pageToken"?: string;
+    /** Only return messages matching the specified query. Supports the same query format as the Gmail search box. For example, `"from:someuser@example.com rfc822msgid: is:unread"`. Parameter cannot be used when accessing the api using the gmail.metadata scope. */
     "q"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Messages$Modify extends StandardParameters {
+    /** The ID of the message to modify. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$ModifyMessageRequest;
   }
 
   export interface Params$Resource$Users$Messages$Send extends StandardParameters {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Message;
     media?: MediaUpload;
   }
 
   export interface Params$Resource$Users$Messages$Trash extends StandardParameters {
+    /** The ID of the message to Trash. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Messages$Untrash extends StandardParameters {
+    /** The ID of the message to remove from Trash. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Messages$Attachments$Get extends StandardParameters {
+    /** The ID of the attachment. */
     "id"?: string;
+    /** The ID of the message containing the attachment. */
     "messageId"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
@@ -368,9 +434,9 @@ export namespace gmail_v1 {
     "batchDelete": Method<Params$Resource$Users$Messages$Batchdelete, void, "userId">;
     "batchModify": Method<Params$Resource$Users$Messages$Batchmodify, void, "userId">;
     "delete": Method<Params$Resource$Users$Messages$Delete, void, "id" | "userId">;
-    "get": Method<Params$Resource$Users$Messages$Get, Schema$Message, "id" | "userId">;
-    "import": Method<Params$Resource$Users$Messages$Import, Schema$Message, "userId">;
-    "insert": Method<Params$Resource$Users$Messages$Insert, Schema$Message, "userId">;
+    "get": Method<Params$Resource$Users$Messages$Get, Schema$Message, "id" | "userId", false, { "format"?: "minimal" | "full" | "raw" | "metadata" }>;
+    "import": Method<Params$Resource$Users$Messages$Import, Schema$Message, "userId", false, { "internalDateSource"?: "receivedTime" | "dateHeader" }>;
+    "insert": Method<Params$Resource$Users$Messages$Insert, Schema$Message, "userId", false, { "internalDateSource"?: "receivedTime" | "dateHeader" }>;
     "list": Method<Params$Resource$Users$Messages$List, Schema$ListMessagesResponse, "userId">;
     "modify": Method<Params$Resource$Users$Messages$Modify, Schema$Message, "id" | "userId">;
     "send": Method<Params$Resource$Users$Messages$Send, Schema$Message, "userId">;
@@ -380,73 +446,93 @@ export namespace gmail_v1 {
   }
 
   export interface Params$Resource$Users$Settings$Getautoforwarding extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Getimap extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Getlanguage extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Getpop extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Getvacation extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Updateautoforwarding extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$AutoForwarding;
   }
 
   export interface Params$Resource$Users$Settings$Updateimap extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$ImapSettings;
   }
 
   export interface Params$Resource$Users$Settings$Updatelanguage extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$LanguageSettings;
   }
 
   export interface Params$Resource$Users$Settings$Updatepop extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$PopSettings;
   }
 
   export interface Params$Resource$Users$Settings$Updatevacation extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$VacationSettings;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Identities$Create extends StandardParameters {
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
     requestBody?: Schema$CseIdentity;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Identities$Delete extends StandardParameters {
+    /** The primary email address associated with the client-side encryption identity configuration that's removed. */
     "cseEmailAddress"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Identities$Get extends StandardParameters {
+    /** The primary email address associated with the client-side encryption identity configuration that's retrieved. */
     "cseEmailAddress"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Identities$List extends StandardParameters {
+    /** The number of identities to return. If not provided, the page size will default to 20 entries. */
     "pageSize"?: number;
+    /** Pagination token indicating which page of identities to return. If the token is not supplied, then the API will return the first page of results. */
     "pageToken"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Identities$Patch extends StandardParameters {
+    /** The email address of the client-side encryption identity to update. */
     "emailAddress"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
     requestBody?: Schema$CseIdentity;
   }
@@ -460,42 +546,55 @@ export namespace gmail_v1 {
   }
 
   export interface Params$Resource$Users$Settings$Cse$Keypairs$Create extends StandardParameters {
+    /** The type of certificate chain validation to perform at creation. The request will be rejected if the uploaded chain fails to satisfy the requested validation checks. When unspecified, this parameter defaults to `all`. */
     "chainValidation"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
     requestBody?: Schema$CseKeyPair;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Keypairs$Disable extends StandardParameters {
+    /** The identifier of the key pair to turn off. */
     "keyPairId"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
     requestBody?: Schema$DisableCseKeyPairRequest;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Keypairs$Enable extends StandardParameters {
+    /** The identifier of the key pair to turn on. */
     "keyPairId"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
     requestBody?: Schema$EnableCseKeyPairRequest;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Keypairs$Get extends StandardParameters {
+    /** The identifier of the key pair to retrieve. */
     "keyPairId"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Keypairs$List extends StandardParameters {
+    /** The number of key pairs to return. If not provided, the page size will default to 20 entries. */
     "pageSize"?: number;
+    /** Pagination token indicating which page of key pairs to return. If the token is not supplied, then the API will return the first page of results. */
     "pageToken"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Cse$Keypairs$Obliterate extends StandardParameters {
+    /** The identifier of the key pair to obliterate. */
     "keyPairId"?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     "userId"?: string;
     requestBody?: Schema$ObliterateCseKeyPairRequest;
   }
 
   export interface Resource$Users$Settings$Cse$Keypairs {
-    "create": Method<Params$Resource$Users$Settings$Cse$Keypairs$Create, Schema$CseKeyPair, "userId">;
+    "create": Method<Params$Resource$Users$Settings$Cse$Keypairs$Create, Schema$CseKeyPair, "userId", false, { "chainValidation"?: "all" | "none" }>;
     "disable": Method<Params$Resource$Users$Settings$Cse$Keypairs$Disable, Schema$CseKeyPair, "keyPairId" | "userId">;
     "enable": Method<Params$Resource$Users$Settings$Cse$Keypairs$Enable, Schema$CseKeyPair, "keyPairId" | "userId">;
     "get": Method<Params$Resource$Users$Settings$Cse$Keypairs$Get, Schema$CseKeyPair, "keyPairId" | "userId">;
@@ -509,21 +608,27 @@ export namespace gmail_v1 {
   }
 
   export interface Params$Resource$Users$Settings$Delegates$Create extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Delegate;
   }
 
   export interface Params$Resource$Users$Settings$Delegates$Delete extends StandardParameters {
+    /** The email address of the user to be removed as a delegate. */
     "delegateEmail"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Delegates$Get extends StandardParameters {
+    /** The email address of the user whose delegate relationship is to be retrieved. */
     "delegateEmail"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Delegates$List extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
@@ -535,21 +640,27 @@ export namespace gmail_v1 {
   }
 
   export interface Params$Resource$Users$Settings$Filters$Create extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$Filter;
   }
 
   export interface Params$Resource$Users$Settings$Filters$Delete extends StandardParameters {
+    /** The ID of the filter to be deleted. */
     "id"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Filters$Get extends StandardParameters {
+    /** The ID of the filter to be fetched. */
     "id"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Filters$List extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
@@ -561,21 +672,27 @@ export namespace gmail_v1 {
   }
 
   export interface Params$Resource$Users$Settings$Forwardingaddresses$Create extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$ForwardingAddress;
   }
 
   export interface Params$Resource$Users$Settings$Forwardingaddresses$Delete extends StandardParameters {
+    /** The forwarding address to be deleted. */
     "forwardingEmail"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Forwardingaddresses$Get extends StandardParameters {
+    /** The forwarding address to be retrieved. */
     "forwardingEmail"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Forwardingaddresses$List extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
@@ -587,67 +704,92 @@ export namespace gmail_v1 {
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Create extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$SendAs;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Delete extends StandardParameters {
+    /** The send-as alias to be deleted. */
     "sendAsEmail"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Get extends StandardParameters {
+    /** The send-as alias to be retrieved. */
     "sendAsEmail"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$List extends StandardParameters {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Patch extends StandardParameters {
+    /** The send-as alias to be updated. */
     "sendAsEmail"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$SendAs;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Update extends StandardParameters {
+    /** The send-as alias to be updated. */
     "sendAsEmail"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$SendAs;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Verify extends StandardParameters {
+    /** The send-as alias to be verified. */
     "sendAsEmail"?: string;
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Smimeinfo$Delete extends StandardParameters {
+    /** The immutable ID for the SmimeInfo. */
     "id"?: string;
+    /** The email address that appears in the "From:" header for mail sent using this alias. */
     "sendAsEmail"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Smimeinfo$Get extends StandardParameters {
+    /** The immutable ID for the SmimeInfo. */
     "id"?: string;
+    /** The email address that appears in the "From:" header for mail sent using this alias. */
     "sendAsEmail"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Smimeinfo$Insert extends StandardParameters {
+    /** The email address that appears in the "From:" header for mail sent using this alias. */
     "sendAsEmail"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$SmimeInfo;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Smimeinfo$List extends StandardParameters {
+    /** The email address that appears in the "From:" header for mail sent using this alias. */
     "sendAsEmail"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Settings$Sendas$Smimeinfo$Setdefault extends StandardParameters {
+    /** The immutable ID for the SmimeInfo. */
     "id"?: string;
+    /** The email address that appears in the "From:" header for mail sent using this alias. */
     "sendAsEmail"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
@@ -689,45 +831,63 @@ export namespace gmail_v1 {
   }
 
   export interface Params$Resource$Users$Threads$Delete extends StandardParameters {
+    /** ID of the Thread to delete. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Threads$Get extends StandardParameters {
+    /** The format to return the messages in. */
     "format"?: string;
+    /** The ID of the thread to retrieve. */
     "id"?: string;
+    /** When given and format is METADATA, only include headers specified. */
     "metadataHeaders"?: string[];
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Threads$List extends StandardParameters {
+    /** Include threads from `SPAM` and `TRASH` in the results. */
     "includeSpamTrash"?: boolean;
+    /** Only return threads with labels that match all of the specified label IDs. */
     "labelIds"?: string[];
+    /** Maximum number of threads to return. This field defaults to 100. The maximum allowed value for this field is 500. */
     "maxResults"?: number;
+    /** Page token to retrieve a specific page of results in the list. */
     "pageToken"?: string;
+    /** Only return threads matching the specified query. Supports the same query format as the Gmail search box. For example, `"from:someuser@example.com rfc822msgid: is:unread"`. Parameter cannot be used when accessing the api using the gmail.metadata scope. */
     "q"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Threads$Modify extends StandardParameters {
+    /** The ID of the thread to modify. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
     requestBody?: Schema$ModifyThreadRequest;
   }
 
   export interface Params$Resource$Users$Threads$Trash extends StandardParameters {
+    /** The ID of the thread to Trash. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Params$Resource$Users$Threads$Untrash extends StandardParameters {
+    /** The ID of the thread to remove from Trash. */
     "id"?: string;
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
   }
 
   export interface Resource$Users$Threads {
     "delete": Method<Params$Resource$Users$Threads$Delete, void, "id" | "userId">;
-    "get": Method<Params$Resource$Users$Threads$Get, Schema$Thread, "id" | "userId">;
+    "get": Method<Params$Resource$Users$Threads$Get, Schema$Thread, "id" | "userId", false, { "format"?: "full" | "metadata" | "minimal" }>;
     "list": Method<Params$Resource$Users$Threads$List, Schema$ListThreadsResponse, "userId">;
     "modify": Method<Params$Resource$Users$Threads$Modify, Schema$Thread, "id" | "userId">;
     "trash": Method<Params$Resource$Users$Threads$Trash, Schema$Thread, "id" | "userId">;

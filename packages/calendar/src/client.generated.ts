@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -90,48 +91,70 @@ export namespace calendar_v3 {
   }
 
   export interface Params$Resource$Acl$Delete extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** ACL rule identifier. */
     "ruleId"?: string;
   }
 
   export interface Params$Resource$Acl$Get extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** ACL rule identifier. */
     "ruleId"?: string;
   }
 
   export interface Params$Resource$Acl$Insert extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Whether to send notifications about the calendar sharing change. Optional. The default is True. */
     "sendNotifications"?: boolean;
     requestBody?: Schema$AclRule;
   }
 
   export interface Params$Resource$Acl$List extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional. */
     "maxResults"?: number;
+    /** Token specifying which result page to return. Optional. */
     "pageToken"?: string;
+    /** Whether to include deleted ACLs in the result. Deleted ACLs are represented by role equal to "none". Deleted ACLs will always be included if syncToken is provided. Optional. The default is False. */
     "showDeleted"?: boolean;
+    /** Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. All entries deleted since the previous list request will always be in the result set and it is not allowed to set showDeleted to False. If the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken. Learn more about incremental synchronization. Optional. The default is to return all entries. */
     "syncToken"?: string;
   }
 
   export interface Params$Resource$Acl$Patch extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** ACL rule identifier. */
     "ruleId"?: string;
+    /** Whether to send notifications about the calendar sharing change. Note that there are no notifications on access removal. Optional. The default is True. */
     "sendNotifications"?: boolean;
     requestBody?: Schema$AclRule;
   }
 
   export interface Params$Resource$Acl$Update extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** ACL rule identifier. */
     "ruleId"?: string;
+    /** Whether to send notifications about the calendar sharing change. Note that there are no notifications on access removal. Optional. The default is True. */
     "sendNotifications"?: boolean;
     requestBody?: Schema$AclRule;
   }
 
   export interface Params$Resource$Acl$Watch extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional. */
     "maxResults"?: number;
+    /** Token specifying which result page to return. Optional. */
     "pageToken"?: string;
+    /** Whether to include deleted ACLs in the result. Deleted ACLs are represented by role equal to "none". Deleted ACLs will always be included if syncToken is provided. Optional. The default is False. */
     "showDeleted"?: boolean;
+    /** Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. All entries deleted since the previous list request will always be in the result set and it is not allowed to set showDeleted to False. If the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken. Learn more about incremental synchronization. Optional. The default is to return all entries. */
     "syncToken"?: string;
     requestBody?: Schema$Channel;
   }
@@ -147,47 +170,68 @@ export namespace calendar_v3 {
   }
 
   export interface Params$Resource$Calendarlist$Delete extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
   }
 
   export interface Params$Resource$Calendarlist$Get extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
   }
 
   export interface Params$Resource$Calendarlist$Insert extends StandardParameters {
+    /** Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB). If this feature is used, the index-based colorId field will be set to the best matching option automatically. Optional. The default is False. */
     "colorRgbFormat"?: boolean;
     requestBody?: Schema$CalendarListEntry;
   }
 
   export interface Params$Resource$Calendarlist$List extends StandardParameters {
+    /** Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional. */
     "maxResults"?: number;
+    /** The minimum access role for the user in the returned entries. Optional. The default is no restriction. */
     "minAccessRole"?: string;
+    /** Token specifying which result page to return. Optional. */
     "pageToken"?: string;
+    /** Whether to include deleted calendar list entries in the result. Optional. The default is False. */
     "showDeleted"?: boolean;
+    /** Whether to show hidden entries. Optional. The default is False. */
     "showHidden"?: boolean;
+    /** Whether to show only entries for calendars from the organization. This parameter is only applicable to Google Workspace users. Optional. The default is False. */
     "showOwnOrganizationOnly"?: boolean;
+    /** Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. If only read-only fields such as calendar properties or ACLs have changed, the entry won't be returned. All entries deleted and hidden since the previous list request will always be in the result set and it is not allowed to set showDeleted neither showHidden to False. To ensure client state consistency minAccessRole and showOwnOrganizationOnly query parameters cannot be specified together with nextSyncToken. If the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken. Learn more about incremental synchronization. Optional. The default is to return all entries. */
     "syncToken"?: string;
   }
 
   export interface Params$Resource$Calendarlist$Patch extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB). If this feature is used, the index-based colorId field will be set to the best matching option automatically. Optional. The default is False. */
     "colorRgbFormat"?: boolean;
     requestBody?: Schema$CalendarListEntry;
   }
 
   export interface Params$Resource$Calendarlist$Update extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB). If this feature is used, the index-based colorId field will be set to the best matching option automatically. Optional. The default is False. */
     "colorRgbFormat"?: boolean;
     requestBody?: Schema$CalendarListEntry;
   }
 
   export interface Params$Resource$Calendarlist$Watch extends StandardParameters {
+    /** Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional. */
     "maxResults"?: number;
+    /** The minimum access role for the user in the returned entries. Optional. The default is no restriction. */
     "minAccessRole"?: string;
+    /** Token specifying which result page to return. Optional. */
     "pageToken"?: string;
+    /** Whether to include deleted calendar list entries in the result. Optional. The default is False. */
     "showDeleted"?: boolean;
+    /** Whether to show hidden entries. Optional. The default is False. */
     "showHidden"?: boolean;
+    /** Whether to show only entries for calendars from the organization. This parameter is only applicable to Google Workspace users. Optional. The default is False. */
     "showOwnOrganizationOnly"?: boolean;
+    /** Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. If only read-only fields such as calendar properties or ACLs have changed, the entry won't be returned. All entries deleted and hidden since the previous list request will always be in the result set and it is not allowed to set showDeleted neither showHidden to False. To ensure client state consistency minAccessRole and showOwnOrganizationOnly query parameters cannot be specified together with nextSyncToken. If the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken. Learn more about incremental synchronization. Optional. The default is to return all entries. */
     "syncToken"?: string;
     requestBody?: Schema$Channel;
   }
@@ -196,21 +240,24 @@ export namespace calendar_v3 {
     "delete": Method<Params$Resource$Calendarlist$Delete, void, "calendarId">;
     "get": Method<Params$Resource$Calendarlist$Get, Schema$CalendarListEntry, "calendarId">;
     "insert": Method<Params$Resource$Calendarlist$Insert, Schema$CalendarListEntry>;
-    "list": Method<Params$Resource$Calendarlist$List, Schema$CalendarList>;
+    "list": Method<Params$Resource$Calendarlist$List, Schema$CalendarList, never, false, { "minAccessRole"?: "freeBusyReader" | "owner" | "reader" | "writer" | "writerWithoutPrivateAccess" }>;
     "patch": Method<Params$Resource$Calendarlist$Patch, Schema$CalendarListEntry, "calendarId">;
     "update": Method<Params$Resource$Calendarlist$Update, Schema$CalendarListEntry, "calendarId">;
-    "watch": Method<Params$Resource$Calendarlist$Watch, Schema$Channel>;
+    "watch": Method<Params$Resource$Calendarlist$Watch, Schema$Channel, never, false, { "minAccessRole"?: "freeBusyReader" | "owner" | "reader" | "writer" | "writerWithoutPrivateAccess" }>;
   }
 
   export interface Params$Resource$Calendars$Clear extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
   }
 
   export interface Params$Resource$Calendars$Delete extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
   }
 
   export interface Params$Resource$Calendars$Get extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
   }
 
@@ -219,17 +266,22 @@ export namespace calendar_v3 {
   }
 
   export interface Params$Resource$Calendars$Patch extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
     requestBody?: Schema$Calendar;
   }
 
   export interface Params$Resource$Calendars$Transferownership extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs, call the calendarList.list method. */
     "calendarId"?: string;
+    /** The email address of a user who will become the data owner of the calendar. */
     "newDataOwner"?: string;
+    /** When true, the method runs using the user's Google Workspace administrator privileges. The calling user must be a Google Workspace administrator with the Manage Calendars privilege. This method currently only supports admin access, thus only true is accepted for this field. */
     "useAdminAccess"?: boolean;
   }
 
   export interface Params$Resource$Calendars$Update extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
     requestBody?: Schema$Calendar;
   }
@@ -261,151 +313,247 @@ export namespace calendar_v3 {
   }
 
   export interface Params$Resource$Events$Delete extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Event identifier. */
     "eventId"?: string;
+    /** Deprecated. Please use sendUpdates instead. Whether to send notifications about the deletion of the event. Note that some emails might still be sent even if you set the value to false. The default is false. */
     "sendNotifications"?: boolean;
+    /** Guests who should receive notifications about the deletion of the event. The default is externalOnly. */
     "sendUpdates"?: string;
   }
 
   export interface Params$Resource$Events$Get extends StandardParameters {
+    /** Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided). */
     "alwaysIncludeEmail"?: boolean;
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Event identifier. */
     "eventId"?: string;
+    /** The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional. */
     "maxAttendees"?: number;
+    /** Time zone used in the response. Optional. The default is the time zone of the calendar. */
     "timeZone"?: string;
   }
 
   export interface Params$Resource$Events$Import extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Version number of conference data supported by the API client. Version 0 assumes no conference data support and ignores conference data in the event's body. Version 1 enables support for copying of ConferenceData as well as for creating new conferences using the createRequest field of conferenceData. The default is 0. */
     "conferenceDataVersion"?: number;
+    /** Version number of the event label feature supported by the API client. Version 0 assumes no event label support and processes the colorId field for color management. Version 1 enables support for event labels, and processes the eventLabelId in the event's body. In this case, the colorId field is ignored. The default is 0. */
     "eventLabelVersion"?: number;
+    /** Whether API client performing operation supports event attachments. Optional. The default is False. */
     "supportsAttachments"?: boolean;
     requestBody?: Schema$Event;
   }
 
   export interface Params$Resource$Events$Insert extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Version number of conference data supported by the API client. Version 0 assumes no conference data support and ignores conference data in the event's body. Version 1 enables support for copying of ConferenceData as well as for creating new conferences using the createRequest field of conferenceData. The default is 0. */
     "conferenceDataVersion"?: number;
+    /** Version number of the event label feature supported by the API client. Version 0 assumes no event label support and processes the colorId field for color management. Version 1 enables support for event labels, and processes the eventLabelId in the event's body. In this case, the colorId field is ignored. The default is 0. */
     "eventLabelVersion"?: number;
+    /** The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional. */
     "maxAttendees"?: number;
+    /** Deprecated. Please use sendUpdates instead. Whether to send notifications about the creation of the new event. Note that some emails might still be sent even if you set the value to false. The default is false. */
     "sendNotifications"?: boolean;
+    /** Guests who should receive notifications about the creation of the new event. The default is externalOnly. */
     "sendUpdates"?: string;
+    /** Whether API client performing operation supports event attachments. Optional. The default is False. */
     "supportsAttachments"?: boolean;
     requestBody?: Schema$Event;
   }
 
   export interface Params$Resource$Events$Instances extends StandardParameters {
+    /** Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided). */
     "alwaysIncludeEmail"?: boolean;
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Recurring event identifier. */
     "eventId"?: string;
+    /** The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional. */
     "maxAttendees"?: number;
+    /** Maximum number of events returned on one result page. By default the value is 250 events. The page size can never be larger than 2500 events. Optional. */
     "maxResults"?: number;
+    /** The original start time of the instance in the result. Optional. */
     "originalStart"?: string;
+    /** Token specifying which result page to return. Optional. */
     "pageToken"?: string;
+    /** Whether to include deleted events (with status equals "cancelled") in the result. Cancelled instances of recurring events will still be included if singleEvents is False. Optional. The default is False. */
     "showDeleted"?: boolean;
+    /** Upper bound (exclusive) for an event's start time to filter by. Optional. The default is not to filter by start time. Must be an RFC3339 timestamp with mandatory time zone offset. */
     "timeMax"?: string;
+    /** Lower bound (inclusive) for an event's end time to filter by. Optional. The default is not to filter by end time. Must be an RFC3339 timestamp with mandatory time zone offset. */
     "timeMin"?: string;
+    /** Time zone used in the response. Optional. The default is the time zone of the calendar. */
     "timeZone"?: string;
   }
 
   export interface Params$Resource$Events$List extends StandardParameters {
+    /** Deprecated and ignored. */
     "alwaysIncludeEmail"?: boolean;
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Event types to return. Optional. This parameter can be repeated multiple times to return events of different types. If unset, returns all event types. */
     "eventTypes"?: string[];
+    /** Specifies an event ID in the iCalendar format to be provided in the response. Optional. Use this if you want to search for an event by its iCalendar ID. */
     "iCalUID"?: string;
+    /** The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional. */
     "maxAttendees"?: number;
+    /** Maximum number of events returned on one result page. The number of events in the resulting page may be less than this value, or none at all, even if there are more events matching the query. Incomplete pages can be detected by a non-empty nextPageToken field in the response. By default the value is 250 events. The page size can never be larger than 2500 events. Optional. */
     "maxResults"?: number;
+    /** The order of the events returned in the result. Optional. The default is an unspecified, stable order. */
     "orderBy"?: string;
+    /** Token specifying which result page to return. Optional. */
     "pageToken"?: string;
+    /** Extended properties constraint specified as propertyName=value. Matches only private properties. This parameter might be repeated multiple times to return events that match all given constraints. */
     "privateExtendedProperty"?: string[];
+    /** Free text search terms to find events that match these terms in the following fields: - summary - description - location - attendee's displayName - attendee's email - organizer's displayName - organizer's email - workingLocationProperties.officeLocation.buildingId - workingLocationProperties.officeLocation.deskId - workingLocationProperties.officeLocation.label - workingLocationProperties.customLocation.label These search terms also match predefined keywords against all display title translations of working location, out-of-office, and focus-time events. For example, searching for "Office" or "Bureau" returns working location events of type officeLocation, whereas searching for "Out of office" or "Abwesend" returns out-of-office events. Optional. */
     "q"?: string;
+    /** Extended properties constraint specified as propertyName=value. Matches only shared properties. This parameter might be repeated multiple times to return events that match all given constraints. */
     "sharedExtendedProperty"?: string[];
+    /** Whether to include deleted events (with status equals "cancelled") in the result. Cancelled instances of recurring events (but not the underlying recurring event) will still be included if showDeleted and singleEvents are both False. If showDeleted and singleEvents are both True, only single instances of deleted events (but not the underlying recurring events) are returned. Optional. The default is False. */
     "showDeleted"?: boolean;
+    /** Whether to include hidden invitations in the result. Optional. The default is False. */
     "showHiddenInvitations"?: boolean;
+    /** Whether to expand recurring events into instances and only return single one-off events and instances of recurring events, but not the underlying recurring events themselves. Optional. The default is False. */
     "singleEvents"?: boolean;
+    /** Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. All events deleted since the previous list request will always be in the result set and it is not allowed to set showDeleted to False. There are several query parameters that cannot be specified together with nextSyncToken to ensure consistency of the client state. These are: - iCalUID - orderBy - privateExtendedProperty - q - sharedExtendedProperty - timeMin - timeMax - updatedMin All other query parameters should be the same as for the initial synchronization to avoid undefined behavior. If the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken. Learn more about incremental synchronization. Optional. The default is to return all entries. */
     "syncToken"?: string;
+    /** Upper bound (exclusive) for an event's start time to filter by. Optional. The default is not to filter by start time. Must be an RFC3339 timestamp with mandatory time zone offset, for example, 2011-06-03T10:00:00-07:00, 2011-06-03T10:00:00Z. Milliseconds may be provided but are ignored. If timeMin is set, timeMax must be greater than timeMin. */
     "timeMax"?: string;
+    /** Lower bound (exclusive) for an event's end time to filter by. Optional. The default is not to filter by end time. Must be an RFC3339 timestamp with mandatory time zone offset, for example, 2011-06-03T10:00:00-07:00, 2011-06-03T10:00:00Z. Milliseconds may be provided but are ignored. If timeMax is set, timeMin must be smaller than timeMax. */
     "timeMin"?: string;
+    /** Time zone used in the response. Optional. The default is the time zone of the calendar. */
     "timeZone"?: string;
+    /** Lower bound for an event's last modification time (as a RFC3339 timestamp) to filter by. When specified, entries deleted since this time will always be included regardless of showDeleted. Optional. The default is not to filter by last modification time. */
     "updatedMin"?: string;
   }
 
   export interface Params$Resource$Events$Move extends StandardParameters {
+    /** Calendar identifier of the source calendar where the event currently is on. */
     "calendarId"?: string;
+    /** Calendar identifier of the target calendar where the event is to be moved to. */
     "destination"?: string;
+    /** Event identifier. */
     "eventId"?: string;
+    /** Deprecated. Please use sendUpdates instead. Whether to send notifications about the change of the event's organizer. Note that some emails might still be sent even if you set the value to false. The default is false. */
     "sendNotifications"?: boolean;
+    /** Guests who should receive notifications about the change of the event's organizer. The default is externalOnly. */
     "sendUpdates"?: string;
   }
 
   export interface Params$Resource$Events$Patch extends StandardParameters {
+    /** Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided). */
     "alwaysIncludeEmail"?: boolean;
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Version number of conference data supported by the API client. Version 0 assumes no conference data support and ignores conference data in the event's body. Version 1 enables support for copying of ConferenceData as well as for creating new conferences using the createRequest field of conferenceData. The default is 0. */
     "conferenceDataVersion"?: number;
+    /** Event identifier. */
     "eventId"?: string;
+    /** Version number of the event label feature supported by the API client. Version 0 assumes no event label support and processes the colorId field for color management. Version 1 enables support for event labels, and processes the eventLabelId in the event's body. In this case, the colorId field is ignored. The default is 0. */
     "eventLabelVersion"?: number;
+    /** The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional. */
     "maxAttendees"?: number;
+    /** Deprecated. Please use sendUpdates instead. Whether to send notifications about the event update (for example, description changes, etc.). Note that some emails might still be sent even if you set the value to false. The default is false. */
     "sendNotifications"?: boolean;
+    /** Guests who should receive notifications about the event update (for example, title changes, etc.). The default is externalOnly. */
     "sendUpdates"?: string;
+    /** Whether API client performing operation supports event attachments. Optional. The default is False. */
     "supportsAttachments"?: boolean;
     requestBody?: Schema$Event;
   }
 
   export interface Params$Resource$Events$Quickadd extends StandardParameters {
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Deprecated. Please use sendUpdates instead. Whether to send notifications about the creation of the event. Note that some emails might still be sent even if you set the value to false. The default is false. */
     "sendNotifications"?: boolean;
+    /** Guests who should receive notifications about the creation of the new event. The default is externalOnly. */
     "sendUpdates"?: string;
+    /** The text describing the event to be created. */
     "text"?: string;
   }
 
   export interface Params$Resource$Events$Update extends StandardParameters {
+    /** Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided). */
     "alwaysIncludeEmail"?: boolean;
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Version number of conference data supported by the API client. Version 0 assumes no conference data support and ignores conference data in the event's body. Version 1 enables support for copying of ConferenceData as well as for creating new conferences using the createRequest field of conferenceData. The default is 0. */
     "conferenceDataVersion"?: number;
+    /** Event identifier. */
     "eventId"?: string;
+    /** Version number of the event label feature supported by the API client. Version 0 assumes no event label support and processes the colorId field for color management. Version 1 enables support for event labels, and processes the eventLabelId in the event's body. In this case, the colorId field is ignored. The default is 0. */
     "eventLabelVersion"?: number;
+    /** The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional. */
     "maxAttendees"?: number;
+    /** Deprecated. Please use sendUpdates instead. Whether to send notifications about the event update (for example, description changes, etc.). Note that some emails might still be sent even if you set the value to false. The default is false. */
     "sendNotifications"?: boolean;
+    /** Guests who should receive notifications about the event update (for example, title changes, etc.). The default is externalOnly. */
     "sendUpdates"?: string;
+    /** Whether API client performing operation supports event attachments. Optional. The default is False. */
     "supportsAttachments"?: boolean;
     requestBody?: Schema$Event;
   }
 
   export interface Params$Resource$Events$Watch extends StandardParameters {
+    /** Deprecated and ignored. */
     "alwaysIncludeEmail"?: boolean;
+    /** Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the "primary" keyword. */
     "calendarId"?: string;
+    /** Event types to return. Optional. This parameter can be repeated multiple times to return events of different types. If unset, returns all event types. */
     "eventTypes"?: string[];
+    /** Specifies an event ID in the iCalendar format to be provided in the response. Optional. Use this if you want to search for an event by its iCalendar ID. */
     "iCalUID"?: string;
+    /** The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional. */
     "maxAttendees"?: number;
+    /** Maximum number of events returned on one result page. The number of events in the resulting page may be less than this value, or none at all, even if there are more events matching the query. Incomplete pages can be detected by a non-empty nextPageToken field in the response. By default the value is 250 events. The page size can never be larger than 2500 events. Optional. */
     "maxResults"?: number;
+    /** The order of the events returned in the result. Optional. The default is an unspecified, stable order. */
     "orderBy"?: string;
+    /** Token specifying which result page to return. Optional. */
     "pageToken"?: string;
+    /** Extended properties constraint specified as propertyName=value. Matches only private properties. This parameter might be repeated multiple times to return events that match all given constraints. */
     "privateExtendedProperty"?: string[];
+    /** Free text search terms to find events that match these terms in the following fields: - summary - description - location - attendee's displayName - attendee's email - organizer's displayName - organizer's email - workingLocationProperties.officeLocation.buildingId - workingLocationProperties.officeLocation.deskId - workingLocationProperties.officeLocation.label - workingLocationProperties.customLocation.label These search terms also match predefined keywords against all display title translations of working location, out-of-office, and focus-time events. For example, searching for "Office" or "Bureau" returns working location events of type officeLocation, whereas searching for "Out of office" or "Abwesend" returns out-of-office events. Optional. */
     "q"?: string;
+    /** Extended properties constraint specified as propertyName=value. Matches only shared properties. This parameter might be repeated multiple times to return events that match all given constraints. */
     "sharedExtendedProperty"?: string[];
+    /** Whether to include deleted events (with status equals "cancelled") in the result. Cancelled instances of recurring events (but not the underlying recurring event) will still be included if showDeleted and singleEvents are both False. If showDeleted and singleEvents are both True, only single instances of deleted events (but not the underlying recurring events) are returned. Optional. The default is False. */
     "showDeleted"?: boolean;
+    /** Whether to include hidden invitations in the result. Optional. The default is False. */
     "showHiddenInvitations"?: boolean;
+    /** Whether to expand recurring events into instances and only return single one-off events and instances of recurring events, but not the underlying recurring events themselves. Optional. The default is False. */
     "singleEvents"?: boolean;
+    /** Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. All events deleted since the previous list request will always be in the result set and it is not allowed to set showDeleted to False. There are several query parameters that cannot be specified together with nextSyncToken to ensure consistency of the client state. These are: - iCalUID - orderBy - privateExtendedProperty - q - sharedExtendedProperty - timeMin - timeMax - updatedMin All other query parameters should be the same as for the initial synchronization to avoid undefined behavior. If the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken. Learn more about incremental synchronization. Optional. The default is to return all entries. */
     "syncToken"?: string;
+    /** Upper bound (exclusive) for an event's start time to filter by. Optional. The default is not to filter by start time. Must be an RFC3339 timestamp with mandatory time zone offset, for example, 2011-06-03T10:00:00-07:00, 2011-06-03T10:00:00Z. Milliseconds may be provided but are ignored. If timeMin is set, timeMax must be greater than timeMin. */
     "timeMax"?: string;
+    /** Lower bound (exclusive) for an event's end time to filter by. Optional. The default is not to filter by end time. Must be an RFC3339 timestamp with mandatory time zone offset, for example, 2011-06-03T10:00:00-07:00, 2011-06-03T10:00:00Z. Milliseconds may be provided but are ignored. If timeMax is set, timeMin must be smaller than timeMax. */
     "timeMin"?: string;
+    /** Time zone used in the response. Optional. The default is the time zone of the calendar. */
     "timeZone"?: string;
+    /** Lower bound for an event's last modification time (as a RFC3339 timestamp) to filter by. When specified, entries deleted since this time will always be included regardless of showDeleted. Optional. The default is not to filter by last modification time. */
     "updatedMin"?: string;
     requestBody?: Schema$Channel;
   }
 
   export interface Resource$Events {
-    "delete": Method<Params$Resource$Events$Delete, void, "calendarId" | "eventId">;
+    "delete": Method<Params$Resource$Events$Delete, void, "calendarId" | "eventId", false, { "sendUpdates"?: "all" | "externalOnly" | "none" }>;
     "get": Method<Params$Resource$Events$Get, Schema$Event, "calendarId" | "eventId">;
     "import": Method<Params$Resource$Events$Import, Schema$Event, "calendarId">;
-    "insert": Method<Params$Resource$Events$Insert, Schema$Event, "calendarId">;
+    "insert": Method<Params$Resource$Events$Insert, Schema$Event, "calendarId", false, { "sendUpdates"?: "all" | "externalOnly" | "none" }>;
     "instances": Method<Params$Resource$Events$Instances, Schema$Events, "calendarId" | "eventId">;
-    "list": Method<Params$Resource$Events$List, Schema$Events, "calendarId">;
-    "move": Method<Params$Resource$Events$Move, Schema$Event, "calendarId" | "destination" | "eventId">;
-    "patch": Method<Params$Resource$Events$Patch, Schema$Event, "calendarId" | "eventId">;
-    "quickAdd": Method<Params$Resource$Events$Quickadd, Schema$Event, "calendarId" | "text">;
-    "update": Method<Params$Resource$Events$Update, Schema$Event, "calendarId" | "eventId">;
-    "watch": Method<Params$Resource$Events$Watch, Schema$Channel, "calendarId">;
+    "list": Method<Params$Resource$Events$List, Schema$Events, "calendarId", false, { "eventTypes"?: ("birthday" | "default" | "focusTime" | "fromGmail" | "outOfOffice" | "workingLocation")[]; "orderBy"?: "startTime" | "updated" }>;
+    "move": Method<Params$Resource$Events$Move, Schema$Event, "calendarId" | "destination" | "eventId", false, { "sendUpdates"?: "all" | "externalOnly" | "none" }>;
+    "patch": Method<Params$Resource$Events$Patch, Schema$Event, "calendarId" | "eventId", false, { "sendUpdates"?: "all" | "externalOnly" | "none" }>;
+    "quickAdd": Method<Params$Resource$Events$Quickadd, Schema$Event, "calendarId" | "text", false, { "sendUpdates"?: "all" | "externalOnly" | "none" }>;
+    "update": Method<Params$Resource$Events$Update, Schema$Event, "calendarId" | "eventId", false, { "sendUpdates"?: "all" | "externalOnly" | "none" }>;
+    "watch": Method<Params$Resource$Events$Watch, Schema$Channel, "calendarId", false, { "eventTypes"?: ("birthday" | "default" | "focusTime" | "fromGmail" | "outOfOffice" | "workingLocation")[]; "orderBy"?: "startTime" | "updated" }>;
   }
 
   export interface Params$Resource$Freebusy$Query extends StandardParameters {
@@ -417,18 +565,25 @@ export namespace calendar_v3 {
   }
 
   export interface Params$Resource$Settings$Get extends StandardParameters {
+    /** The id of the user setting. */
     "setting"?: string;
   }
 
   export interface Params$Resource$Settings$List extends StandardParameters {
+    /** Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional. */
     "maxResults"?: number;
+    /** Token specifying which result page to return. Optional. */
     "pageToken"?: string;
+    /** Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. If the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken. Learn more about incremental synchronization. Optional. The default is to return all entries. */
     "syncToken"?: string;
   }
 
   export interface Params$Resource$Settings$Watch extends StandardParameters {
+    /** Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional. */
     "maxResults"?: number;
+    /** Token specifying which result page to return. Optional. */
     "pageToken"?: string;
+    /** Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. If the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken. Learn more about incremental synchronization. Optional. The default is to return all entries. */
     "syncToken"?: string;
     requestBody?: Schema$Channel;
   }

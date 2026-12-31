@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -55,6 +56,7 @@ export namespace sheets_v4 {
   }
 
   export interface Params$Resource$Spreadsheets$Batchupdate extends StandardParameters {
+    /** The spreadsheet to apply the updates to. */
     "spreadsheetId"?: string;
     requestBody?: Schema$BatchUpdateSpreadsheetRequest;
   }
@@ -64,24 +66,33 @@ export namespace sheets_v4 {
   }
 
   export interface Params$Resource$Spreadsheets$Get extends StandardParameters {
+    /** The comments view mode to apply to the spreadsheet. This allows viewing the spreadsheet with comments omitted or included. If one is not specified, COMMENTS_VIEW_MODE_OMITTED is used. */
     "commentsViewMode"?: string;
+    /** True if tables should be excluded in the banded ranges. False if not set. */
     "excludeTablesInBandedRanges"?: boolean;
+    /** True if grid data should be returned. This parameter is ignored if a field mask was set in the request. */
     "includeGridData"?: boolean;
+    /** The ranges to retrieve from the spreadsheet. */
     "ranges"?: string[];
+    /** The spreadsheet to request. */
     "spreadsheetId"?: string;
   }
 
   export interface Params$Resource$Spreadsheets$Getbydatafilter extends StandardParameters {
+    /** The spreadsheet to request. */
     "spreadsheetId"?: string;
     requestBody?: Schema$GetSpreadsheetByDataFilterRequest;
   }
 
   export interface Params$Resource$Spreadsheets$Developermetadata$Get extends StandardParameters {
+    /** The ID of the developer metadata to retrieve. */
     "metadataId"?: number;
+    /** The ID of the spreadsheet to retrieve metadata from. */
     "spreadsheetId"?: string;
   }
 
   export interface Params$Resource$Spreadsheets$Developermetadata$Search extends StandardParameters {
+    /** The ID of the spreadsheet to retrieve metadata from. */
     "spreadsheetId"?: string;
     requestBody?: Schema$SearchDeveloperMetadataRequest;
   }
@@ -92,7 +103,9 @@ export namespace sheets_v4 {
   }
 
   export interface Params$Resource$Spreadsheets$Sheets$Copyto extends StandardParameters {
+    /** The ID of the sheet to copy. */
     "sheetId"?: number;
+    /** The ID of the spreadsheet containing the sheet to copy. */
     "spreadsheetId"?: string;
     requestBody?: Schema$CopySheetToAnotherSpreadsheetRequest;
   }
@@ -102,90 +115,120 @@ export namespace sheets_v4 {
   }
 
   export interface Params$Resource$Spreadsheets$Values$Append extends StandardParameters {
+    /** Determines if the update response should include the values of the cells that were appended. By default, responses do not include the updated values. */
     "includeValuesInResponse"?: boolean;
+    /** How the input data should be inserted. */
     "insertDataOption"?: string;
+    /** The [A1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts#cell) of a range to search for a logical table of data. Values are appended after the last row of the table. */
     "range"?: string;
+    /** Determines how dates, times, and durations in the response should be rendered. This is ignored if response_value_render_option is FORMATTED_VALUE. The default dateTime render option is SERIAL_NUMBER. */
     "responseDateTimeRenderOption"?: string;
+    /** Determines how values in the response should be rendered. The default render option is FORMATTED_VALUE. */
     "responseValueRenderOption"?: string;
+    /** The ID of the spreadsheet to update. */
     "spreadsheetId"?: string;
+    /** How the input data should be interpreted. */
     "valueInputOption"?: string;
     requestBody?: Schema$ValueRange;
   }
 
   export interface Params$Resource$Spreadsheets$Values$Batchclear extends StandardParameters {
+    /** The ID of the spreadsheet to update. */
     "spreadsheetId"?: string;
     requestBody?: Schema$BatchClearValuesRequest;
   }
 
   export interface Params$Resource$Spreadsheets$Values$Batchclearbydatafilter extends StandardParameters {
+    /** The ID of the spreadsheet to update. */
     "spreadsheetId"?: string;
     requestBody?: Schema$BatchClearValuesByDataFilterRequest;
   }
 
   export interface Params$Resource$Spreadsheets$Values$Batchget extends StandardParameters {
+    /** How dates, times, and durations should be represented in the output. This is ignored if value_render_option is FORMATTED_VALUE. The default dateTime render option is SERIAL_NUMBER. */
     "dateTimeRenderOption"?: string;
+    /** The major dimension that results should use. For example, if the spreadsheet data is: `A1=1,B1=2,A2=3,B2=4`, then requesting `ranges=["A1:B2"],majorDimension=ROWS` returns `[[1,2],[3,4]]`, whereas requesting `ranges=["A1:B2"],majorDimension=COLUMNS` returns `[[1,3],[2,4]]`. */
     "majorDimension"?: string;
+    /** The [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts#cell) of the range to retrieve values from. */
     "ranges"?: string[];
+    /** The ID of the spreadsheet to retrieve data from. */
     "spreadsheetId"?: string;
+    /** How values should be represented in the output. The default render option is ValueRenderOption.FORMATTED_VALUE. */
     "valueRenderOption"?: string;
   }
 
   export interface Params$Resource$Spreadsheets$Values$Batchgetbydatafilter extends StandardParameters {
+    /** The ID of the spreadsheet to retrieve data from. */
     "spreadsheetId"?: string;
     requestBody?: Schema$BatchGetValuesByDataFilterRequest;
   }
 
   export interface Params$Resource$Spreadsheets$Values$Batchupdate extends StandardParameters {
+    /** The ID of the spreadsheet to update. */
     "spreadsheetId"?: string;
     requestBody?: Schema$BatchUpdateValuesRequest;
   }
 
   export interface Params$Resource$Spreadsheets$Values$Batchupdatebydatafilter extends StandardParameters {
+    /** The ID of the spreadsheet to update. */
     "spreadsheetId"?: string;
     requestBody?: Schema$BatchUpdateValuesByDataFilterRequest;
   }
 
   export interface Params$Resource$Spreadsheets$Values$Clear extends StandardParameters {
+    /** The [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts#cell) of the values to clear. */
     "range"?: string;
+    /** The ID of the spreadsheet to update. */
     "spreadsheetId"?: string;
     requestBody?: Schema$ClearValuesRequest;
   }
 
   export interface Params$Resource$Spreadsheets$Values$Get extends StandardParameters {
+    /** How dates, times, and durations should be represented in the output. This is ignored if value_render_option is FORMATTED_VALUE. The default dateTime render option is SERIAL_NUMBER. */
     "dateTimeRenderOption"?: string;
+    /** The major dimension that results should use. For example, if the spreadsheet data in Sheet1 is: `A1=1,B1=2,A2=3,B2=4`, then requesting `range=Sheet1!A1:B2?majorDimension=ROWS` returns `[[1,2],[3,4]]`, whereas requesting `range=Sheet1!A1:B2?majorDimension=COLUMNS` returns `[[1,3],[2,4]]`. */
     "majorDimension"?: string;
+    /** The [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts#cell) of the range to retrieve values from. */
     "range"?: string;
+    /** The ID of the spreadsheet to retrieve data from. */
     "spreadsheetId"?: string;
+    /** How values should be represented in the output. The default render option is FORMATTED_VALUE. */
     "valueRenderOption"?: string;
   }
 
   export interface Params$Resource$Spreadsheets$Values$Update extends StandardParameters {
+    /** Determines if the update response should include the values of the cells that were updated. By default, responses do not include the updated values. If the range to write was larger than the range actually written, the response includes all values in the requested range (excluding trailing empty rows and columns). */
     "includeValuesInResponse"?: boolean;
+    /** The [A1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts#cell) of the values to update. */
     "range"?: string;
+    /** Determines how dates, times, and durations in the response should be rendered. This is ignored if response_value_render_option is FORMATTED_VALUE. The default dateTime render option is SERIAL_NUMBER. */
     "responseDateTimeRenderOption"?: string;
+    /** Determines how values in the response should be rendered. The default render option is FORMATTED_VALUE. */
     "responseValueRenderOption"?: string;
+    /** The ID of the spreadsheet to update. */
     "spreadsheetId"?: string;
+    /** How the input data should be interpreted. */
     "valueInputOption"?: string;
     requestBody?: Schema$ValueRange;
   }
 
   export interface Resource$Spreadsheets$Values {
-    "append": Method<Params$Resource$Spreadsheets$Values$Append, Schema$AppendValuesResponse, "range" | "spreadsheetId">;
+    "append": Method<Params$Resource$Spreadsheets$Values$Append, Schema$AppendValuesResponse, "range" | "spreadsheetId", false, { "insertDataOption"?: "OVERWRITE" | "INSERT_ROWS"; "responseDateTimeRenderOption"?: "SERIAL_NUMBER" | "FORMATTED_STRING"; "responseValueRenderOption"?: "FORMATTED_VALUE" | "UNFORMATTED_VALUE" | "FORMULA"; "valueInputOption"?: "INPUT_VALUE_OPTION_UNSPECIFIED" | "RAW" | "USER_ENTERED" }>;
     "batchClear": Method<Params$Resource$Spreadsheets$Values$Batchclear, Schema$BatchClearValuesResponse, "spreadsheetId">;
     "batchClearByDataFilter": Method<Params$Resource$Spreadsheets$Values$Batchclearbydatafilter, Schema$BatchClearValuesByDataFilterResponse, "spreadsheetId">;
-    "batchGet": Method<Params$Resource$Spreadsheets$Values$Batchget, Schema$BatchGetValuesResponse, "spreadsheetId">;
+    "batchGet": Method<Params$Resource$Spreadsheets$Values$Batchget, Schema$BatchGetValuesResponse, "spreadsheetId", false, { "dateTimeRenderOption"?: "SERIAL_NUMBER" | "FORMATTED_STRING"; "majorDimension"?: "DIMENSION_UNSPECIFIED" | "ROWS" | "COLUMNS"; "valueRenderOption"?: "FORMATTED_VALUE" | "UNFORMATTED_VALUE" | "FORMULA" }>;
     "batchGetByDataFilter": Method<Params$Resource$Spreadsheets$Values$Batchgetbydatafilter, Schema$BatchGetValuesByDataFilterResponse, "spreadsheetId">;
     "batchUpdate": Method<Params$Resource$Spreadsheets$Values$Batchupdate, Schema$BatchUpdateValuesResponse, "spreadsheetId">;
     "batchUpdateByDataFilter": Method<Params$Resource$Spreadsheets$Values$Batchupdatebydatafilter, Schema$BatchUpdateValuesByDataFilterResponse, "spreadsheetId">;
     "clear": Method<Params$Resource$Spreadsheets$Values$Clear, Schema$ClearValuesResponse, "range" | "spreadsheetId">;
-    "get": Method<Params$Resource$Spreadsheets$Values$Get, Schema$ValueRange, "range" | "spreadsheetId">;
-    "update": Method<Params$Resource$Spreadsheets$Values$Update, Schema$UpdateValuesResponse, "range" | "spreadsheetId">;
+    "get": Method<Params$Resource$Spreadsheets$Values$Get, Schema$ValueRange, "range" | "spreadsheetId", false, { "dateTimeRenderOption"?: "SERIAL_NUMBER" | "FORMATTED_STRING"; "majorDimension"?: "DIMENSION_UNSPECIFIED" | "ROWS" | "COLUMNS"; "valueRenderOption"?: "FORMATTED_VALUE" | "UNFORMATTED_VALUE" | "FORMULA" }>;
+    "update": Method<Params$Resource$Spreadsheets$Values$Update, Schema$UpdateValuesResponse, "range" | "spreadsheetId", false, { "responseDateTimeRenderOption"?: "SERIAL_NUMBER" | "FORMATTED_STRING"; "responseValueRenderOption"?: "FORMATTED_VALUE" | "UNFORMATTED_VALUE" | "FORMULA"; "valueInputOption"?: "INPUT_VALUE_OPTION_UNSPECIFIED" | "RAW" | "USER_ENTERED" }>;
   }
 
   export interface Resource$Spreadsheets {
     "batchUpdate": Method<Params$Resource$Spreadsheets$Batchupdate, Schema$BatchUpdateSpreadsheetResponse, "spreadsheetId">;
     "create": Method<Params$Resource$Spreadsheets$Create, Schema$Spreadsheet>;
-    "get": Method<Params$Resource$Spreadsheets$Get, Schema$Spreadsheet, "spreadsheetId">;
+    "get": Method<Params$Resource$Spreadsheets$Get, Schema$Spreadsheet, "spreadsheetId", false, { "commentsViewMode"?: "COMMENTS_VIEW_MODE_UNSPECIFIED" | "COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS" | "COMMENTS_VIEW_MODE_OMITTED" | "COMMENTS_VIEW_MODE_INCLUDED" }>;
     "getByDataFilter": Method<Params$Resource$Spreadsheets$Getbydatafilter, Schema$Spreadsheet, "spreadsheetId">;
     "developerMetadata": Resource$Spreadsheets$Developermetadata;
     "sheets": Resource$Spreadsheets$Sheets;

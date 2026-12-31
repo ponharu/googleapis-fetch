@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -44,33 +45,43 @@ export namespace forms_v1 {
   }
 
   export interface Params$Resource$Forms$Batchupdate extends StandardParameters {
+    /** Required. The form ID. */
     "formId"?: string;
     requestBody?: Schema$BatchUpdateFormRequest;
   }
 
   export interface Params$Resource$Forms$Create extends StandardParameters {
+    /** Optional. Whether the form is unpublished. If set to `true`, the form doesn't accept responses. If set to `false` or unset, the form is published and accepts responses. */
     "unpublished"?: boolean;
     requestBody?: Schema$Form;
   }
 
   export interface Params$Resource$Forms$Get extends StandardParameters {
+    /** Required. The form ID. */
     "formId"?: string;
   }
 
   export interface Params$Resource$Forms$Setpublishsettings extends StandardParameters {
+    /** Required. The ID of the form. You can get the id from Form.form_id field. */
     "formId"?: string;
     requestBody?: Schema$SetPublishSettingsRequest;
   }
 
   export interface Params$Resource$Forms$Responses$Get extends StandardParameters {
+    /** Required. The form ID. */
     "formId"?: string;
+    /** Required. The response ID within the form. */
     "responseId"?: string;
   }
 
   export interface Params$Resource$Forms$Responses$List extends StandardParameters {
+    /** Which form responses to return. Currently, the only supported filters are: * timestamp > *N* which means to get all form responses submitted after (but not at) timestamp *N*. * timestamp >= *N* which means to get all form responses submitted at and after timestamp *N*. For both supported filters, timestamp must be formatted in RFC3339 UTC "Zulu" format. Examples: "2014-10-02T15:01:23Z" and "2014-10-02T15:01:23.045123456Z". */
     "filter"?: string;
+    /** Required. ID of the Form whose responses to list. */
     "formId"?: string;
+    /** The maximum number of responses to return. The service may return fewer than this value. If unspecified or zero, at most 5000 responses are returned. */
     "pageSize"?: number;
+    /** A page token returned by a previous list response. If this field is set, the form and the values of the filter must be the same as for the original request. */
     "pageToken"?: string;
   }
 
@@ -80,21 +91,27 @@ export namespace forms_v1 {
   }
 
   export interface Params$Resource$Forms$Watches$Create extends StandardParameters {
+    /** Required. ID of the Form to watch. */
     "formId"?: string;
     requestBody?: Schema$CreateWatchRequest;
   }
 
   export interface Params$Resource$Forms$Watches$Delete extends StandardParameters {
+    /** Required. The ID of the Form. */
     "formId"?: string;
+    /** Required. The ID of the Watch to delete. */
     "watchId"?: string;
   }
 
   export interface Params$Resource$Forms$Watches$List extends StandardParameters {
+    /** Required. ID of the Form whose watches to list. */
     "formId"?: string;
   }
 
   export interface Params$Resource$Forms$Watches$Renew extends StandardParameters {
+    /** Required. The ID of the Form. */
     "formId"?: string;
+    /** Required. The ID of the Watch to renew. */
     "watchId"?: string;
     requestBody?: Schema$RenewWatchRequest;
   }
