@@ -115,13 +115,20 @@ interface MethodDetails {
   defaults: unknown;
 }
 
+// Guard literals against extra keys while keeping the structural fallback for variables.
+export type KnownOptions<O, Extra extends string = never> = O &
+  (O extends object ? Record<Exclude<keyof O, keyof RequestOptions | Extra>, never> : unknown);
+
 export interface ServiceConstructor<T> {
   readonly prototype: T;
-  new <const O extends RequestOptions>(options: O | (() => O)): Configured<T, O>;
+  new <const O extends RequestOptions>(options: () => O): Configured<T, O>;
+  new <const O extends RequestOptions>(options: KnownOptions<O>): Configured<T, O>;
   new (options?: RequestOptions | (() => RequestOptions)): T;
 }
 
-export type Configured<T, D> = [Setting<D, "responseType"> | Alt<D>] extends [undefined]
+export type Configured<T, D> = [
+  Setting<D, "responseType"> | (unknown extends Alt<D> ? undefined : Alt<D>),
+] extends [undefined]
   ? T
   : ApplyDefaults<T, D>;
 
@@ -234,12 +241,16 @@ interface Calls<P, T, D> {
   // Keep untyped options on the promise overload without losing contextual callback types.
   <const O>(
     params: MethodParams<P>,
-    options: O & (O extends RequestOptions | undefined ? unknown : never),
+    options: KnownOptions<O> & (O extends RequestOptions | undefined ? unknown : never),
   ): Promise<ApiResponse<Result<T, ResponseType<O, D>>>>;
   (
     params: MethodParams<P>,
     callback: BodyResponseCallback<Result<T, Setting<D, "responseType">>>,
   ): void;
+  <const O extends RequestOptions | undefined>(
+    params: MethodParams<P>,
+    options: KnownOptions<O>,
+  ): Promise<ApiResponse<Result<T, ResponseType<O, D>>>>;
   <R extends RequestOptions["responseType"] = undefined>(
     params: MethodParams<P>,
     options?: RequestOptions & { responseType?: R },
@@ -247,7 +258,7 @@ interface Calls<P, T, D> {
   (...args: {} extends P ? [] : never): Promise<ApiResponse<Result<T, Setting<D, "responseType">>>>;
   <const O extends RequestOptions>(
     params: MethodParams<P>,
-    options: O,
+    options: KnownOptions<O>,
     callback: BodyResponseCallback<Result<T, ResponseType<O, D>>>,
   ): void;
   <R extends RequestOptions["responseType"] = undefined>(
