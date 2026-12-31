@@ -34,7 +34,8 @@ export async function send(
   recover?: () => Promise<Headers | undefined>,
 ): Promise<ApiResponse<unknown>> {
   const config = { url, method: init.method! };
-  const fetcher = options.fetch ?? fetch;
+  const transport = options.fetch ?? options.fetchImplementation;
+  const fetcher = transport ?? fetch;
   const safe = ["GET", "HEAD"].includes(config.method) && init.body == null;
   const methods = options.retryConfig?.httpMethodsToRetry;
   const eligible = safe && (!methods || methods.some((method) => method === config.method));
@@ -120,7 +121,7 @@ export async function send(
 
   function abortable(response: Response) {
     const signal = init.signal;
-    if (!options.fetch || !signal || !response.body) return response;
+    if (!transport || !signal || !response.body) return response;
     // Injected transports may ignore init.signal. Propagate cancellation to their source.
     const reader = response.body.getReader();
     const cancel = () => void reader.cancel(signal.reason).catch(() => undefined);

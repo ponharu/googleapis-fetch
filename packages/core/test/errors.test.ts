@@ -305,7 +305,7 @@ it("times out an uncooperative transport and discards its late response", async 
 it.each([200, 400])("aborts a stalled %i response body without retrying", async (status) => {
   const cancel = vi.fn();
   const fetch = vi.fn(async () => new Response(new ReadableStream({ cancel }), { status }));
-  await expect(service({ fetch, timeout: 20 }).get()).rejects.toMatchObject({
+  await expect(service({ fetchImplementation: fetch, timeout: 20 }).get()).rejects.toMatchObject({
     name: "TimeoutError",
   });
   await vi.waitFor(() => expect(cancel).toHaveBeenCalledOnce());
