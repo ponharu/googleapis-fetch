@@ -1,6 +1,6 @@
-import type { ClientOptions, RequestOptions } from "./types.js";
+import type { ClientOptions, OptionsInput, RequestOptions } from "./types.js";
 
-export function mergeParams(...layers: ClientOptions["params"][]) {
+export function mergeParams(...layers: OptionsInput<ClientOptions>["params"][]) {
   const params: Record<string, unknown> = Object.create(null);
   for (const layer of layers) {
     if (!layer) continue;
@@ -35,7 +35,15 @@ export function toHeaders(input?: HeadersInit): Headers {
   );
 }
 
-export function mergeOptions(defaults: ClientOptions, overrides: RequestOptions): RequestOptions {
+export function mergeOptions(defaults: ClientOptions, overrides: RequestOptions): RequestOptions;
+export function mergeOptions(
+  defaults: OptionsInput<ClientOptions>,
+  overrides: OptionsInput<RequestOptions>,
+): OptionsInput<RequestOptions>;
+export function mergeOptions(
+  defaults: OptionsInput<ClientOptions>,
+  overrides: OptionsInput<RequestOptions>,
+) {
   const merged = { ...defaults, ...definedOptions(overrides) };
   if (overrides.fetch !== undefined) delete merged.fetchImplementation;
   else if (overrides.fetchImplementation !== undefined) delete merged.fetch;

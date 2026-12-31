@@ -503,3 +503,21 @@ export async function checkGeneratedDefaults(params: drive_v3.Params$Resource$Fi
   // @ts-expect-error Call params must be an object
   await strict.files.get(file, { params: false });
 }
+
+export function readDefaults(
+  options: GlobalOptions,
+  request: MethodOptions,
+  key: string,
+  params: drive_v3.Params$Resource$Files$Get,
+) {
+  const client = new drive_v3.Drive({ params });
+  const defaults: Record<string, unknown> | undefined = client.context._options.params;
+  const global: Record<string, unknown> | undefined = options.params;
+  return [
+    defaults,
+    global,
+    options.params?.arbitraryKey,
+    request.params?.[key],
+    client.context._options.params?.[key],
+  ];
+}
