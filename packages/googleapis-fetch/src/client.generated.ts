@@ -40,8 +40,8 @@ export { tasks_v1 };
 export { youtube_v3 };
 export { ApiError, isApiError, withResponseStatus } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
-export type * as Common from "../../core/src/common.js";
 export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
+export * as Common from "./common.js";
 export { OAuth2Client } from "../../auth/src/index.js";
 export { auth };
 export class GoogleApis {

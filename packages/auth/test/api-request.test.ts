@@ -36,7 +36,10 @@ it("sends JSON once and passes errors to callbacks", async () => {
   const options = { url, method: "post", data: { name: "demo" } };
   expect(client.request(options, callback)).toBeUndefined();
   await vi.waitFor(() =>
-    expect(callback).toHaveBeenCalledWith(null, expect.objectContaining({ data: { id: "123" } })),
+    expect(callback).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ ok: true, data: { id: "123" } }),
+    ),
   );
   expect(fetcher.mock.calls[0][1]).toMatchObject({ method: "POST", body: '{"name":"demo"}' });
   const failed = vi.fn();

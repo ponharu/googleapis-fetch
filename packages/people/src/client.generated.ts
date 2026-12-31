@@ -2,9 +2,9 @@
 import { defineService, type ResourceConstructor, type APIRequestContext, type ServiceConstructor, type Configured, type ServiceSettings, type OptionParams, type ClientOptions, type OptionsInput, type RequestOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export { ApiError, isApiError, withResponseStatus } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
-export type * as Common from "../../core/src/common.js";
 export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
-export { auth, OAuth2Client } from "../../auth/src/index.js";
+export type * as Common from "../../core/src/common.js";
+export { auth, AuthPlus, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
   "rootUrl": "https://people.googleapis.com/",
