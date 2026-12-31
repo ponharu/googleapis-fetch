@@ -165,9 +165,10 @@ type StrictCallback<T, V, O = undefined> = (
 
 interface OptionCalls<P, T, V> {
   (params: MethodParams<P>, callback: StrictCallback<T, V>): void;
-  <O extends RequestOptions | undefined = undefined>(
+  (params: MethodParams<P>): Promise<StrictResponse<T, V>>;
+  <O extends RequestOptions | undefined>(
     params: MethodParams<P>,
-    options?: O,
+    options: O,
   ): Promise<StrictResponse<T, V, O>>;
   <O extends RequestOptions>(
     params: MethodParams<P>,

@@ -280,7 +280,7 @@ export async function checkStatuses(options: { responseType?: "blob" }, alt: str
   if (parsedDelete.status === 200) {
     const _empty: undefined = parsedDelete.data;
   }
-  const custom = await events.get(params, { validateStatus: (status: number) => status === 999 });
+  const custom = await events.get(params, { validateStatus: (status) => status === 999 });
   if (custom.status === 999) {
     // @ts-expect-error A custom transport status has no guaranteed schema
     custom.data?.summary?.toUpperCase();
