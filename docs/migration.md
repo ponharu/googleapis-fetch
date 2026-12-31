@@ -103,8 +103,9 @@ For private data or uploads, pass an OAuth2 client authorized by the user with t
 [scopes required by the operation](https://developers.google.com/youtube/v3/guides/authentication).
 For `videos.insert` and `captions.insert`, supply metadata as `requestBody` and the file as
 `media: { mimeType, body }` for a single multipart request. For `thumbnails.set`, use
-`videoId` and `media` without a request body. The client does not manage resumable
-YouTube upload sessions. Use a separate resumable uploader for transfers that need recovery.
+`videoId` and `media` without a request body. For large videos, use the optional
+[resumable upload helper](helpers.md#youtube-video-uploads) to continue from an acknowledged
+offset after a connection loss.
 
 ### BigQuery
 

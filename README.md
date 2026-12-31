@@ -102,7 +102,8 @@ export function clients(accessToken: string) {
 | Tasks          | `v1`                                            | `googleapis-fetch/tasks`         | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
 | YouTube Data   | `v3`                                            | `googleapis-fetch/youtube`       | —                                                                   |
 
-See [YouTube](docs/migration.md#youtube) for public video metadata, authentication and upload limits.
+See [YouTube](docs/migration.md#youtube) for public video metadata and authentication.
+For large files, see [resumable video uploads](docs/helpers.md#youtube-video-uploads).
 See [BigQuery](docs/migration.md#bigquery) for a query example and how to read cell values.
 For [Admin SDK](docs/migration.md#admin-sdk), the version selects Directory, Reports or
 Data Transfer. The OAuth2 API provides user information and token metadata. Use

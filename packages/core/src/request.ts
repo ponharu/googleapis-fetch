@@ -115,7 +115,7 @@ function buildUrl(root: string, template: string, params: Record<string, unknown
   return url;
 }
 
-async function withSignal<T>(pending: Promise<T>, signal?: AbortSignal): Promise<T> {
+export async function withSignal<T>(pending: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return pending;
   let cancel: () => void;
   const aborted = new Promise<never>((_, reject) => {
