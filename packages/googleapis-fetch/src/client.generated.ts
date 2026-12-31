@@ -34,6 +34,7 @@ export { people_v1 };
 export { sheets_v4 };
 export { slides_v1 };
 export { tasks_v1 };
+export { withResponseStatus } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
 export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";

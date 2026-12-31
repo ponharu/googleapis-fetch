@@ -13,8 +13,12 @@ import type {
   drive_v3,
   MethodOptions as DriveOptions,
 } from "@googleapis/drive";
-import { google, type StrictClient } from "googleapis";
-import { drive, type StrictClient as StrictDrive } from "@googleapis/drive";
+import { google, withResponseStatus, type StrictClient } from "googleapis";
+import {
+  drive,
+  withResponseStatus as driveWithStatus,
+  type StrictClient as StrictDrive,
+} from "@googleapis/drive";
 
 export async function checkStrictClients(options: { responseType?: "text" }) {
   const calendar = google.calendar("v3");
@@ -234,4 +238,91 @@ export function checkCredentials(
     // @ts-expect-error Authorized users need a refresh token
     credentials: { type: "authorized_user", client_id: "id", client_secret: "secret" },
   };
+}
+
+export async function checkStatuses(options: { responseType?: "blob" }, alt: string) {
+  const client = google.calendar({ version: "v3", validateStatus: () => true });
+  const events = withResponseStatus(client, "enums").events;
+  const params = { calendarId: "primary", eventId: "event" };
+  // @ts-expect-error A status-aware client still checks required parameters
+  await events.get({ calendarId: "primary" });
+  // @ts-expect-error Enum checks also apply in the status-aware view
+  await events.list({ calendarId: "primary", orderBy: "invalid" });
+  const result = await events.get(params);
+  // @ts-expect-error A client default can admit an error response
+  result.data?.summary?.toUpperCase();
+  if (result.status === 304) {
+    const _empty: "" = result.data;
+    // @ts-expect-error A conditional read has no event
+    result.data.summary?.toUpperCase();
+  }
+  if (result.status === 200) {
+    // @ts-expect-error Even a successful response may be empty
+    result.data.summary?.toUpperCase();
+    result.data?.summary?.toUpperCase();
+  }
+  if (result.status === 204 || result.status === 205) {
+    const _empty: undefined = result.data;
+  }
+  const deleted = await events.delete(params);
+  if (deleted.status === 200) {
+    const _empty: undefined = deleted.data;
+  }
+  events.get(params, { validateStatus: (status) => status === 404 || status === 200 }, (_, res) => {
+    if (res?.status === 404) {
+      // @ts-expect-error The validator makes no guarantees about the error body
+      res.data?.summary?.toUpperCase();
+    }
+    if (res?.status === 200) res.data?.summary?.toUpperCase();
+  });
+  events.get(params, (_, res) => {
+    if (res?.status === 304) {
+      const _empty: "" = res.data;
+    }
+  });
+  const files = drive("v3");
+  const api = driveWithStatus(files);
+  const media = { fileId: "item", alt: "media" } as const;
+  // @ts-expect-error Status is a response view, not a parameter-checking mode
+  driveWithStatus(files, "status");
+  const list = await api.files.list();
+  if (list.status === 200) list.data?.files?.map((file) => file.id);
+  api.files.list((_, res) => {
+    if (res?.status === 200) res.data?.files?.map((file) => file.id);
+    // @ts-expect-error Global options could admit a non-success response
+    res?.data?.files?.slice();
+  });
+  const metadataOnly: BodyResponseCallback<drive_v3.Schema$File> = (_, res) => res?.data.id?.trim();
+  // @ts-expect-error A metadata-only callback cannot handle a conditional read
+  api.files.get({ fileId: "item" }, metadataOnly);
+  const json = await api.files.get(media, { responseType: "json" });
+  if (json.status === 200) {
+    // @ts-expect-error Parsing a download as JSON does not establish its schema
+    json.data?.id?.toUpperCase();
+  }
+  const download = await api.files.get(media, options);
+  if (download.status === 200) {
+    // @ts-expect-error The optional Blob representation can be omitted
+    download.data.size.toFixed();
+  }
+  const ambiguous = await api.files.get({ fileId: "item", alt });
+  if (ambiguous.status === 200) {
+    // @ts-expect-error A successful download may contain arbitrary media
+    ambiguous.data?.id?.toUpperCase();
+  }
+  const bytes = await api.files.get(media, { responseType: "arraybuffer" });
+  bytes.data.byteLength.toFixed();
+  api.files.get(media, { responseType: "stream" }, (_, res) => {
+    if (res?.status === 304) {
+      const _empty: null = res.data;
+    }
+    res?.data?.getReader();
+  });
+  const blob = await api.files.get(media, { responseType: "blob" });
+  blob.data.size.toFixed();
+  const text = await api.files.get(media, { responseType: "text", validateStatus: () => true });
+  if (text.status === 204) {
+    const _empty: "" = text.data;
+  }
+  text.data.toUpperCase();
 }
