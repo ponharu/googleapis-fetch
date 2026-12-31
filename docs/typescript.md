@@ -23,6 +23,18 @@ const callback: Common.BodyResponseCallback<ReadableStream<Uint8Array> | null> =
 };
 ```
 
+To reuse generated parameters, pass their type to the options interface. Without
+a type argument, `params` remains an optional dictionary with `unknown` values.
+
+```ts
+import type { calendar_v3, GlobalOptions, MethodOptions } from "googleapis-fetch";
+
+const params: calendar_v3.Params$Resource$Events$List = { calendarId: "primary", maxResults: 5 };
+const defaults: GlobalOptions<typeof params> = { params };
+const service: calendar_v3.Options<typeof params> = { version: "v3", params };
+const request: MethodOptions<typeof params> = { params };
+```
+
 ## Select the response type
 
 A service factory or constructor can set a default `responseType` for promises and
