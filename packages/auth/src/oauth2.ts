@@ -54,6 +54,8 @@ export interface GetTokenOptions {
   client_id?: string;
 }
 
+type RefreshHandler = () => Promise<{ access_token: string; expiry_date: number }>;
+
 type RevokeCallback = (err: Error | null, res?: Response) => void;
 
 type TokenCallback<T> = (err: Error | null, token?: T | null, res?: Response | null) => void;
@@ -79,6 +81,8 @@ export const tokenEndpoint = "https://oauth2.googleapis.com/token";
 
 export class OAuth2Client {
   quotaProjectId?: string;
+  private handler?: RefreshHandler;
+  private handlerCalls = { started: 0, applied: 0 };
   private verifier?: GoogleTokenVerifier;
   private current: Credentials = {};
   private snapshot: Credentials = {};
@@ -101,6 +105,15 @@ export class OAuth2Client {
       throw new RangeError("eagerRefreshThresholdMillis must be a finite non-negative number");
   }
 
+  get refreshHandler(): RefreshHandler | undefined {
+    return this.handler;
+  }
+
+  set refreshHandler(handler: RefreshHandler | undefined) {
+    if (this.handler !== handler) this.handlerCalls = { started: 0, applied: 0 };
+    this.handler = handler;
+  }
+
   get credentials(): Credentials {
     return this.current;
   }
@@ -111,6 +124,7 @@ export class OAuth2Client {
 
   setCredentials(credentials: Credentials) {
     this.retryable = new WeakMap();
+    this.handlerCalls = { started: 0, applied: 0 };
     this.current = credentials;
     this.snapshot = { ...credentials };
     this.pending = undefined;
@@ -223,9 +237,36 @@ export class OAuth2Client {
     if (access_token && (expiry_date == null || expiry_date > Date.now() + this.refreshThreshold)) {
       return { token: access_token };
     }
+    if (!this.credentials.refresh_token && this.refreshHandler && this.supportsRefreshHandler())
+      return this.runRefreshHandler(this.refreshHandler);
     const { credentials, res } = await this.refreshAccessToken();
     if (!credentials.access_token) throw new Error("Missing access token");
     return { token: credentials.access_token, res };
+  }
+
+  protected supportsRefreshHandler() {
+    return true;
+  }
+
+  private async runRefreshHandler(handler: RefreshHandler) {
+    this.syncCredentials();
+    const calls = this.handlerCalls;
+    const id = ++calls.started;
+    const result = await withDeadline(this.timeout, () => handler.call(this));
+    const { access_token, expiry_date } = result ?? {};
+    if (typeof access_token !== "string" || !/^[!-~]+$/.test(access_token))
+      throw new Error("No valid access token returned by refreshHandler");
+    if (!Number.isFinite(expiry_date) || expiry_date <= Date.now())
+      throw new Error("Invalid expiry_date returned by refreshHandler");
+    this.syncCredentials();
+    if (this.handlerCalls !== calls) throw new Error("Credentials changed during token refresh");
+    // Concurrent callers each get their own token. A slower, older call cannot roll back the cache.
+    if (id > calls.applied) {
+      calls.applied = id;
+      this.current = { access_token, expiry_date };
+      this.snapshot = { ...this.current };
+    }
+    return { token: access_token };
   }
 
   refreshAccessToken(callback: TokenCallback<Credentials>): void;

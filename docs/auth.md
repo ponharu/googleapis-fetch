@@ -61,7 +61,7 @@ const drive = google.drive({ version: "v3", auth: client });
 Persist the refresh token securely. Google may omit it on subsequent exchanges. On a later
 request, restore the user's credentials with `client.setCredentials({ refresh_token })`.
 The client refreshes tokens within five minutes of expiry by default and shares concurrent
-refreshes. Set `eagerRefreshThresholdMillis` in the object form of the constructor to change
+refresh-token exchanges. Set `eagerRefreshThresholdMillis` in the object form of the constructor to change
 the interval. Use a finite, non-negative number of milliseconds. Zero defers refresh
 until expiry. An access token without `expiry_date` (Unix milliseconds) is used as supplied.
 If a bodyless GET or HEAD using that token fails with 401 or 403 and a refresh token is available,
@@ -72,6 +72,35 @@ Token requests have their own 30-second deadline, including reading the response
 Set `tokenTimeoutMillis` on an OAuth2 or JWT client, or under `GoogleAuth.clientOptions`,
 to change it. Cancelling one API request stops that caller waiting for a shared refresh.
 If the exchange times out, callers receive a `TimeoutError` and a later request can try again.
+
+## Use short-lived access tokens
+
+If your application obtains tokens from a separate provider, assign a handler to an
+OAuth2 client without a refresh token. Return a nonempty access token and a future
+expiry time in Unix milliseconds.
+
+```ts
+declare const provider: { getToken(): Promise<{ token: string; expiresAt: Date }> };
+
+const client = new google.auth.OAuth2();
+client.refreshHandler = async () => {
+  const { token, expiresAt } = await provider.getToken();
+  return { access_token: token, expiry_date: expiresAt.getTime() };
+};
+```
+
+The client reuses the token until it reaches the eager refresh interval. Like the Google
+client, it calls the handler separately for concurrent reads that need a token. The
+application owns persistence and any coordination between calls. Handler results
+do not emit a `tokens` event. Replacing credentials or the handler invalidates pending
+results. Cancelling an API request stops that caller waiting, but the handler can
+still populate the cache. Results after `tokenTimeoutMillis` are discarded.
+
+When both sources are configured, a refresh token takes precedence for both
+`getAccessToken()` and `getRequestHeaders()`. Google's client prefers the handler
+for headers, which can replace the stored refresh token. This package preserves
+the grant. Explicit `refreshAccessToken()` still requires a refresh token on OAuth2
+clients. A handler alone does not enable automatic retries after a 401 or 403.
 
 ## Inspect and revoke tokens
 
