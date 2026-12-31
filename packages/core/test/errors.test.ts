@@ -590,3 +590,61 @@ it("rejects a buffered download interrupted after its first chunk", async () => 
   expect(cancel).toHaveBeenCalledExactlyOnceWith(reason);
   expect(fetch).toHaveBeenCalledOnce();
 });
+
+it.each([true, false])(
+  "preserves the failure when a retry cannot fit after authentication (Retry-After: %s)",
+  async (serverDelay) => {
+    vi.useFakeTimers();
+    const headers = new Headers({ "x-request-id": "sample" });
+    if (serverDelay) headers.set("retry-after", "1");
+    const fetch = vi.fn(async () =>
+      Response.json({ error: { message: "quota" } }, { status: 429, headers }),
+    );
+    const auth = {
+      getRequestHeaders: async () => {
+        vi.advanceTimersByTime(500);
+        return new Headers();
+      },
+    };
+    const call = service({
+      fetch,
+      auth,
+      timeout: 1500,
+      retryConfig: { retryDelay: serverDelay ? 1 : 1000 },
+    }).get();
+    const failure = await call.catch((error: unknown) => error);
+    expect(failure).toMatchObject({
+      status: 429,
+      message: "quota",
+      response: { data: { error: { message: "quota" } } },
+    });
+    expect(isApiError(failure) && failure.response.headers.get("x-request-id")).toBe("sample");
+    expect(fetch).toHaveBeenCalledOnce();
+  },
+);
+
+it.each([0, 2000])("allows a retry within the budget (timeout: %i)", async (timeout) => {
+  vi.useFakeTimers();
+  const fetch = vi
+    .fn(async () => Response.json({ ok: true }))
+    .mockResolvedValueOnce(new Response(null, { status: 503, headers: { "retry-after": "1" } }));
+  const call = service({ fetch, timeout }).get();
+  await vi.advanceTimersByTimeAsync(1000);
+  await expect(call).resolves.toMatchObject({ data: { ok: true } });
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  ["invalid_grant", "invalid_grant"],
+  ["", "fallback"],
+])("handles string error identifiers (%s)", async (error, message) => {
+  const data = { error, error_description: "Example description", message: "fallback" };
+  const fetch = vi.fn(async () => Response.json(data, { status: 400 }));
+  await expect(service({ fetch }).create()).rejects.toMatchObject({
+    message,
+    status: 400,
+    code: 400,
+    response: { data },
+  });
+  expect(fetch).toHaveBeenCalledOnce();
+});

@@ -21,6 +21,7 @@ Each row starts with a fresh client. Numbers show HTTP responses in order. After
 | GET    | 408          | 408 → 200 → success           | 408 → 200 → success           |
 | GET    | 429          | 429 → 200 → success           | 429 → 200 → success           |
 | GET    | 501          | 501 → 200 → success           | 501 → error                   |
+| GET    | 400          | 400 → error                   | 400 → error                   |
 | GET    | 404          | 404 → error                   | 404 → error                   |
 | GET    | 200          | 200 → data: `""`              | 200 → data: `undefined`       |
 | GET    | 304          | 304 → data: `""`              | 304 → data: `""`              |
