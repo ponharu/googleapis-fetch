@@ -15,6 +15,7 @@ const server = createServer(async (req, res) => {
   captures.push({
     method: req.method,
     path: url.pathname,
+    part: url.searchParams.getAll("part"),
     alt: url.searchParams.get("alt"),
     mode: url.searchParams.get("uploadType"),
     mime: req.headers["content-type"],
@@ -34,7 +35,7 @@ try {
   const reference = await exercise(official);
   const actual = await exercise(candidate);
   assert.deepEqual(actual, reference);
-  console.log("Drive transfers and BigQuery multipart uploads match the reference client.");
+  console.log("Drive, BigQuery and YouTube transfers match the reference client.");
 } finally {
   server.close();
   server.closeAllConnections();
@@ -76,21 +77,59 @@ async function exercise(client) {
       requestBody: job,
       media: { mimeType: "application/octet-stream", body: Readable.from([bytes]) },
     });
-  assert.equal(captures.length, 4);
-  const [simple, multipart, read, upload] = captures.splice(0);
+  const youtube = client.youtube({
+    version: "v3",
+    rootUrl: "http://127.0.0.1:" + server.address().port + "/",
+  });
+  const video = { snippet: { title: "Example" }, status: { privacyStatus: "private" } };
+  const caption = { snippet: { videoId: "sample", language: "en", name: "Example" } };
+  await youtube.videos.insert({
+    part: ["snippet", "status"],
+    requestBody: video,
+    media: { mimeType: "video/mp4", body: Readable.from([bytes]) },
+  });
+  await youtube.captions.insert({
+    part: ["snippet"],
+    requestBody: caption,
+    media: { mimeType: "application/octet-stream", body: Readable.from([bytes]) },
+  });
+  await youtube.thumbnails.set({
+    videoId: "sample",
+    media: { mimeType: "image/jpeg", body: Readable.from([bytes]) },
+  });
+  const subtitles = await youtube.captions.download(
+    { id: "sample", alt: "media" },
+    { responseType: "arraybuffer" },
+  );
+  assert.deepEqual(Buffer.from(subtitles.data), bytes);
+  assert.equal(captures.length, 8);
+  const [simple, multipart, read, upload, videos, captions, thumbnail, subtitlesRead] =
+    captures.splice(0);
+  assert.equal(thumbnail.path, "/upload/youtube/v3/thumbnails/set");
+  assert.equal(thumbnail.mode, "media");
+  assert.deepEqual(thumbnail.data, bytes);
+  assert.equal(subtitlesRead.alt, "media");
+  assert.deepEqual(videos.part, ["snippet", "status"]);
+  assert.deepEqual(captions.part, ["snippet"]);
+  assert.equal(videos.path, "/upload/youtube/v3/videos");
+  assert.equal(captions.path, "/upload/youtube/v3/captions");
   assert.equal(read.alt, "media");
   assert.equal(simple.mode, "media");
   assert.deepEqual(simple.data, bytes);
   assert.equal(upload.path, "/upload/bigquery/v2/projects/example.org%3Asample/jobs");
   return {
+    thumbnail,
+    subtitlesRead,
     simple,
     multipart: checkMultipart(multipart, { name: "binary.dat" }),
     read,
     upload: checkMultipart(upload, job),
+    videos: checkMultipart(videos, video, "video/mp4"),
+    captions: checkMultipart(captions, caption),
   };
 }
 
-function checkMultipart(multipart, metadata) {
+function checkMultipart(multipart, metadata, mimeType = "application/octet-stream") {
   assert.equal(multipart.mode, "multipart");
   assert.match(multipart.mime, /^multipart\/related;/i);
   const boundary = /boundary="?([^";\s]+)/i.exec(multipart.mime)[1];
@@ -109,7 +148,7 @@ function checkMultipart(multipart, metadata) {
   });
   assert.equal(meta.type, "application/json");
   assert.deepEqual(JSON.parse(meta.payload), metadata);
-  assert.equal(media.type, "application/octet-stream");
+  assert.equal(media.type, mimeType);
   assert.deepEqual(Buffer.from(media.payload, "latin1"), bytes);
   return {
     method: multipart.method,

@@ -7,7 +7,7 @@ A lightweight, zero-dependency drop-in replacement for googleapis, built on Fetc
 Use the same Google API calls in Cloudflare Workers, Node.js, Bun and Deno.
 Full compatibility is a work in progress. Check [what changes](docs/compatibility.md#differences-to-check-before-switching) before migrating.
 
-[Quick start](#read-a-calendar) · [16 services](#choose-a-client) · [Migration](docs/migration.md) · [Examples](examples/README.md) · [Benchmarks](docs/benchmarks.md)
+[Quick start](#read-a-calendar) · [17 services](#choose-a-client) · [Migration](docs/migration.md) · [Examples](examples/README.md) · [Benchmarks](docs/benchmarks.md)
 
 ## Switch from googleapis
 
@@ -62,7 +62,7 @@ and service accounts.
 
 ## Choose a client
 
-- **Keep existing calls** — Use `google` from `googleapis-fetch` to access all 16 services
+- **Keep existing calls** — Use `google` from `googleapis-fetch` to access all 17 services
   and share defaults through `google.options()`.
 - **Bundle selected services** — Import a factory from `googleapis-fetch/<service>`.
   Pass options to the factory directly. These clients do not inherit `google.options()`.
@@ -100,7 +100,9 @@ export function clients(accessToken: string) {
 | Sheets         | `v4`                                            | `googleapis-fetch/sheets`        | [`@ponharu/googleapis-fetch-sheets`](packages/sheets/README.md)     |
 | Slides         | `v1`                                            | `googleapis-fetch/slides`        | [`@ponharu/googleapis-fetch-slides`](packages/slides/README.md)     |
 | Tasks          | `v1`                                            | `googleapis-fetch/tasks`         | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
+| YouTube Data   | `v3`                                            | `googleapis-fetch/youtube`       | —                                                                   |
 
+See [YouTube](docs/migration.md#youtube) for public video metadata, authentication and upload limits.
 See [BigQuery](docs/migration.md#bigquery) for a query example and how to read cell values.
 For [Admin SDK](docs/migration.md#admin-sdk), the version selects Directory, Reports or
 Data Transfer. The OAuth2 API provides user information and token metadata. Use

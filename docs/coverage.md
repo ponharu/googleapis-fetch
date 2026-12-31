@@ -26,3 +26,4 @@ are outside this release.
 | [sheets v4](https://sheets.googleapis.com/$discovery/rest?version=v4) | 20261216 | 276 | 17 / 17 |
 | [slides v1](https://slides.googleapis.com/$discovery/rest?version=v1) | 20261217 | 155 | 5 / 5 |
 | [tasks v1](https://tasks.googleapis.com/$discovery/rest?version=v1) | 20261220 | 9 | 14 / 14 |
+| [youtube v3](https://youtube.googleapis.com/$discovery/rest?version=v3) | 20261222 | 209 | 83 / 83 |

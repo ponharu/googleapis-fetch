@@ -42,7 +42,7 @@ Use the [package list](../README.md#choose-a-client) to match your service and v
 
 - For Drive, import `drive` from `@ponharu/googleapis-fetch-drive` and keep calling
   `drive({ version: "v3", auth }).files.list()`.
-- For Admin, BigQuery, Classroom, Drive Activity and OAuth2, install `googleapis-fetch`. Use `google` or
+- For Admin, BigQuery, Classroom, Drive Activity, OAuth2 and YouTube, install `googleapis-fetch`. Use `google` or
   import a single factory from a subpath such as `googleapis-fetch/classroom`.
 
 ## 2. Update imports in the files you want to migrate
@@ -60,7 +60,7 @@ import { google } from "googleapis";
 import { google as fetchGoogle } from "googleapis-fetch";
 
 const calendar = fetchGoogle.calendar("v3");
-const youtube = google.youtube("v3");
+const storage = google.storage("v1");
 ```
 
 The two clients have separate defaults. Calling `google.options({ auth })` configures only the
@@ -68,7 +68,7 @@ Google client in this example. Pass `auth` to `fetchGoogle.calendar({ version: "
 or configure `fetchGoogle.options({ auth })` separately.
 
 When moving a handler to Cloudflare Workers, keep Node-only dependencies out of the Worker's
-import graph. You can leave the YouTube code in a separate Node.js entry point.
+import graph. You can leave the Cloud Storage code in a separate Node.js entry point.
 
 ### Reading Sheets values
 
@@ -83,6 +83,28 @@ const { data } = await fetchGoogle.sheets("v4").spreadsheets.values.get({
 const cell = data.values?.[0]?.[0];
 const text = typeof cell === "string" ? cell.trim() : undefined;
 ```
+
+### YouTube
+
+Use `google.youtube("v3")` or import the factory directly. An API key is enough to read
+public video metadata. Pass arrays for repeated parameters such as `part` and `id`.
+
+```ts
+import { youtube } from "googleapis-fetch/youtube";
+
+export async function publicVideos(apiKey: string, ids: string[]) {
+  const api = youtube({ version: "v3", auth: apiKey });
+  const { data } = await api.videos.list({ part: ["snippet", "statistics"], id: ids });
+  return data.items ?? [];
+}
+```
+
+For private data or uploads, pass an OAuth2 client authorized by the user with the
+[scopes required by the operation](https://developers.google.com/youtube/v3/guides/authentication).
+For `videos.insert` and `captions.insert`, supply metadata as `requestBody` and the file as
+`media: { mimeType, body }` for a single multipart request. For `thumbnails.set`, use
+`videoId` and `media` without a request body. The client does not manage resumable
+YouTube upload sessions. Use a separate resumable uploader for transfers that need recovery.
 
 ### BigQuery
 

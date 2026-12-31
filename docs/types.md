@@ -35,6 +35,7 @@ for consumer examples compiled against both clients.
 | sheets_v4             |    296 / 296 |     998 / 998 |   996 / 998 |   998 / 998 |          55 / 55 |   55 / 55 |   55 / 55 |
 | slides_v1             |    164 / 164 |     533 / 533 |   533 / 533 |   533 / 533 |          12 / 12 |   12 / 12 |   12 / 12 |
 | tasks_v1              |      25 / 25 |       38 / 38 |     37 / 38 |     36 / 38 |          41 / 41 |   41 / 41 |   38 / 41 |
+| youtube_v3            |    329 / 329 |   1040 / 1040 | 1039 / 1040 | 1037 / 1040 |        359 / 360 | 351 / 359 | 350 / 359 |
 
 ## Runtime exports
 
@@ -64,6 +65,7 @@ directly and checks that nested resources share the service context.
 | sheets_v4             | 291 / 294 |          5 / 5 |                 4 / 4 |
 | slides_v1             | 161 / 161 |          3 / 3 |                 2 / 2 |
 | tasks_v1              |   22 / 24 |          3 / 3 |                 2 / 2 |
+| youtube_v3            | 293 / 293 |        36 / 36 |               35 / 35 |
 
 Additional Fetch values from Discovery: `chat_v1.Resource$Spaces$Streammessages`, `chat_v1.Resource$Spaces$Threads`.
 
@@ -1477,4 +1479,53 @@ tasks_v1.Schema$Tasks.items [Fetch to Google fails]    ?: Schema$Task[] -> ?: Sc
 tasks_v1.Params$Resource$Tasks$Insert.requestBody [Fetch to Google fails]    ?: Schema$Task -> ?: Schema$Task
 tasks_v1.Params$Resource$Tasks$Patch.requestBody [Fetch to Google fails]    ?: Schema$Task -> ?: Schema$Task
 tasks_v1.Params$Resource$Tasks$Update.requestBody [Fetch to Google fails]    ?: Schema$Task -> ?: Schema$Task
+youtube_v3.Schema$Channel.contentDetails [Fetch to Google fails]    ?: Schema$ChannelContentDetails -> ?: Schema$ChannelContentDetails
+youtube_v3.Schema$ChannelContentDetails.relatedPlaylists [Fetch to Google fails]    ?: {
+    favorites?: string;
+    likes?: string;
+    uploads?: string;
+    watchHistory?: string;
+    watchLater?: string;
+} | null -> ?: {
+    "favorites"?: string | null;
+    "likes"?: string | null;
+    "uploads"?: string | null;
+    "watchHistory"?: string | null;
+    "watchLater"?: string | null;
+} | null
+youtube_v3.Schema$ChannelListResponse.items [Fetch to Google fails]    ?: Schema$Channel[] -> ?: Schema$Channel[]
+youtube_v3.Params$Resource$Captions$Insert.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+youtube_v3.Params$Resource$Captions$Update.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+youtube_v3.Params$Resource$Channelbanners$Insert.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+youtube_v3.Params$Resource$Channels$Update.requestBody [Fetch to Google fails]    ?: Schema$Channel -> ?: Schema$Channel
+youtube_v3.Params$Resource$Playlistimages$Insert.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+youtube_v3.Params$Resource$Playlistimages$Update.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+youtube_v3.Params$Resource$Thumbnails$Set.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+youtube_v3.Params$Resource$Thumbnails$Set.requestBody    ?: {} -> absent
+youtube_v3.Params$Resource$Videos$Insert.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
+youtube_v3.Params$Resource$Watermarks$Set.media [Google to Fetch fails]    ?: {
+    mimeType?: string;
+    body?: any;
+} -> ?: MediaUpload
 ```

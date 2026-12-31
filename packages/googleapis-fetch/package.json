@@ -189,6 +189,16 @@
         "default": "./dist/tasks.cjs"
       }
     },
+    "./youtube": {
+      "import": {
+        "types": "./dist/types/googleapis-fetch/src/youtube.generated.d.ts",
+        "default": "./dist/youtube.js"
+      },
+      "require": {
+        "types": "./dist/types/googleapis-fetch/src/youtube.generated.d.cts",
+        "default": "./dist/youtube.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

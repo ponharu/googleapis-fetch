@@ -36,9 +36,16 @@ export default {
     await checkKeyRedirect();
     await checkMultipart();
     await checkBigQuery();
+    await checkYouTube();
     return new Response(await check());
   },
 };
+
+async function checkYouTube() {
+  const api = google.youtube({ version: "v3", auth: "synthetic" });
+  const { data } = await api.videos.list({ part: ["snippet"], id: ["sample"] });
+  if (data.items?.[0]?.snippet?.title !== "Example") throw Error("Unexpected YouTube result");
+}
 
 async function checkBigQuery() {
   const api = google.bigquery({

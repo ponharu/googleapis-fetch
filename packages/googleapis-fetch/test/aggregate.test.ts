@@ -215,6 +215,7 @@ test("reports only generated versions and returns independent objects and arrays
     sheets: ["v4"],
     slides: ["v1"],
     tasks: ["v1"],
+    youtube: ["v3"],
   });
   supported.drive.push("v2");
   supported.other = ["v1"];
