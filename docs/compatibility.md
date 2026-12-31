@@ -12,6 +12,12 @@ Run `node scripts/transfers.mjs` after building to check Drive uploads and downl
 
 The [type comparison](types.md) checks namespace exports, schema fields and operation parameters against the pinned Google client. It separates name coverage, matching annotations and TypeScript assignability. Run `node scripts/compare-types.mjs` after building to check the table and listed differences.
 
+## Resource constructors
+
+The [runtime comparison](types.md#runtime-exports) separates type-only names from JavaScript exports for each version. CI checks this table with the type comparison command above. To reuse a service context, pass `client.context` to a resource constructor such as `new calendar_v3.Resource$Events(client.context)`. Nested resources share that context.
+
+Treat `context._options` as read-only. For clients created through `google`, it returns the effective options at access time, including current global defaults. Change defaults with `google.options()`. Fetch omits the SDK's internal `context.google` reference and keeps context non-enumerable to avoid copying credentials when spreading or serializing the client. Do not log context directly. Methods are bound to each instance. Overriding methods on a subclass prototype or patching a resource prototype does not replace these instance methods. Constructor names can differ.
+
 ## Source coverage
 
 Run `bun run test:coverage` for statements, branches, functions and lines in package source. The V8 report includes the shared runtime, authentication and optional helpers. It excludes generated clients, whose route coverage is tracked separately. Open `coverage/index.html` for the per-file report. CI checks minimum coverage of 90% for statements, lines and functions and 80% for branches. These numbers describe unit tests, excluding the separate HTTP comparison scripts.
@@ -50,7 +56,7 @@ See the [failure comparison](failures.md) for observed retries, OAuth recovery a
 
 The [migration examples](../fixtures/migration.ts) compile against both clients and packed installations with only import paths changed. Run `node scripts/compare-auth.mjs` after building to compare six authenticated reads against the pinned client on loopback. The runtime tests also exercise cancellation and delayed responses during a shared refresh.
 
-After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the [same consumer](../fixtures/consumer.ts) against both sets of clients and executes each against a loopback HTTP server. It compares the HTTP method, decoded path, query pairs, JSON body, bearer credentials, response data including unknown fields, status and a response header. One missing Calendar event exercises the error response.
+After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the [same consumer](../fixtures/consumer.ts) against both sets of clients and executes each against a loopback HTTP server. It compares the HTTP method, decoded path, query pairs, JSON body, bearer credentials, response data including unknown fields, status and a response header. Calendar also checks a resource constructed from the client context, global and service defaults, per-call overrides, a callback with options, a missing event through both promises and callbacks, and rejection before transport with empty OAuth credentials. Error messages and classes can differ.
 
 | Client         | Compared operations                                                            |
 | -------------- | ------------------------------------------------------------------------------ |

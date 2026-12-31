@@ -1,7 +1,7 @@
 import { Auth, classroom_v1, type Common, google } from "googleapis";
 import {
   calendar,
-  type calendar_v3,
+  calendar_v3,
   type BodyResponseCallback,
   type GlobalOptions,
   type MethodOptions,
@@ -138,4 +138,21 @@ export async function analyzeSentiment(auth: Auth.GoogleAuth, content: string) {
   const typed: NotAny<typeof data> = true;
   const score: number | undefined = data.documentSentiment?.score;
   return { typed, score };
+}
+
+export async function resourceOverloads() {
+  const client = calendar("v3");
+  const events: calendar_v3.Resource$Events = new calendar_v3.Resource$Events(client.context);
+  const params = { calendarId: "primary" };
+  const callback: BodyResponseCallback<calendar_v3.Schema$Events> = (error, response) => {
+    if (!error) response?.data.items?.[0]?.summary?.toUpperCase();
+  };
+  const withParams: void = events.list(params, callback);
+  const withOptions: void = events.list(params, { timeout: 1000 }, callback);
+  const callbackOnly: void = client.colors.get((error, response) => {
+    if (!error) response?.data.updated?.toUpperCase();
+  });
+  const colors = await client.colors.get();
+  const typed: NotAny<typeof colors.data> = true;
+  return { typed, withParams, withOptions, callbackOnly, updated: colors.data.updated };
 }

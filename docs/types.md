@@ -12,7 +12,7 @@ This follows referenced types, but `any` can hide differences. Sheets and BigQue
 type. Inline object fields can differ in nullability. Additional names come from the
 [pinned Discovery snapshots](coverage.md).
 
-These checks exclude method overloads and class behavior. See [migration checks](compatibility.md)
+These field checks exclude method overloads and class behavior. See [migration checks](compatibility.md)
 for consumer examples compiled against both clients.
 
 | Namespace             | Export names | Schema fields |       Exact |      Mutual | Parameter fields |     Exact |    Mutual |
@@ -35,6 +35,39 @@ for consumer examples compiled against both clients.
 | sheets_v4             |    296 / 296 |     998 / 998 |   996 / 998 |   998 / 998 |          55 / 55 |   55 / 55 |   55 / 55 |
 | slides_v1             |    164 / 164 |     533 / 533 |   533 / 533 |   533 / 533 |          12 / 12 |   12 / 12 |   12 / 12 |
 | tasks_v1              |      25 / 25 |       38 / 38 |     37 / 38 |     36 / 38 |          41 / 41 |   41 / 41 |   38 / 41 |
+
+## Runtime exports
+
+Each pair shows googleapis 191.0.0 / Fetch. Type-only names include schemas, parameters
+and options. Runtime values include the service constructor and the resource constructors.
+The check compares declared values with actual exports and verifies every official value
+exists in Fetch. For both clients it checks factory instances, constructs each resource
+directly and checks that nested resources share the service context.
+
+| Namespace             | Type only | Runtime values | Resource constructors |
+| --------------------- | --------: | -------------: | --------------------: |
+| admin_datatransfer_v1 |   12 / 12 |          3 / 3 |                 2 / 2 |
+| admin_directory_v1    | 240 / 240 |        33 / 33 |               32 / 32 |
+| admin_reports_v1      |   34 / 34 |          6 / 6 |                 5 / 5 |
+| bigquery_v2           | 281 / 283 |          9 / 9 |                 8 / 8 |
+| calendar_v3           |   78 / 78 |          9 / 9 |                 8 / 8 |
+| chat_v1               | 251 / 272 |        17 / 19 |               16 / 18 |
+| classroom_v1          | 191 / 191 |        25 / 25 |               24 / 24 |
+| docs_v1               | 206 / 206 |          2 / 2 |                 1 / 1 |
+| drive_v3              | 119 / 119 |        15 / 15 |               14 / 14 |
+| driveactivity_v2      |   68 / 68 |          2 / 2 |                 1 / 1 |
+| forms_v1              |   75 / 75 |          4 / 4 |                 3 / 3 |
+| gmail_v1              | 136 / 136 |        17 / 17 |               16 / 16 |
+| meet_v2               |   61 / 61 |        10 / 10 |                 9 / 9 |
+| oauth2_v2             |     6 / 6 |          4 / 4 |                 3 / 3 |
+| people_v1             |   97 / 97 |          6 / 6 |                 5 / 5 |
+| sheets_v4             | 291 / 294 |          5 / 5 |                 4 / 4 |
+| slides_v1             | 161 / 161 |          3 / 3 |                 2 / 2 |
+| tasks_v1              |   22 / 24 |          3 / 3 |                 2 / 2 |
+
+Additional Fetch values from Discovery: `chat_v1.Resource$Spaces$Streammessages`, `chat_v1.Resource$Spaces$Threads`.
+
+See the [shared consumer checks](compatibility.md#shared-tests) for calls, overloads and limitations.
 
 ## Differences (googleapis to Fetch)
 

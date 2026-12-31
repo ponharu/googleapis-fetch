@@ -10,22 +10,64 @@ import type {
 export * from "./types.js";
 export { ApiError } from "./response.js";
 
+export interface APIRequestContext {
+  readonly _options: ClientOptions;
+}
+
+export type ResourceConstructor<T> = new (context: APIRequestContext) => T;
+
 export function createService<T>(
   config: ServiceConfig,
   options: ClientOptions | (() => ClientOptions) = {},
 ): T {
-  return resource(config, () => {
-    const settings = typeof options === "function" ? options() : options;
-    return { ...settings, rootUrl: settings.rootUrl ?? config.rootUrl };
-  }) as T;
+  const client = {};
+  defineService(config, {})(client, options);
+  return client as T;
 }
 
-function resource(config: ResourceConfig, defaults: () => ClientOptions) {
-  const { resources = {}, methods = {} } = config;
-  const client: Record<string, unknown> = {};
-  for (const name of Object.keys(resources)) {
-    client[name] = resource(resources[name], defaults);
+export function defineService(config: ServiceConfig, namespace: object) {
+  const initialize = defineResource(config, "Resource");
+  return (client: object, options: ClientOptions | (() => ClientOptions) = {}) => {
+    const context =
+      typeof options === "function"
+        ? {
+            get _options() {
+              return options();
+            },
+          }
+        : { _options: options };
+    initialize(client, context);
+  };
+
+  function defineResource(parent: ResourceConfig, prefix: string) {
+    const children: Record<string, ResourceConstructor<unknown>> = {};
+    for (const [key, child] of Object.entries(parent.resources ?? {})) {
+      const name = prefix + "$" + key[0].toUpperCase() + key.slice(1).toLowerCase();
+      const initializeChild = defineResource(child, name);
+      class Resource {
+        constructor(context: APIRequestContext) {
+          initializeChild(this, context);
+        }
+      }
+      children[key] = Resource;
+      Object.assign(namespace, { [name]: Resource });
+    }
+    return (target: object, context: APIRequestContext) => {
+      // Keep credentials out of serialized clients and resources.
+      Object.defineProperty(target, "context", { value: context });
+      const client = target as Record<string, unknown>;
+      for (const name of Object.keys(children)) client[name] = new children[name](context);
+      attachMethods(client, parent.methods ?? {}, context, config.rootUrl);
+    };
   }
+}
+
+function attachMethods(
+  client: Record<string, unknown>,
+  methods: NonNullable<ResourceConfig["methods"]>,
+  context: APIRequestContext,
+  rootUrl: string,
+) {
   for (const name of Object.keys(methods)) {
     const method = methods[name];
     type Callback = BodyResponseCallback<unknown>;
@@ -36,9 +78,10 @@ function resource(config: ResourceConfig, defaults: () => ClientOptions) {
     ) => {
       const done =
         typeof params === "function" ? params : typeof options === "function" ? options : callback;
+      const settings = context._options;
       const result = request(
         method,
-        defaults(),
+        { ...settings, rootUrl: settings.rootUrl ?? rootUrl },
         typeof params === "function" ? {} : params,
         typeof options === "function" ? undefined : options,
       );
@@ -49,5 +92,4 @@ function resource(config: ResourceConfig, defaults: () => ClientOptions) {
       );
     };
   }
-  return client;
 }

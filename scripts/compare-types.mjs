@@ -1,3 +1,6 @@
+import assert from "node:assert/strict";
+import * as googleapis from "googleapis";
+import * as candidate from "../packages/googleapis-fetch/dist/index.js";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { format } from "oxfmt";
@@ -12,6 +15,8 @@ const services = readdirSync("discovery/generated")
   .map((file) => {
     const { name, version } = JSON.parse(readFileSync("discovery/generated/" + file, "utf8"));
     return {
+      name,
+      version,
       namespace: name + "_" + version,
       reference: `node_modules/googleapis/build/src/apis/${name}/${version}.d.ts`,
     };
@@ -28,10 +33,19 @@ if (diagnostics.length)
 const checker = program.getTypeChecker();
 const printer = ts.createPrinter({ removeComments: true });
 const rows = [];
+const runtime = [];
+const additional = [];
 const differences = [];
-for (const { namespace, reference } of services) {
+for (const { name, version, namespace, reference } of services) {
   const official = declarations(reference, namespace);
   const local = declarations(aggregate, namespace);
+  const expected = inspect(googleapis, name, version, namespace, official);
+  const actual = inspect(candidate, name, version, namespace, local);
+  for (const key of expected) assert.ok(actual.has(key), `${namespace}.${key} missing`);
+  for (const key of actual) if (!expected.has(key)) additional.push(namespace + "." + key);
+  runtime.push(
+    `| ${namespace} | ${official.exports.size - expected.size} / ${local.exports.size - actual.size} | ${expected.size} / ${actual.size} | ${expected.size - 1} / ${actual.size - 1} |`,
+  );
   const counts = [];
   for (const category of ["exports", "schemas", "parameters"]) {
     const expected = official[category];
@@ -80,12 +94,33 @@ This follows referenced types, but \`any\` can hide differences. Sheets and BigQ
 type. Inline object fields can differ in nullability. Additional names come from the
 [pinned Discovery snapshots](coverage.md).
 
-These checks exclude method overloads and class behavior. See [migration checks](compatibility.md)
+These field checks exclude method overloads and class behavior. See [migration checks](compatibility.md)
 for consumer examples compiled against both clients.
 
 | Namespace | Export names | Schema fields | Exact | Mutual | Parameter fields | Exact | Mutual |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 ${rows.join("\n")}
+
+## Runtime exports
+
+Each pair shows googleapis ${version} / Fetch. Type-only names include schemas, parameters
+and options. Runtime values include the service constructor and the resource constructors.
+The check compares declared values with actual exports and verifies every official value
+exists in Fetch. For both clients it checks factory instances, constructs each resource
+directly and checks that nested resources share the service context.
+
+| Namespace | Type only | Runtime values | Resource constructors |
+| --- | ---: | ---: | ---: |
+${runtime.join("\n")}
+
+Additional Fetch values from Discovery: ${
+  additional
+    .sort()
+    .map((key) => "`" + key + "`")
+    .join(", ") || "none"
+}.
+
+See the [shared consumer checks](compatibility.md#shared-tests) for calls, overloads and limitations.
 
 ## Differences (googleapis to Fetch)
 
@@ -105,9 +140,11 @@ function declarations(file, namespace) {
   if (!symbol) throw Error(`Missing ${namespace} in ${file}`);
   const service = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
   const exports = new Map();
+  const values = new Set();
   const schemas = new Map();
   const parameters = new Map();
   for (const item of checker.getExportsOfModule(service)) {
+    if (item.flags & ts.SymbolFlags.Value) values.add(item.name);
     exports.set(item.name, { text: "present" });
     const fields = item.name.startsWith("Schema$")
       ? schemas
@@ -137,5 +174,33 @@ function declarations(file, namespace) {
       }
     }
   }
-  return { exports, schemas, parameters };
+  return { exports, schemas, parameters, values };
+}
+
+function inspect(sdk, name, version, namespace, declarations) {
+  const api = sdk[namespace];
+  const values = new Set(Object.keys(api));
+  assert.deepEqual(values, declarations.values, namespace);
+  const client = sdk.google[name]({ version, timeout: 1234 });
+  const service = name[0].toUpperCase() + name.slice(1);
+  assert.ok(client instanceof api[service], namespace);
+  assert.equal(client.context._options.timeout, 1234);
+  const visited = new Set([service]);
+  visit(client, "Resource");
+  assert.deepEqual(visited, values, namespace);
+  return values;
+
+  function visit(parent, prefix) {
+    for (const [key, value] of Object.entries(parent)) {
+      if (key === "context" || typeof value === "function") continue;
+      const resource = prefix + "$" + key[0].toUpperCase() + key.slice(1).toLowerCase();
+      const Constructor = api[resource];
+      assert.ok(value instanceof Constructor, namespace + "." + resource);
+      assert.equal(value.context, client.context);
+      const direct = new Constructor(client.context);
+      assert.equal(direct.context, client.context);
+      visited.add(resource);
+      visit(value, resource);
+    }
+  }
 }

@@ -1,5 +1,5 @@
 import { test, expect, vi } from "vitest";
-import { google, GoogleApis, auth, type calendar_v3 } from "../src/index.js";
+import { google, GoogleApis, auth, calendar_v3 } from "../src/index.js";
 import { admin, VERSIONS } from "../src/admin.generated.js";
 import { recordRequests } from "../../../test/record-requests.js";
 test("aggregate factories keep their own defaults and accept local overrides", async () => {
@@ -232,4 +232,21 @@ test("Admin versions use live defaults and local overrides", async () => {
   await reports.activities.list({ applicationName: "drive", userKey: "all" });
   await transfer.transfers.list({});
   expect(calls.map(({ url }) => url.searchParams.get("fields"))).toEqual(["id", "items", "id"]);
+});
+
+test("constructed resources share live defaults without serializing credentials", async () => {
+  const { fetch, calls } = recordRequests();
+  const api = new GoogleApis({ fetch, auth: "synthetic" });
+  const client = api.calendar("v3");
+  const events = new calendar_v3.Resource$Events(client.context);
+  expect(client.events).toBeInstanceOf(calendar_v3.Resource$Events);
+  expect(events.context).toBe(client.context);
+  expect(events.context._options.auth).toBe("synthetic");
+  for (const target of [client, client.events, events]) {
+    expect(JSON.stringify(target)).not.toContain("synthetic");
+    expect(Object.assign({}, target)).not.toHaveProperty("context");
+  }
+  api.options({ fetch, auth: "replacement" });
+  await events.list({ calendarId: "primary" });
+  expect(calls[0].url.searchParams.get("key")).toBe("replacement");
 });
