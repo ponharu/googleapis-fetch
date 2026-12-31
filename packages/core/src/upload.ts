@@ -1,10 +1,12 @@
-import type { MediaUpload } from "./types.js";
+import type { ClientOptions, MediaUpload } from "./types.js";
 
 export function upload(
   media: MediaUpload,
   metadata: unknown,
   url: URL,
   headers: Headers,
+  onUploadProgress: ClientOptions["onUploadProgress"],
+  signal?: AbortSignal,
 ): BodyInit {
   if (media.body == null) throw new TypeError("Missing media body");
   const metadataType =
@@ -41,43 +43,58 @@ export function upload(
   if (!(body instanceof ReadableStream)) {
     return new Blob([prefix, body, suffix]);
   }
+  const source = body;
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
-  let cancelled = false;
+  let bytesRead = 0;
   let finished = false;
+  let abort: () => void;
   const encoder = new TextEncoder();
   return new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(encoder.encode(prefix));
+      abort = () => {
+        controller.error(signal?.reason);
+        void cancel(signal?.reason).catch(() => {});
+      };
+      if (signal?.aborted) abort();
+      else signal?.addEventListener("abort", abort, { once: true });
     },
     async pull(controller) {
-      reader ??= body.getReader();
+      reader ??= source.getReader();
       try {
         const chunk = await reader.read();
-        if (cancelled) return;
+        if (finished) return;
         if (chunk.done) {
-          finished = true;
-          reader.releaseLock();
+          finish();
           controller.enqueue(encoder.encode(suffix));
           controller.close();
         } else {
+          if (onUploadProgress && chunk.value.byteLength) {
+            bytesRead += chunk.value.byteLength;
+            onUploadProgress({ bytesRead });
+          }
           controller.enqueue(chunk.value);
         }
       } catch (error) {
-        reader.releaseLock();
+        await cancel(error).catch(() => {});
         throw error;
       }
     },
-    async cancel(reason) {
-      if (finished) return;
-      cancelled = true;
-      if (!reader) return body.cancel(reason);
-      try {
-        await reader.cancel(reason);
-      } finally {
-        reader.releaseLock();
-      }
-    },
+    cancel,
   });
+
+  async function cancel(reason: unknown) {
+    if (finished) return;
+    const pending = reader ? reader.cancel(reason) : source.cancel(reason);
+    finish();
+    await pending;
+  }
+
+  function finish() {
+    finished = true;
+    signal?.removeEventListener("abort", abort);
+    reader?.releaseLock();
+  }
 }
 
 function normalizeBody(body: MediaUpload["body"]) {
@@ -86,29 +103,32 @@ function normalizeBody(body: MediaUpload["body"]) {
   const iterator = body[Symbol.asyncIterator]();
   const encoder = new TextEncoder();
   let pending = "";
-  return new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      const { value, done } = await iterator.next();
-      if (done) {
-        if (pending) controller.enqueue(encoder.encode(pending));
-        controller.close();
-      } else if (typeof value === "string") {
-        const text = pending + value;
-        pending = /[\uD800-\uDBFF]$/.test(text) ? text.slice(-1) : "";
-        controller.enqueue(encoder.encode(pending ? text.slice(0, -1) : text));
-      } else if (value instanceof Uint8Array) {
-        if (pending && value.byteLength) {
-          controller.enqueue(encoder.encode(pending));
-          pending = "";
+  return new ReadableStream<Uint8Array>(
+    {
+      async pull(controller) {
+        const { value, done } = await iterator.next();
+        if (done) {
+          if (pending) controller.enqueue(encoder.encode(pending));
+          controller.close();
+        } else if (typeof value === "string") {
+          const text = pending + value;
+          pending = /[\uD800-\uDBFF]$/.test(text) ? text.slice(-1) : "";
+          controller.enqueue(encoder.encode(pending ? text.slice(0, -1) : text));
+        } else if (value instanceof Uint8Array) {
+          if (pending && value.byteLength) {
+            controller.enqueue(encoder.encode(pending));
+            pending = "";
+          }
+          controller.enqueue(value);
+        } else {
+          await iterator.return?.();
+          throw new TypeError("Expected bytes or text from media stream");
         }
-        controller.enqueue(value);
-      } else {
+      },
+      async cancel() {
         await iterator.return?.();
-        throw new TypeError("Expected bytes or text from media stream");
-      }
+      },
     },
-    async cancel() {
-      await iterator.return?.();
-    },
-  });
+    { highWaterMark: 0 },
+  );
 }

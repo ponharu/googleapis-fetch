@@ -36,6 +36,8 @@ The [transport inventory](../test/transport-options.ts) checks option names and 
 
 Pass conditional headers such as `If-Match` in the first argument's `headers` object or in the second argument. Parameter headers take precedence over option headers. Credentials from an authentication client are applied last.
 
+Set `onUploadProgress` globally, on a service or on a request. The most specific callback receives `{ bytesRead }` as a multipart upload reads a Web stream or async iterable (including Node readable streams). The count starts at zero for each request and increases by the size of each nonempty media chunk in bytes, using UTF-8 for text. It excludes metadata and MIME boundaries and does not measure server acknowledgement. Simple uploads and buffered multipart bodies (strings, byte arrays and Blobs) produce no events. Throwing from the callback stops the stream.
+
 Uploads use `media.mimeType` first, then a typed Blob's content type, then `requestBody.mimeType`. With none of these, strings use `text/plain` and other bodies use `application/octet-stream`. Specify `media.mimeType` when converting a file to a different format.
 
 For conditional reads, pass `If-None-Match` and check `response.status` before using `response.data`. A 304 response resolves with the server headers and an empty string in default or JSON mode. Reuse your cached data in this case. The SDK does not cache resources for you.
