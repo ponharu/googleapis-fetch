@@ -176,3 +176,20 @@ it("preserves API key authentication when creating a scoped client", async () =>
   expect((await scoped.getRequestHeaders()).get("x-goog-api-key")).toBe("sample");
   await expect(scoped.getAccessToken()).rejects.toThrow("API keys");
 });
+
+it("does not attempt a token refresh for API key headers", async () => {
+  const client = new AuthPlus().fromAPIKey("sample");
+  const headers = await client.getRequestHeaders();
+  expect(
+    await client.getRequestHeadersForRetry(new URL("https://example.org"), headers),
+  ).toBeUndefined();
+});
+
+it("prefers scopes configured on the provider when importing a service account", () => {
+  const auth = new AuthPlus({ scopes: ["provider"] });
+  const jwt = auth.fromJSON(
+    { type: "service_account", client_email: "app@example.org", private_key: "synthetic" },
+    { scopes: ["method"] },
+  );
+  expect(jwt.scopes).toEqual(["provider"]);
+});

@@ -20,6 +20,13 @@ for (const status of [503, 401, 403]) {
 for (const status of [408, 429, 501, 400, 404, 200, 304]) await compare("GET", status);
 await compare("DELETE", 204);
 
+for (const sdk of [official, candidate]) {
+  await checkPolicy(sdk, [418, 200], { statusCodesToRetry: [[418, 420]] });
+  await checkPolicy(sdk, [503], { statusCodesToRetry: [] });
+  await checkPolicy(sdk, [0], { noResponseRetries: 0 });
+  await checkPolicy(sdk, [503, 0], { noResponseRetries: 1 });
+}
+
 console.log(rows.map((row) => "| " + row.join(" | ") + " |").join("\n"));
 const guide = readFileSync(new URL("../docs/failures.md", import.meta.url), "utf8");
 assert.ok(guide.includes("`googleapis` " + manifest.version), "Update the comparison version");
@@ -98,4 +105,33 @@ function credentials(google, tokenUrl) {
       : new google.auth.OAuth2({ clientId: "example", fetch: (_, init) => fetch(tokenUrl, init) });
   auth.setCredentials({ access_token: "initial", refresh_token: "synthetic" });
   return auth;
+}
+
+async function checkPolicy(sdk, sequence, policy) {
+  // Zero represents a connection closed before any headers arrive.
+  let attempts = 0;
+  const server = createServer((req, res) => {
+    req.resume();
+    const status = sequence[attempts++] ?? 400;
+    if (status === 0) return req.socket.destroy();
+    res.writeHead(status, { "content-type": "application/json", connection: "close" });
+    res.end("{}");
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const rootUrl = "http://127.0.0.1:" + server.address().port + "/";
+    const { events } = sdk.calendar({ version: "v3", rootUrl });
+    const result = await events
+      .list({ calendarId: "primary" }, { retryConfig: { retry: 2, retryDelay: 0, ...policy } })
+      .then(
+        (response) => response.status,
+        (error) => error.response?.status ?? 0,
+      );
+    assert.equal(result, sequence.at(-1));
+    assert.equal(attempts, sequence.length);
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
 }

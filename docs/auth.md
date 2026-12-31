@@ -122,7 +122,8 @@ package exports `Common.AuthPlus`, `Common.JWT`, `Common.OAuth2Client` and
 `Common.GoogleAuth`. Create a client with `google.auth.fromAPIKey(key)` or
 `google.auth.fromJSON(credentials)`. For a service account, set `client.scopes`
 before the first request. Passing options to `AuthPlus.getClient` leaves the
-instance's default credentials unchanged.
+instance's default credentials unchanged. When using `fromJSON` on a configured
+`GoogleAuth` instance, its `scopes` take precedence over scopes passed to the method.
 
 `GoogleAuth` accepts one of `authClient`, `apiKey`, or an in-memory `credentials` object.
 Only use credentials from a trusted source. `await google.auth.getClient(options)` accepts

@@ -340,3 +340,24 @@ test("multipart progress uses the most specific callback and resets per request"
   });
   expect(events).toEqual(["global 3", "service 3", "request 3"]);
 });
+
+test("inherits status ranges and network retry cutoffs separately", async () => {
+  let calls = 0;
+  const fetch = async () => {
+    calls++;
+    if (calls === 1) return new Response(null, { status: 418 });
+    throw new TypeError("offline");
+  };
+  const client = new GoogleApis({
+    fetch,
+    retryConfig: { retryDelay: 0, statusCodesToRetry: [[418, 418]], noResponseRetries: 3 },
+  });
+  const drive = client.drive({ version: "v3", retryConfig: { noResponseRetries: 1 } });
+  await expect(drive.files.list()).rejects.toThrow("offline");
+  expect(calls).toBe(2);
+  calls = 0;
+  await expect(
+    drive.files.list({}, { retryConfig: { statusCodesToRetry: [] } }),
+  ).rejects.toMatchObject({ status: 418 });
+  expect(calls).toBe(1);
+});
