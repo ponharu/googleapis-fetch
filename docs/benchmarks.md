@@ -82,7 +82,7 @@ exits without sending a request. The table shows medians over six rounds, revers
 order each round. Import time includes module resolution and evaluation. It excludes
 process startup. Files may already be cached by the operating system.
 
-The compiler runs in three fresh processes per consumer with the head checkout's
+After a warm-up, the compiler runs in four fresh processes per consumer with the head checkout's
 TypeScript and Node types. The strict NodeNext consumer lists ten events and reads
 their IDs. It is never executed. The report shows the median total time and file count
 from `tsc --noEmit --extendedDiagnostics`. The total includes resolving, parsing and
@@ -91,7 +91,7 @@ bodies. Files include standard libraries and dependencies. These figures do not 
 editor latency or incremental builds.
 
 For example, comparing the built packages at `625d98f` with the pinned clients using
-Node 24 and TypeScript 5.9.3 gave the following medians.
+Node 24 and TypeScript 5.9.3 gave the following medians (three compiler samples in this earlier run).
 
 | Calendar import                    |    Import | First client | tsc total | Files |
 | ---------------------------------- | --------: | -----------: | --------: | ----: |

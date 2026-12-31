@@ -159,6 +159,11 @@ export async function retryOptions() {
 
 export async function checkEnums(orderBy: string) {
   const client = google.calendar("v3");
+  const reports = google.admin("reports_v1");
+  const strictReports: StrictClient<typeof reports, "enums"> = reports;
+  await strictReports.activities.list({ userKey: "all", applicationName: "calendar" });
+  // @ts-expect-error Reports requires a known application name in enum mode
+  await strictReports.activities.list({ userKey: "all", applicationName: "unknown" });
   const required: StrictClient<typeof client> = client;
   const checked: StrictClient<typeof client, "enums"> = client;
   const calendarId = "primary";
@@ -219,6 +224,8 @@ export function checkCredentials(
   const fromDisk = { apiKey, keyFile: "example.json" };
   // @ts-expect-error Files are unsupported even on pre-existing objects
   const _file: StrictGoogleAuthOptions = fromDisk;
+  // @ts-expect-error JWT options also reject file-based credentials
+  const _nested: StrictGoogleAuthOptions = { apiKey, clientOptions: { keyFile: "example.json" } };
   // @ts-expect-error keyFilename is also unsupported
   const _filename: StrictGoogleAuthOptions = { authClient, keyFilename: "example.json" };
   // @ts-expect-error Service accounts need both email and key

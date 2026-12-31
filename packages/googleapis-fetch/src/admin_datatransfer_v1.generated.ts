@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -33,12 +34,16 @@ export namespace admin_datatransfer_v1 {
   }
 
   export interface Params$Resource$Applications$Get extends StandardParameters {
+    /** ID of the application resource to be retrieved. */
     "applicationId"?: string;
   }
 
   export interface Params$Resource$Applications$List extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customerId"?: string;
+    /** Maximum number of results to return. Default is 100. */
     "maxResults"?: number;
+    /** Token to specify next page in the list. */
     "pageToken"?: string;
   }
 
@@ -48,6 +53,7 @@ export namespace admin_datatransfer_v1 {
   }
 
   export interface Params$Resource$Transfers$Get extends StandardParameters {
+    /** ID of the resource to be retrieved. This is returned in the response from the insert method. */
     "dataTransferId"?: string;
   }
 
@@ -56,11 +62,17 @@ export namespace admin_datatransfer_v1 {
   }
 
   export interface Params$Resource$Transfers$List extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customerId"?: string;
+    /** Maximum number of results to return. Default is 100. */
     "maxResults"?: number;
+    /** Destination user's profile ID. */
     "newOwnerUserId"?: string;
+    /** Source user's profile ID. */
     "oldOwnerUserId"?: string;
+    /** Token to specify the next page in the list. */
     "pageToken"?: string;
+    /** Status of the transfer. */
     "status"?: string;
   }
 

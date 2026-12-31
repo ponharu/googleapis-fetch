@@ -142,7 +142,7 @@ it("pairs fresh imports and compiler costs with fixed calibration labels", () =>
   const text = render({ ...report, startup });
   expect(text).toContain("Calendar subpath · main | — | — | — | —");
   expect(text).toContain("Calendar subpath · PR | 2.00 ms | 120.00 µs | 0.40 s | 189");
-  expect(text).toContain("@googleapis/calendar | 2.00 ms");
+  expect(text).toContain("`@googleapis/calendar` | 2.00 ms");
   expect(render({ ...report, startup: { ...startup, baseFocused: sample } })).toContain(
     "Calendar subpath · main | 2.00 ms",
   );

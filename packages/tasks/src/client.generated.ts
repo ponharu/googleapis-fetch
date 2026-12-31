@@ -48,7 +48,7 @@ export namespace tasks_v1 {
   }
 
   export interface Params$Resource$Tasklists$Get extends StandardParameters {
-    /** Task list identifier. Use "@default" to get the authenticated user's default task list. */
+    /** Task list identifier. Use "&#64;default" to get the authenticated user's default task list. */
     "tasklist"?: string;
   }
 

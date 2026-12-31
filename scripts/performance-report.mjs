@@ -162,9 +162,9 @@ function startupTable(startup) {
     row("Standalone · main", startup.baseStandalone),
     row("Standalone · PR", startup.headStandalone),
     row("googleapis", startup.officialRoot),
-    row("@googleapis/calendar", startup.officialCalendar),
+    row("`@googleapis/calendar`", startup.officialCalendar),
     "",
-    "Medians from six fresh Node processes and three separate tsc runs per import. Import excludes Node startup. First client excludes import and requests. tsc checks a single event-list consumer with skipLibCheck. Timings are informational.",
+    "Medians from six fresh Node processes and four measured tsc runs after one warm-up per import. Import excludes Node startup. First client excludes import and requests. tsc checks a single event-list consumer with skipLibCheck. Timings are informational.",
     "",
   ];
 }

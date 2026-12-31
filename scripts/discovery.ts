@@ -227,7 +227,10 @@ function generate(d: Discovery, multiple: boolean) {
             const literal = v.repeated || v.type === "array" ? `(${union})[]` : union;
             enums.push(`${quote(k)}?: ${literal}`);
           }
-          const description = v.description?.replace(/\s+/g, " ").replaceAll("*/", "* /");
+          const description = v.description
+            ?.replace(/\s+/g, " ")
+            .replaceAll("*/", "* /")
+            .replaceAll("@", "&#64;");
           const doc = description ? `    /** ${description} */\n` : "";
           return `${doc}    ${quote(k)}?: ${type(v)};`;
         });

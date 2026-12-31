@@ -217,7 +217,7 @@ export namespace gmail_v1 {
     "maxResults"?: number;
     /** Page token to retrieve a specific page of results in the list. */
     "pageToken"?: string;
-    /** Only return draft messages matching the specified query. Supports the same query format as the Gmail search box. For example, `"from:someuser@example.com rfc822msgid: is:unread"`. */
+    /** Only return draft messages matching the specified query. Supports the same query format as the Gmail search box. For example, `"from:someuser&#64;example.com rfc822msgid: is:unread"`. */
     "q"?: string;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
@@ -382,7 +382,7 @@ export namespace gmail_v1 {
     "maxResults"?: number;
     /** Page token to retrieve a specific page of results in the list. */
     "pageToken"?: string;
-    /** Only return messages matching the specified query. Supports the same query format as the Gmail search box. For example, `"from:someuser@example.com rfc822msgid: is:unread"`. Parameter cannot be used when accessing the api using the gmail.metadata scope. */
+    /** Only return messages matching the specified query. Supports the same query format as the Gmail search box. For example, `"from:someuser&#64;example.com rfc822msgid: is:unread"`. Parameter cannot be used when accessing the api using the gmail.metadata scope. */
     "q"?: string;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;
@@ -857,7 +857,7 @@ export namespace gmail_v1 {
     "maxResults"?: number;
     /** Page token to retrieve a specific page of results in the list. */
     "pageToken"?: string;
-    /** Only return threads matching the specified query. Supports the same query format as the Gmail search box. For example, `"from:someuser@example.com rfc822msgid: is:unread"`. Parameter cannot be used when accessing the api using the gmail.metadata scope. */
+    /** Only return threads matching the specified query. Supports the same query format as the Gmail search box. For example, `"from:someuser&#64;example.com rfc822msgid: is:unread"`. Parameter cannot be used when accessing the api using the gmail.metadata scope. */
     "q"?: string;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     "userId"?: string;

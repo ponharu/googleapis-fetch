@@ -6,6 +6,7 @@ import { admin_datatransfer_v1 } from "./admin_datatransfer_v1.generated.js";
 export { admin_directory_v1, admin_reports_v1, admin_datatransfer_v1 };
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 export const VERSIONS = {

@@ -35,7 +35,7 @@ export function measureStartup({ base, head }, directory, median) {
       );
       imports.push(sample.importMs);
       constructors.push(sample.constructUs);
-      if (round < 3) {
+      if (round < 5) {
         const output = execFileSync(
           process.execPath,
           [
@@ -56,7 +56,7 @@ export function measureStartup({ base, head }, directory, median) {
         );
         const diagnostics = parseDiagnostics(output);
         client.files = diagnostics.files;
-        checks.push(diagnostics.totalSeconds);
+        if (round > 0) checks.push(diagnostics.totalSeconds);
       }
     }
   }

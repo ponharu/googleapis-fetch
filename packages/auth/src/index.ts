@@ -43,6 +43,7 @@ export interface GoogleAuthOptions {
 
 /** Exactly one supported source of explicit credentials. */
 export type StrictGoogleAuthOptions = GoogleAuthOptions & {
+  clientOptions?: JWTOptions & { keyFile?: never };
   keyFile?: never;
   keyFilename?: never;
 } & (

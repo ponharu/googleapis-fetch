@@ -69,7 +69,7 @@ input and request bodies separately. Google enforces service-specific constraint
 ## Check parameter values
 
 Use `StrictClient<T, "enums">` to check required parameters and the values listed in
-Discovery for method parameters. Editors also show parameter descriptions when available.
+Discovery for method parameters. Parameter descriptions appear in editors in every mode when available.
 
 ```ts
 import { google, type StrictClient } from "googleapis-fetch";

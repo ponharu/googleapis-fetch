@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -284,16 +285,21 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Asps$Delete extends StandardParameters {
+    /** The unique ID of the ASP to be deleted. */
     "codeId"?: number;
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Asps$Get extends StandardParameters {
+    /** The unique ID of the ASP. */
     "codeId"?: number;
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Asps$List extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
@@ -312,79 +318,111 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Chromeosdevices$Action extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The unique ID of the device. The `resourceId`s are returned in the response from the [chromeosdevices.list](https://developers.google.com/workspace/admin/directory/v1/reference/chromeosdevices/list) method. */
     "resourceId"?: string;
     requestBody?: Schema$ChromeOsDeviceAction;
   }
 
   export interface Params$Resource$Chromeosdevices$Get extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The unique ID of the device. The `deviceId`s are returned in the response from the [chromeosdevices.list](https://developers.google.com/workspace/admin/directory/v1/reference/chromeosdevices/list) method. */
     "deviceId"?: string;
+    /** Determines whether the response contains the full list of properties or only a subset. */
     "projection"?: string;
   }
 
   export interface Params$Resource$Chromeosdevices$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** Return devices from all child orgunits, as well as the specified org unit. If this is set to true, 'orgUnitPath' must be provided. */
     "includeChildOrgunits"?: boolean;
+    /** Maximum number of results to return. Value should not exceed 300. */
     "maxResults"?: number;
+    /** Device property to use for sorting results. */
     "orderBy"?: string;
+    /** The full path of the organizational unit (minus the leading `/`) or its unique ID. */
     "orgUnitPath"?: string;
+    /** The `pageToken` query parameter is used to request the next page of query results. The follow-on request's `pageToken` query parameter is the `nextPageToken` from your previous response. */
     "pageToken"?: string;
+    /** Determines whether the response contains the full list of properties or only a subset. */
     "projection"?: string;
+    /** Search string in the format given at [List query operators](https://developers.google.com/workspace/admin/directory/v1/list-query-operators). */
     "query"?: string;
+    /** Whether to return results in ascending or descending order. Must be used with the `orderBy` parameter. */
     "sortOrder"?: string;
   }
 
   export interface Params$Resource$Chromeosdevices$Movedevicestoou extends StandardParameters {
+    /** Immutable. ID of the Google Workspace account */
     "customerId"?: string;
+    /** Full path of the target organizational unit or its ID */
     "orgUnitPath"?: string;
     requestBody?: Schema$ChromeOsMoveDevicesToOu;
   }
 
   export interface Params$Resource$Chromeosdevices$Patch extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The unique ID of the device. The `deviceId`s are returned in the response from the [chromeosdevices.list](https://developers.google.com/workspace/admin/v1/reference/chromeosdevices/list) method. */
     "deviceId"?: string;
+    /** Determines whether the response contains the full list of properties or only a subset. */
     "projection"?: string;
     requestBody?: Schema$ChromeOsDevice;
   }
 
   export interface Params$Resource$Chromeosdevices$Update extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The unique ID of the device. The `deviceId`s are returned in the response from the [chromeosdevices.list](https://developers.google.com/workspace/admin/v1/reference/chromeosdevices/list) method. */
     "deviceId"?: string;
+    /** Determines whether the response contains the full list of properties or only a subset. */
     "projection"?: string;
     requestBody?: Schema$ChromeOsDevice;
   }
 
   export interface Resource$Chromeosdevices {
     "action": Method<Params$Resource$Chromeosdevices$Action, void, "customerId" | "resourceId">;
-    "get": Method<Params$Resource$Chromeosdevices$Get, Schema$ChromeOsDevice, "customerId" | "deviceId">;
-    "list": Method<Params$Resource$Chromeosdevices$List, Schema$ChromeOsDevices, "customerId">;
+    "get": Method<Params$Resource$Chromeosdevices$Get, Schema$ChromeOsDevice, "customerId" | "deviceId", false, { "projection"?: "BASIC" | "FULL" }>;
+    "list": Method<Params$Resource$Chromeosdevices$List, Schema$ChromeOsDevices, "customerId", false, { "orderBy"?: "annotatedLocation" | "annotatedUser" | "lastSync" | "notes" | "serialNumber" | "status"; "projection"?: "BASIC" | "FULL"; "sortOrder"?: "ASCENDING" | "DESCENDING" }>;
     "moveDevicesToOu": Method<Params$Resource$Chromeosdevices$Movedevicestoou, void, "customerId" | "orgUnitPath">;
-    "patch": Method<Params$Resource$Chromeosdevices$Patch, Schema$ChromeOsDevice, "customerId" | "deviceId">;
-    "update": Method<Params$Resource$Chromeosdevices$Update, Schema$ChromeOsDevice, "customerId" | "deviceId">;
+    "patch": Method<Params$Resource$Chromeosdevices$Patch, Schema$ChromeOsDevice, "customerId" | "deviceId", false, { "projection"?: "BASIC" | "FULL" }>;
+    "update": Method<Params$Resource$Chromeosdevices$Update, Schema$ChromeOsDevice, "customerId" | "deviceId", false, { "projection"?: "BASIC" | "FULL" }>;
   }
 
   export interface Params$Resource$Customer$Devices$Chromeos$Batchchangestatus extends StandardParameters {
+    /** Required. Immutable ID of the Google Workspace account. */
     "customerId"?: string;
     requestBody?: Schema$BatchChangeChromeOsDeviceStatusRequest;
   }
 
   export interface Params$Resource$Customer$Devices$Chromeos$Countchromeosdevices extends StandardParameters {
+    /** Required. Immutable ID of the Google Workspace account. */
     "customerId"?: string;
+    /** Optional. Search string in the format given at [List query operators](https://developers.google.com/workspace/admin/directory/v1/list-query-operators). */
     "filter"?: string;
+    /** Optional. Return devices from all child orgunits, as well as the specified org unit. If this is set to true, 'orgUnitPath' must be provided. */
     "includeChildOrgunits"?: boolean;
+    /** Optional. The full path of the organizational unit (minus the leading `/`) or its unique ID. */
     "orgUnitPath"?: string;
   }
 
   export interface Params$Resource$Customer$Devices$Chromeos$Issuecommand extends StandardParameters {
+    /** Immutable. ID of the Google Workspace account. */
     "customerId"?: string;
+    /** Immutable. ID of Chrome OS Device. */
     "deviceId"?: string;
     requestBody?: Schema$DirectoryChromeosdevicesIssueCommandRequest;
   }
 
   export interface Params$Resource$Customer$Devices$Chromeos$Commands$Get extends StandardParameters {
+    /** Immutable. ID of Chrome OS Device Command. */
     "commandId"?: string;
+    /** Immutable. ID of the Google Workspace account. */
     "customerId"?: string;
+    /** Immutable. ID of Chrome OS Device. */
     "deviceId"?: string;
   }
 
@@ -408,53 +446,69 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Customers$Get extends StandardParameters {
+    /** Id of the customer to be retrieved */
     "customerKey"?: string;
   }
 
   export interface Params$Resource$Customers$Patch extends StandardParameters {
+    /** Id of the customer to be updated */
     "customerKey"?: string;
     requestBody?: Schema$Customer;
   }
 
   export interface Params$Resource$Customers$Update extends StandardParameters {
+    /** Id of the customer to be updated */
     "customerKey"?: string;
     requestBody?: Schema$Customer;
   }
 
   export interface Params$Resource$Customers$Chrome$Printservers$Batchcreateprintservers extends StandardParameters {
+    /** Required. The [unique ID](https://developers.google.com/workspace/admin/directory/reference/rest/v1/customers) of the customer's Google Workspace account. Format: `customers/{id}` */
     "parent"?: string;
     requestBody?: Schema$BatchCreatePrintServersRequest;
   }
 
   export interface Params$Resource$Customers$Chrome$Printservers$Batchdeleteprintservers extends StandardParameters {
+    /** Required. The [unique ID](https://developers.google.com/workspace/admin/directory/reference/rest/v1/customers) of the customer's Google Workspace account. Format: `customers/{customer.id}` */
     "parent"?: string;
     requestBody?: Schema$BatchDeletePrintServersRequest;
   }
 
   export interface Params$Resource$Customers$Chrome$Printservers$Create extends StandardParameters {
+    /** Required. The [unique ID](https://developers.google.com/workspace/admin/directory/reference/rest/v1/customers) of the customer's Google Workspace account. Format: `customers/{id}` */
     "parent"?: string;
     requestBody?: Schema$PrintServer;
   }
 
   export interface Params$Resource$Customers$Chrome$Printservers$Delete extends StandardParameters {
+    /** Required. The name of the print server to be deleted. Format: `customers/{customer.id}/chrome/printServers/{print_server.id}` */
     "name"?: string;
   }
 
   export interface Params$Resource$Customers$Chrome$Printservers$Get extends StandardParameters {
+    /** Required. The [unique ID](https://developers.google.com/workspace/admin/directory/reference/rest/v1/customers) of the customer's Google Workspace account. Format: `customers/{id}` */
     "name"?: string;
   }
 
   export interface Params$Resource$Customers$Chrome$Printservers$List extends StandardParameters {
+    /** Search query in [Common Expression Language syntax](https://github.com/google/cel-spec). Supported filters are `display_name`, `description`, and `uri`. Example: `printServer.displayName=='marketing-queue'`. */
     "filter"?: string;
+    /** Sort order for results. Supported values are `display_name`, `description`, or `create_time`. Default order is ascending, but descending order can be returned by appending "desc" to the `order_by` field. For instance, `orderBy=='description desc'` returns the print servers sorted by description in descending order. */
     "orderBy"?: string;
+    /** If `org_unit_id` is present in the request, only print servers owned or inherited by the organizational unit (OU) are returned. If the `PrintServer` resource's `org_unit_id` matches the one in the request, the OU owns the server. If `org_unit_id` is not specified in the request, all print servers are returned or filtered against. */
     "orgUnitId"?: string;
+    /** The maximum number of objects to return (default `100`, max `100`). The service might return fewer than this value. */
     "pageSize"?: number;
+    /** A generated token to paginate results (the `next_page_token` from a previous call). */
     "pageToken"?: string;
+    /** Required. The [unique ID](https://developers.google.com/workspace/admin/directory/reference/rest/v1/customers) of the customer's Google Workspace account. Format: `customers/{id}` */
     "parent"?: string;
   }
 
   export interface Params$Resource$Customers$Chrome$Printservers$Patch extends StandardParameters {
+    /** Identifier. Resource name of the print server. Leave empty when creating. Format: `customers/{customer.id}/printServers/{print_server.id}` */
     "name"?: string;
+    /** The list of fields to update. Some fields are read-only and cannot be updated. Values for unspecified fields are patched. */
     "updateMask"?: string;
     requestBody?: Schema$PrintServer;
   }
@@ -470,47 +524,65 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Customers$Chrome$Printers$Batchcreateprinters extends StandardParameters {
+    /** Required. The name of the customer. Format: customers/{customer_id} */
     "parent"?: string;
     requestBody?: Schema$BatchCreatePrintersRequest;
   }
 
   export interface Params$Resource$Customers$Chrome$Printers$Batchdeleteprinters extends StandardParameters {
+    /** Required. The name of the customer. Format: customers/{customer_id} */
     "parent"?: string;
     requestBody?: Schema$BatchDeletePrintersRequest;
   }
 
   export interface Params$Resource$Customers$Chrome$Printers$Create extends StandardParameters {
+    /** Required. The name of the customer. Format: customers/{customer_id} */
     "parent"?: string;
     requestBody?: Schema$Printer;
   }
 
   export interface Params$Resource$Customers$Chrome$Printers$Delete extends StandardParameters {
+    /** Required. The name of the printer to be updated. Format: customers/{customer_id}/chrome/printers/{printer_id} */
     "name"?: string;
   }
 
   export interface Params$Resource$Customers$Chrome$Printers$Get extends StandardParameters {
+    /** Required. The name of the printer to retrieve. Format: customers/{customer_id}/chrome/printers/{printer_id} */
     "name"?: string;
   }
 
   export interface Params$Resource$Customers$Chrome$Printers$List extends StandardParameters {
+    /** Search query. Search syntax is shared between this api and Admin Console printers pages. */
     "filter"?: string;
+    /** The order to sort results by. Must be one of display_name, description, make_and_model, or create_time. Default order is ascending, but descending order can be returned by appending "desc" to the order_by field. For instance, "description desc" will return the printers sorted by description in descending order. */
     "orderBy"?: string;
+    /** Organization Unit that we want to list the printers for. When org_unit is not present in the request then all printers of the customer are returned (or filtered). When org_unit is present in the request then only printers available to this OU will be returned (owned or inherited). You may see if printer is owned or inherited for this OU by looking at Printer.org_unit_id. */
     "orgUnitId"?: string;
+    /** The maximum number of objects to return. The service may return fewer than this value. */
     "pageSize"?: number;
+    /** A page token, received from a previous call. */
     "pageToken"?: string;
+    /** Required. The name of the customer who owns this collection of printers. Format: customers/{customer_id} */
     "parent"?: string;
   }
 
   export interface Params$Resource$Customers$Chrome$Printers$Listprintermodels extends StandardParameters {
+    /** Filer to list only models by a given manufacturer in format: "manufacturer:Brother". Search syntax is shared between this api and Admin Console printers pages. */
     "filter"?: string;
+    /** The maximum number of objects to return. The service may return fewer than this value. */
     "pageSize"?: number;
+    /** A page token, received from a previous call. */
     "pageToken"?: string;
+    /** Required. The name of the customer who owns this collection of printers. Format: customers/{customer_id} */
     "parent"?: string;
   }
 
   export interface Params$Resource$Customers$Chrome$Printers$Patch extends StandardParameters {
+    /** The list of fields to be cleared. Note, some of the fields are read only and cannot be updated. Values for not specified fields will be patched. */
     "clearMask"?: string;
+    /** Identifier. The resource name of the Printer object, in the format customers/{customer-id}/printers/{printer-id} (During printer creation leave empty) */
     "name"?: string;
+    /** The list of fields to be updated. Note, some of the fields are read only and cannot be updated. Values for not specified fields will be patched. */
     "updateMask"?: string;
     requestBody?: Schema$Printer;
   }
@@ -539,22 +611,29 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Domainaliases$Delete extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
+    /** Name of domain alias to be retrieved. */
     "domainAliasName"?: string;
   }
 
   export interface Params$Resource$Domainaliases$Get extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
+    /** Name of domain alias to be retrieved. */
     "domainAliasName"?: string;
   }
 
   export interface Params$Resource$Domainaliases$Insert extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
     requestBody?: Schema$DomainAlias;
   }
 
   export interface Params$Resource$Domainaliases$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
+    /** Name of the parent domain for which domain aliases are to be fetched. */
     "parentDomainName"?: string;
   }
 
@@ -566,21 +645,27 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Domains$Delete extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
+    /** Name of domain to be deleted */
     "domainName"?: string;
   }
 
   export interface Params$Resource$Domains$Get extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
+    /** Name of domain to be retrieved */
     "domainName"?: string;
   }
 
   export interface Params$Resource$Domains$Insert extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
     requestBody?: Schema$Domains;
   }
 
   export interface Params$Resource$Domains$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
   }
 
@@ -592,10 +677,12 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Groups$Delete extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
   }
 
   export interface Params$Resource$Groups$Get extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
   }
 
@@ -604,37 +691,51 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Groups$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
+    /** The domain name. Use this field to get groups from only one domain. To return all domains for a customer account, use the `customer` query parameter instead. */
     "domain"?: string;
+    /** Maximum number of results to return. Max allowed value is 200. */
     "maxResults"?: number;
+    /** Column to use for sorting results */
     "orderBy"?: string;
+    /** Token to specify next page in the list */
     "pageToken"?: string;
+    /** Query string search. Contains one or more search clauses, each with a field, operator, and value. For complete documentation, go to [Search for groups](https://developers.google.com/workspace/admin/directory/v1/guides/search-groups). */
     "query"?: string;
+    /** Whether to return results in ascending or descending order. Only of use when orderBy is also used */
     "sortOrder"?: string;
+    /** Email or immutable ID of the user if only those groups are to be listed, the given user is a member of. If it's an ID, it should match with the ID of the user object. Cannot be used with the `customer` parameter. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Groups$Patch extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
     requestBody?: Schema$Group;
   }
 
   export interface Params$Resource$Groups$Update extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
     requestBody?: Schema$Group;
   }
 
   export interface Params$Resource$Groups$Aliases$Delete extends StandardParameters {
+    /** The alias to be removed */
     "alias"?: string;
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
   }
 
   export interface Params$Resource$Groups$Aliases$Insert extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
     requestBody?: Schema$Alias;
   }
 
   export interface Params$Resource$Groups$Aliases$List extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
   }
 
@@ -648,48 +749,64 @@ export namespace admin_directory_v1 {
     "delete": Method<Params$Resource$Groups$Delete, void, "groupKey">;
     "get": Method<Params$Resource$Groups$Get, Schema$Group, "groupKey">;
     "insert": Method<Params$Resource$Groups$Insert, Schema$Group>;
-    "list": Method<Params$Resource$Groups$List, Schema$Groups>;
+    "list": Method<Params$Resource$Groups$List, Schema$Groups, never, false, { "orderBy"?: "email"; "sortOrder"?: "ASCENDING" | "DESCENDING" }>;
     "patch": Method<Params$Resource$Groups$Patch, Schema$Group, "groupKey">;
     "update": Method<Params$Resource$Groups$Update, Schema$Group, "groupKey">;
     "aliases": Resource$Groups$Aliases;
   }
 
   export interface Params$Resource$Members$Delete extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
+    /** Identifies the group member in the API request. A group member can be a user or another group. The value can be the member's (group or user) primary email address, alias, or unique ID. */
     "memberKey"?: string;
   }
 
   export interface Params$Resource$Members$Get extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
+    /** Identifies the group member in the API request. A group member can be a user or another group. The value can be the member's (group or user) primary email address, alias, or unique ID. */
     "memberKey"?: string;
   }
 
   export interface Params$Resource$Members$Hasmember extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
+    /** Identifies the user member in the API request. The value can be the user's primary email address, alias, or unique ID. */
     "memberKey"?: string;
   }
 
   export interface Params$Resource$Members$Insert extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
     requestBody?: Schema$Member;
   }
 
   export interface Params$Resource$Members$List extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
+    /** Whether to list indirect memberships. Default: false. */
     "includeDerivedMembership"?: boolean;
+    /** Maximum number of results to return. Max allowed value is 200. */
     "maxResults"?: number;
+    /** Token to specify next page in the list. */
     "pageToken"?: string;
+    /** The `roles` query parameter allows you to retrieve group members by role. Allowed values are `OWNER`, `MANAGER`, and `MEMBER`. */
     "roles"?: string;
   }
 
   export interface Params$Resource$Members$Patch extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
+    /** Identifies the group member in the API request. A group member can be a user or another group. The value can be the member's (group or user) primary email address, alias, or unique ID. */
     "memberKey"?: string;
     requestBody?: Schema$Member;
   }
 
   export interface Params$Resource$Members$Update extends StandardParameters {
+    /** Identifies the group in the API request. The value can be the group's email address, group alias, or the unique group ID. */
     "groupKey"?: string;
+    /** Identifies the group member in the API request. A group member can be a user or another group. The value can be the member's (group or user) primary email address, alias, or unique ID. */
     "memberKey"?: string;
     requestBody?: Schema$Member;
   }
@@ -705,68 +822,94 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Mobiledevices$Action extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The unique ID the API service uses to identify the mobile device. */
     "resourceId"?: string;
     requestBody?: Schema$MobileDeviceAction;
   }
 
   export interface Params$Resource$Mobiledevices$Delete extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The unique ID the API service uses to identify the mobile device. */
     "resourceId"?: string;
   }
 
   export interface Params$Resource$Mobiledevices$Get extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** Restrict information returned to a set of selected fields. */
     "projection"?: string;
+    /** The unique ID the API service uses to identify the mobile device. */
     "resourceId"?: string;
   }
 
   export interface Params$Resource$Mobiledevices$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** Maximum number of results to return. Max allowed value is 100. */
     "maxResults"?: number;
+    /** Device property to use for sorting results. */
     "orderBy"?: string;
+    /** Token to specify next page in the list */
     "pageToken"?: string;
+    /** Restrict information returned to a set of selected fields. */
     "projection"?: string;
+    /** Search string in the format given at https://developers.google.com/workspace/admin/directory/v1/search-operators */
     "query"?: string;
+    /** Whether to return results in ascending or descending order. Must be used with the `orderBy` parameter. */
     "sortOrder"?: string;
   }
 
   export interface Resource$Mobiledevices {
     "action": Method<Params$Resource$Mobiledevices$Action, void, "customerId" | "resourceId">;
     "delete": Method<Params$Resource$Mobiledevices$Delete, void, "customerId" | "resourceId">;
-    "get": Method<Params$Resource$Mobiledevices$Get, Schema$MobileDevice, "customerId" | "resourceId">;
-    "list": Method<Params$Resource$Mobiledevices$List, Schema$MobileDevices, "customerId">;
+    "get": Method<Params$Resource$Mobiledevices$Get, Schema$MobileDevice, "customerId" | "resourceId", false, { "projection"?: "BASIC" | "FULL" }>;
+    "list": Method<Params$Resource$Mobiledevices$List, Schema$MobileDevices, "customerId", false, { "orderBy"?: "deviceId" | "email" | "lastSync" | "model" | "name" | "os" | "status" | "type"; "projection"?: "BASIC" | "FULL"; "sortOrder"?: "ASCENDING" | "DESCENDING" }>;
   }
 
   export interface Params$Resource$Orgunits$Delete extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The full path of the organizational unit (minus the leading `/`) or its unique ID. */
     "orgUnitPath"?: string;
   }
 
   export interface Params$Resource$Orgunits$Get extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The full path of the organizational unit (minus the leading `/`) or its unique ID. */
     "orgUnitPath"?: string;
   }
 
   export interface Params$Resource$Orgunits$Insert extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
     requestBody?: Schema$OrgUnit;
   }
 
   export interface Params$Resource$Orgunits$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The full path to the organizational unit or its unique ID. Returns the children of the specified organizational unit. */
     "orgUnitPath"?: string;
+    /** Whether to return all sub-organizations or just immediate children. */
     "type"?: string;
   }
 
   export interface Params$Resource$Orgunits$Patch extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The full path of the organizational unit (minus the leading `/`) or its unique ID. */
     "orgUnitPath"?: string;
     requestBody?: Schema$OrgUnit;
   }
 
   export interface Params$Resource$Orgunits$Update extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users resource](https://developers.google.com/workspace/admin/directory/v1/reference/users). */
     "customerId"?: string;
+    /** The full path of the organizational unit (minus the leading `/`) or its unique ID. */
     "orgUnitPath"?: string;
     requestBody?: Schema$OrgUnit;
   }
@@ -775,12 +918,13 @@ export namespace admin_directory_v1 {
     "delete": Method<Params$Resource$Orgunits$Delete, void, "customerId" | "orgUnitPath">;
     "get": Method<Params$Resource$Orgunits$Get, Schema$OrgUnit, "customerId" | "orgUnitPath">;
     "insert": Method<Params$Resource$Orgunits$Insert, Schema$OrgUnit, "customerId">;
-    "list": Method<Params$Resource$Orgunits$List, Schema$OrgUnits, "customerId">;
+    "list": Method<Params$Resource$Orgunits$List, Schema$OrgUnits, "customerId", false, { "type"?: "all" | "children" | "allIncludingParent" }>;
     "patch": Method<Params$Resource$Orgunits$Patch, Schema$OrgUnit, "customerId" | "orgUnitPath">;
     "update": Method<Params$Resource$Orgunits$Update, Schema$OrgUnit, "customerId" | "orgUnitPath">;
   }
 
   export interface Params$Resource$Privileges$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
   }
 
@@ -789,37 +933,52 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Resources$Buildings$Delete extends StandardParameters {
+    /** The id of the building to delete. */
     "buildingId"?: string;
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
   }
 
   export interface Params$Resource$Resources$Buildings$Get extends StandardParameters {
+    /** The unique ID of the building to retrieve. */
     "buildingId"?: string;
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
   }
 
   export interface Params$Resource$Resources$Buildings$Insert extends StandardParameters {
+    /** Source from which Building.coordinates are derived. */
     "coordinatesSource"?: string;
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
     requestBody?: Schema$Building;
   }
 
   export interface Params$Resource$Resources$Buildings$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
+    /** Maximum number of results to return. */
     "maxResults"?: number;
+    /** Token to specify the next page in the list. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Resources$Buildings$Patch extends StandardParameters {
+    /** The id of the building to update. */
     "buildingId"?: string;
+    /** Source from which Building.coordinates are derived. */
     "coordinatesSource"?: string;
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
     requestBody?: Schema$Building;
   }
 
   export interface Params$Resource$Resources$Buildings$Update extends StandardParameters {
+    /** The id of the building to update. */
     "buildingId"?: string;
+    /** Source from which Building.coordinates are derived. */
     "coordinatesSource"?: string;
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
     requestBody?: Schema$Building;
   }
@@ -827,43 +986,57 @@ export namespace admin_directory_v1 {
   export interface Resource$Resources$Buildings {
     "delete": Method<Params$Resource$Resources$Buildings$Delete, void, "buildingId" | "customer">;
     "get": Method<Params$Resource$Resources$Buildings$Get, Schema$Building, "buildingId" | "customer">;
-    "insert": Method<Params$Resource$Resources$Buildings$Insert, Schema$Building, "customer">;
+    "insert": Method<Params$Resource$Resources$Buildings$Insert, Schema$Building, "customer", false, { "coordinatesSource"?: "CLIENT_SPECIFIED" | "RESOLVED_FROM_ADDRESS" | "SOURCE_UNSPECIFIED" }>;
     "list": Method<Params$Resource$Resources$Buildings$List, Schema$Buildings, "customer">;
-    "patch": Method<Params$Resource$Resources$Buildings$Patch, Schema$Building, "buildingId" | "customer">;
-    "update": Method<Params$Resource$Resources$Buildings$Update, Schema$Building, "buildingId" | "customer">;
+    "patch": Method<Params$Resource$Resources$Buildings$Patch, Schema$Building, "buildingId" | "customer", false, { "coordinatesSource"?: "CLIENT_SPECIFIED" | "RESOLVED_FROM_ADDRESS" | "SOURCE_UNSPECIFIED" }>;
+    "update": Method<Params$Resource$Resources$Buildings$Update, Schema$Building, "buildingId" | "customer", false, { "coordinatesSource"?: "CLIENT_SPECIFIED" | "RESOLVED_FROM_ADDRESS" | "SOURCE_UNSPECIFIED" }>;
   }
 
   export interface Params$Resource$Resources$Calendars$Delete extends StandardParameters {
+    /** The unique ID of the calendar resource to delete. */
     "calendarResourceId"?: string;
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
   }
 
   export interface Params$Resource$Resources$Calendars$Get extends StandardParameters {
+    /** The unique ID of the calendar resource to retrieve. */
     "calendarResourceId"?: string;
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
   }
 
   export interface Params$Resource$Resources$Calendars$Insert extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
     requestBody?: Schema$CalendarResource;
   }
 
   export interface Params$Resource$Resources$Calendars$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
+    /** Maximum number of results to return. */
     "maxResults"?: number;
+    /** Field(s) to sort results by in either ascending or descending order. Supported fields include `resourceId`, `resourceName`, `capacity`, `buildingId`, and `floorName`. If no order is specified, defaults to ascending. Should be of the form "field [asc|desc], field [asc|desc], ...". For example `buildingId, capacity desc` would return results sorted first by `buildingId` in ascending order then by `capacity` in descending order. */
     "orderBy"?: string;
+    /** Token to specify the next page in the list. */
     "pageToken"?: string;
+    /** String query used to filter results. Contains one or more search clauses, each with a field, operator, and value. A field can be any of supported fields and operators can be any of supported operations. Operators include '=' for exact match, '!=' for mismatch and ':' for prefix match or HAS match where applicable. For prefix match, the value should always be followed by a *. Logical operators NOT and AND are supported (in this order of precedence). Supported fields include `generatedResourceName`, `name`, `buildingId`, `floor_name`, `capacity`, `featureInstances.feature.name`, `resourceEmail`, `resourceCategory`. For example `buildingId=US-NYC-9TH AND featureInstances.feature.name:Phone`. */
     "query"?: string;
   }
 
   export interface Params$Resource$Resources$Calendars$Patch extends StandardParameters {
+    /** The unique ID of the calendar resource to update. */
     "calendarResourceId"?: string;
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
     requestBody?: Schema$CalendarResource;
   }
 
   export interface Params$Resource$Resources$Calendars$Update extends StandardParameters {
+    /** The unique ID of the calendar resource to update. */
     "calendarResourceId"?: string;
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
     requestBody?: Schema$CalendarResource;
   }
@@ -878,40 +1051,54 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Resources$Features$Delete extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
+    /** The unique ID of the feature to delete. */
     "featureKey"?: string;
   }
 
   export interface Params$Resource$Resources$Features$Get extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
+    /** The unique ID of the feature to retrieve. */
     "featureKey"?: string;
   }
 
   export interface Params$Resource$Resources$Features$Insert extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
     requestBody?: Schema$Feature;
   }
 
   export interface Params$Resource$Resources$Features$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
+    /** Maximum number of results to return. */
     "maxResults"?: number;
+    /** Token to specify the next page in the list. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Resources$Features$Patch extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
+    /** The unique ID of the feature to update. */
     "featureKey"?: string;
     requestBody?: Schema$Feature;
   }
 
   export interface Params$Resource$Resources$Features$Rename extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
+    /** The unique ID of the feature to rename. */
     "oldName"?: string;
     requestBody?: Schema$FeatureRename;
   }
 
   export interface Params$Resource$Resources$Features$Update extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. As an account administrator, you can also use the `my_customer` alias to represent your account's customer ID. */
     "customer"?: string;
+    /** The unique ID of the feature to update. */
     "featureKey"?: string;
     requestBody?: Schema$Feature;
   }
@@ -933,26 +1120,37 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Roleassignments$Delete extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
+    /** Immutable ID of the role assignment. */
     "roleAssignmentId"?: string;
   }
 
   export interface Params$Resource$Roleassignments$Get extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
+    /** Immutable ID of the role assignment. */
     "roleAssignmentId"?: string;
   }
 
   export interface Params$Resource$Roleassignments$Insert extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
     requestBody?: Schema$RoleAssignment;
   }
 
   export interface Params$Resource$Roleassignments$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
+    /** When set to `true`, fetches indirect role assignments (i.e. role assignment via a group) as well as direct ones. Defaults to `false`. You must specify `user_key` or the indirect role assignments will not be included. */
     "includeIndirectRoleAssignments"?: boolean;
+    /** Maximum number of results to return. */
     "maxResults"?: number;
+    /** Token to specify the next page in the list. */
     "pageToken"?: string;
+    /** Immutable ID of a role. If included in the request, returns only role assignments containing this role ID. */
     "roleId"?: string;
+    /** The primary email address, alias email address, or unique user or group ID. If included in the request, returns role assignments only for this user or group. */
     "userKey"?: string;
   }
 
@@ -964,34 +1162,46 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Roles$Delete extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
+    /** Immutable ID of the role. */
     "roleId"?: string;
   }
 
   export interface Params$Resource$Roles$Get extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
+    /** Immutable ID of the role. */
     "roleId"?: string;
   }
 
   export interface Params$Resource$Roles$Insert extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
     requestBody?: Schema$Role;
   }
 
   export interface Params$Resource$Roles$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
+    /** Maximum number of results to return. */
     "maxResults"?: number;
+    /** Token to specify the next page in the list. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Roles$Patch extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
+    /** Immutable ID of the role. */
     "roleId"?: string;
     requestBody?: Schema$Role;
   }
 
   export interface Params$Resource$Roles$Update extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customer"?: string;
+    /** Immutable ID of the role. */
     "roleId"?: string;
     requestBody?: Schema$Role;
   }
@@ -1006,32 +1216,42 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Schemas$Delete extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customerId"?: string;
+    /** Name or immutable ID of the schema. */
     "schemaKey"?: string;
   }
 
   export interface Params$Resource$Schemas$Get extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customerId"?: string;
+    /** Name or immutable ID of the schema. */
     "schemaKey"?: string;
   }
 
   export interface Params$Resource$Schemas$Insert extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customerId"?: string;
     requestBody?: Schema$Schema;
   }
 
   export interface Params$Resource$Schemas$List extends StandardParameters {
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all groups for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customerId"?: string;
   }
 
   export interface Params$Resource$Schemas$Patch extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customerId"?: string;
+    /** Name or immutable ID of the schema. */
     "schemaKey"?: string;
     requestBody?: Schema$Schema;
   }
 
   export interface Params$Resource$Schemas$Update extends StandardParameters {
+    /** Immutable ID of the Google Workspace account. */
     "customerId"?: string;
+    /** Name or immutable ID of the schema. */
     "schemaKey"?: string;
     requestBody?: Schema$Schema;
   }
@@ -1046,16 +1266,21 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Tokens$Delete extends StandardParameters {
+    /** The Client ID of the application the token is issued to. */
     "clientId"?: string;
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Tokens$Get extends StandardParameters {
+    /** The Client ID of the application the token is issued to. */
     "clientId"?: string;
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Tokens$List extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
@@ -1066,6 +1291,7 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Twostepverification$Turnoff extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
@@ -1078,93 +1304,135 @@ export namespace admin_directory_v1 {
   }
 
   export interface Params$Resource$Users$Delete extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Users$Get extends StandardParameters {
+    /** A comma-separated list of schema names. All fields from these schemas are fetched. This should only be set when `projection=custom`. */
     "customFieldMask"?: string;
+    /** What subset of fields to fetch for this user. */
     "projection"?: string;
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
+    /** Whether to fetch the administrator-only or domain-wide public view of the user. For more information, see [Retrieve a user as a non-administrator](https://developers.google.com/workspace/admin/directory/v1/guides/manage-users#retrieve_users_non_admin). */
     "viewType"?: string;
   }
 
   export interface Params$Resource$Users$Insert extends StandardParameters {
+    /** Optional. Applies the option selected for [Find and add unmanaged users](https://knowledge.workspace.google.com/admin/users/find-and-add-unmanaged-users) to resolve conflicting accounts when set to `true`. Default: `false` */
     "resolveConflictAccount"?: boolean;
     requestBody?: Schema$User;
   }
 
   export interface Params$Resource$Users$List extends StandardParameters {
+    /** A comma-separated list of schema names. All fields from these schemas are fetched. This should only be set when `projection=custom`. */
     "customFieldMask"?: string;
+    /** The unique ID for the customer's Google Workspace account. In case of a multi-domain account, to fetch all users for a customer, use this field instead of `domain`. You can also use the `my_customer` alias to represent your account's `customerId`. The `customerId` is also returned as part of the [Users](https://developers.google.com/workspace/admin/directory/v1/reference/users) resource. You must provide either the `customer` or the `domain` parameter. */
     "customer"?: string;
+    /** The domain name. Use this field to get users from only one domain. To return all domains for a customer account, use the `customer` query parameter instead. Either the `customer` or the `domain` parameter must be provided. */
     "domain"?: string;
+    /** Event on which subscription is intended (if subscribing) */
     "event"?: string;
+    /** Maximum number of results to return. */
     "maxResults"?: number;
+    /** Property to use for sorting results. */
     "orderBy"?: string;
+    /** Token to specify next page in the list. The page token is only valid for three days. */
     "pageToken"?: string;
+    /** What subset of fields to fetch for this user. */
     "projection"?: string;
+    /** Query string for searching user fields. For more information on constructing user queries, see [Search for Users](https://developers.google.com/workspace/admin/directory/v1/guides/search-users). */
     "query"?: string;
+    /** If set to `true`, retrieves the list of deleted users. (Default: `false`) */
     "showDeleted"?: string;
+    /** Whether to return results in ascending or descending order, ignoring case. */
     "sortOrder"?: string;
+    /** Whether to fetch the administrator-only or domain-wide public view of the user. For more information, see [Retrieve a user as a non-administrator](https://developers.google.com/workspace/admin/directory/v1/guides/manage-users#retrieve_users_non_admin). */
     "viewType"?: string;
   }
 
   export interface Params$Resource$Users$Makeadmin extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
     requestBody?: Schema$UserMakeAdmin;
   }
 
   export interface Params$Resource$Users$Patch extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
     requestBody?: Schema$User;
   }
 
   export interface Params$Resource$Users$Signout extends StandardParameters {
+    /** Identifies the target user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Users$Undelete extends StandardParameters {
+    /** The immutable id of the user */
     "userKey"?: string;
     requestBody?: Schema$UserUndelete;
   }
 
   export interface Params$Resource$Users$Update extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
     requestBody?: Schema$User;
   }
 
   export interface Params$Resource$Users$Watch extends StandardParameters {
+    /** Comma-separated list of schema names. All fields from these schemas are fetched. This should only be set when projection=custom. */
     "customFieldMask"?: string;
+    /** Immutable ID of the Google Workspace account. In case of multi-domain, to fetch all users for a customer, fill this field instead of domain. */
     "customer"?: string;
+    /** Name of the domain. Fill this field to get users from only this domain. To return all users in a multi-domain fill customer field instead." */
     "domain"?: string;
+    /** Events to watch for. */
     "event"?: string;
+    /** Maximum number of results to return. */
     "maxResults"?: number;
+    /** Column to use for sorting results */
     "orderBy"?: string;
+    /** Token to specify next page in the list */
     "pageToken"?: string;
+    /** What subset of fields to fetch for this user. */
     "projection"?: string;
+    /** Query string search. Contains one or more search clauses, each with a field, operator, and value. For complete documentation, go to [Search for users](https://developers.google.com/workspace/admin/directory/v1/guides/search-users). */
     "query"?: string;
+    /** If set to true, retrieves the list of deleted users. (Default: false) */
     "showDeleted"?: string;
+    /** Whether to return results in ascending or descending order. */
     "sortOrder"?: string;
+    /** Whether to fetch the administrator-only or domain-wide public view of the user. For more information, see [Retrieve a user as a non-administrator](https://developers.google.com/workspace/admin/directory/v1/guides/manage-users#retrieve_users_non_admin). */
     "viewType"?: string;
     requestBody?: Schema$Channel;
   }
 
   export interface Params$Resource$Users$Aliases$Delete extends StandardParameters {
+    /** The alias to be removed. */
     "alias"?: string;
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Users$Aliases$Insert extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
     requestBody?: Schema$Alias;
   }
 
   export interface Params$Resource$Users$Aliases$List extends StandardParameters {
+    /** Events to watch for. */
     "event"?: string;
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Users$Aliases$Watch extends StandardParameters {
+    /** Events to watch for. */
     "event"?: string;
+    /** Email or immutable ID of the user */
     "userKey"?: string;
     requestBody?: Schema$Channel;
   }
@@ -1172,24 +1440,28 @@ export namespace admin_directory_v1 {
   export interface Resource$Users$Aliases {
     "delete": Method<Params$Resource$Users$Aliases$Delete, void, "alias" | "userKey">;
     "insert": Method<Params$Resource$Users$Aliases$Insert, Schema$Alias, "userKey">;
-    "list": Method<Params$Resource$Users$Aliases$List, Schema$Aliases, "userKey">;
-    "watch": Method<Params$Resource$Users$Aliases$Watch, Schema$Channel, "userKey">;
+    "list": Method<Params$Resource$Users$Aliases$List, Schema$Aliases, "userKey", false, { "event"?: "add" | "delete" }>;
+    "watch": Method<Params$Resource$Users$Aliases$Watch, Schema$Channel, "userKey", false, { "event"?: "add" | "delete" }>;
   }
 
   export interface Params$Resource$Users$Photos$Delete extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Users$Photos$Get extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Users$Photos$Patch extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
     requestBody?: Schema$UserPhoto;
   }
 
   export interface Params$Resource$Users$Photos$Update extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
     requestBody?: Schema$UserPhoto;
   }
@@ -1204,28 +1476,31 @@ export namespace admin_directory_v1 {
   export interface Resource$Users {
     "createGuest": Method<Params$Resource$Users$Createguest, Schema$User>;
     "delete": Method<Params$Resource$Users$Delete, void, "userKey">;
-    "get": Method<Params$Resource$Users$Get, Schema$User, "userKey">;
+    "get": Method<Params$Resource$Users$Get, Schema$User, "userKey", false, { "projection"?: "basic" | "custom" | "full"; "viewType"?: "admin_view" | "domain_public" }>;
     "insert": Method<Params$Resource$Users$Insert, Schema$User>;
-    "list": Method<Params$Resource$Users$List, Schema$Users>;
+    "list": Method<Params$Resource$Users$List, Schema$Users, never, false, { "event"?: "add" | "delete" | "makeAdmin" | "undelete" | "update"; "orderBy"?: "email" | "familyName" | "givenName"; "projection"?: "basic" | "custom" | "full"; "sortOrder"?: "ASCENDING" | "DESCENDING"; "viewType"?: "admin_view" | "domain_public" }>;
     "makeAdmin": Method<Params$Resource$Users$Makeadmin, void, "userKey">;
     "patch": Method<Params$Resource$Users$Patch, Schema$User, "userKey">;
     "signOut": Method<Params$Resource$Users$Signout, void, "userKey">;
     "undelete": Method<Params$Resource$Users$Undelete, void, "userKey">;
     "update": Method<Params$Resource$Users$Update, Schema$User, "userKey">;
-    "watch": Method<Params$Resource$Users$Watch, Schema$Channel>;
+    "watch": Method<Params$Resource$Users$Watch, Schema$Channel, never, false, { "event"?: "add" | "delete" | "makeAdmin" | "undelete" | "update"; "orderBy"?: "email" | "familyName" | "givenName"; "projection"?: "basic" | "custom" | "full"; "sortOrder"?: "ASCENDING" | "DESCENDING"; "viewType"?: "admin_view" | "domain_public" }>;
     "aliases": Resource$Users$Aliases;
     "photos": Resource$Users$Photos;
   }
 
   export interface Params$Resource$Verificationcodes$Generate extends StandardParameters {
+    /** Email or immutable ID of the user */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Verificationcodes$Invalidate extends StandardParameters {
+    /** Email or immutable ID of the user */
     "userKey"?: string;
   }
 
   export interface Params$Resource$Verificationcodes$List extends StandardParameters {
+    /** Identifies the user in the API request. The value can be the user's primary email address, alias email address, or unique user ID. */
     "userKey"?: string;
   }
 
