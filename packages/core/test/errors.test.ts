@@ -426,3 +426,108 @@ it("keeps credential recovery separate from transient retry filters", async () =
   ).toBe(200);
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+it.each([true, false])(
+  "aborts an injected download before or during reading (pending: %s)",
+  async (pending) => {
+    const controller = new AbortController();
+    const cancel = vi.fn();
+    const source = new ReadableStream<Uint8Array>({ cancel });
+    const fetchImplementation = vi.fn(async () => new Response(source));
+    const { data } = await service({ fetchImplementation, signal: controller.signal }).get(
+      {},
+      { responseType: "stream" },
+    );
+    const reader = data!.getReader();
+    const read = pending ? reader.read() : undefined;
+    const reason = new Error("stop download");
+    controller.abort(reason);
+    await expect(read ?? reader.read()).rejects.toBe(reason);
+    expect(cancel).toHaveBeenCalledExactlyOnceWith(reason);
+    expect(source.locked).toBe(false);
+    expect(fetchImplementation).toHaveBeenCalledOnce();
+  },
+);
+
+it("forwards consumer cancellation and detaches the signal", async () => {
+  const controller = new AbortController();
+  const cancel = vi.fn();
+  const pull = vi.fn();
+  const source = new ReadableStream<Uint8Array>({ cancel, pull }, { highWaterMark: 0 });
+  const { data } = await service({
+    fetch: async () => new Response(source),
+    signal: controller.signal,
+  }).get({}, { responseType: "stream" });
+  expect(pull).not.toHaveBeenCalled();
+  await data!.cancel("finished");
+  controller.abort();
+  expect(cancel).toHaveBeenCalledExactlyOnceWith("finished");
+  expect(source.locked).toBe(false);
+});
+
+it("releases a completed download without retaining its abort listener", async () => {
+  const controller = new AbortController();
+  const remove = vi.spyOn(controller.signal, "removeEventListener");
+  const source = new Response("abc").body!;
+  const { data } = await service({
+    fetch: async () => new Response(source),
+    signal: controller.signal,
+  }).get({}, { responseType: "stream" });
+  remove.mockClear();
+  expect(await new Response(data).text()).toBe("abc");
+  expect(remove).toHaveBeenCalledWith("abort", expect.any(Function));
+  expect(source.locked).toBe(false);
+  controller.abort();
+});
+
+it("does not wrap an injected download for the request deadline alone", async () => {
+  const source = new Response("abc").body!;
+  const { data } = await service({ fetch: async () => new Response(source), timeout: 1000 }).get(
+    {},
+    { responseType: "stream" },
+  );
+  expect(data).toBe(source);
+  await data!.cancel();
+});
+
+it("keeps the upstream status when buffering a nonstandard response", async () => {
+  const fetch = async () => {
+    const response = Response.json({ value: 1 });
+    return Object.defineProperty(response, "status", { value: 610 });
+  };
+  const client = service({ fetch, timeout: 1000 });
+  const response = await client.get({}, { validateStatus: (s) => s === 610 });
+  expect(response.status).toBe(610);
+  expect(response.data).toEqual({ value: 1 });
+  await expect(client.get({}, { validateStatus: () => false })).rejects.toMatchObject({
+    status: 610,
+    response: { data: { value: 1 } },
+  });
+});
+
+it("rejects a buffered download interrupted after its first chunk", async () => {
+  const controller = new AbortController();
+  const reason = new Error("interrupted");
+  const cancel = vi.fn();
+  const fetch = vi.fn(
+    async () =>
+      new Response(
+        new ReadableStream(
+          {
+            start(stream) {
+              stream.enqueue(new TextEncoder().encode("partial"));
+            },
+            pull() {
+              controller.abort(reason);
+            },
+            cancel,
+          },
+          { highWaterMark: 0 },
+        ),
+      ),
+  );
+  await expect(
+    service({ fetch, signal: controller.signal }).get({}, { responseType: "text" }),
+  ).rejects.toBe(reason);
+  expect(cancel).toHaveBeenCalledExactlyOnceWith(reason);
+  expect(fetch).toHaveBeenCalledOnce();
+});
