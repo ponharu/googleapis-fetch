@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
@@ -107,6 +108,27 @@ async function exercise(google) {
   );
   assert.equal(cached.status, 304);
   results.push([cached.status, cached.data, cached.headers.get("etag")]);
+  const eventsClient = google.calendar({
+    version: "v3",
+    params: {
+      requestBody: {
+        start: { date: "2026-01-01" },
+        end: { date: "2026-01-02" },
+        attendees: [{ email: "guest@example.org" }],
+      },
+    },
+  });
+  const inserted = await eventsClient.events.insert(
+    {
+      calendarId: "primary",
+      requestBody: runInNewContext('({ summary: "Meeting", attendees: [{ optional: true }] })'),
+    },
+    { rootUrl },
+  );
+  results.push(inserted.data);
+  const youtube = google.youtube({ version: "v3", params: { part: ["id", "status"] } });
+  const videos = await youtube.videos.list({ part: ["snippet"] }, { rootUrl });
+  results.push(videos.data);
   return results;
 }
 

@@ -17,7 +17,7 @@ const operations = {
 for (const status of [503, 401, 403]) {
   for (const method of Object.keys(operations)) await compare(method, status);
 }
-for (const status of [408, 429, 501, 404, 200, 304]) await compare("GET", status);
+for (const status of [408, 429, 501, 400, 404, 200, 304]) await compare("GET", status);
 await compare("DELETE", 204);
 
 console.log(rows.map((row) => "| " + row.join(" | ") + " |").join("\n"));
@@ -60,7 +60,11 @@ async function exercise(google, method, status) {
     response.statusCode = retry ? 200 : status;
     assert.equal(request.method, method);
     calls.push(String(response.statusCode));
-    if (response.statusCode < 400 && !retry) response.end();
+    if (status === 400)
+      response.end(
+        JSON.stringify({ error: "invalid_grant", error_description: "Example description" }),
+      );
+    else if (response.statusCode < 400 && !retry) response.end();
     else response.end(JSON.stringify(retry ? { id: "ok" } : { error: { message: "test" } }));
   });
   server.listen(0, "127.0.0.1");
@@ -77,6 +81,7 @@ async function exercise(google, method, status) {
     } catch (error) {
       if (!error.response) throw error;
       assert.equal(String(error.response.status), calls.at(-1));
+      if (status === 400) assert.equal(error.message, "invalid_grant");
       calls.push("error");
     }
     return calls.join(" → ");

@@ -28,6 +28,8 @@ Run `bun run test:coverage` for statements, branches, functions and lines in pac
 
 Service options set to `undefined` inherit the current global defaults. A parameter set to `undefined` inherits the configured value. Explicit values such as `false`, `0` and `""` override defaults. An explicit `key` takes precedence over a string API key supplied through `auth`.
 
+Plain objects merge by field at every level. For example, if `params.requestBody` supplies a Calendar event's start and end, pass `requestBody: { summary: "Meeting" }` to keep both dates. Arrays merge by index. With YouTube defaults of `part: ["id", "status"]`, passing `part: ["snippet"]` sends both `snippet` and `status`. To send fewer entries, omit the array from the defaults and supply it per call. Media bodies and class instances are replaced as a whole.
+
 Use `fetchImplementation` to supply the API transport on `google.options()`, the service, or an individual request. The request wins over the service, which wins over global defaults, even when mixing `fetchImplementation` with the existing `fetch` alias. At the same level, `fetch` wins. Neither option changes how credentials are obtained. Configure token exchanges on the authentication client separately.
 
 The [transport inventory](../test/transport-options.ts) checks option names and retry settings against the pinned Node declarations during type checking. It covers the documented subset of each option, including `responseType` on services and requests. TypeScript can accept extra properties when you pass a variable. For example, `cache` is ignored even if the call compiles. After building, run `node scripts/compare-core.mjs` to check transport selection, retries, aborts, deadlines and the `cache` difference with and without OAuth on loopback.
@@ -45,6 +47,8 @@ Bodyless GET and HEAD requests share a retry budget across transport failures, H
 The default allows three retries. Use `retry: false` or `retryConfig: { httpMethodsToRetry: [] }` to disable transient retries. This list only narrows the supported GET and HEAD methods. Listing writes in JavaScript does not enable them. Retry count, initial delay and method list inherit independently from global, service and per-call settings. A later list replaces the earlier one. The filter does not disable OAuth recovery.
 
 After building, `node scripts/runtime.mjs workers` tests native fetch against a loopback server that disconnects before headers and during JSON transfer.
+
+If an HTTP retry delay would reach or exceed the remaining request timeout, the SDK returns the HTTP failure immediately. The budget includes time spent waiting for credentials and earlier attempts. A caller-provided signal has no visible deadline and can interrupt a wait at any time.
 
 The request timeout and abort signal bound the wait for credentials, transport, retry delays and buffered bodies. A custom fetch function must honor `init.signal` to stop its own underlying work. If it returns a response after cancellation, the client discards the body.
 
