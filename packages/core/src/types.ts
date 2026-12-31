@@ -93,9 +93,11 @@ declare const strictMethod: unique symbol;
 
 /** Require Discovery parameters and optionally check their enum values. */
 export type StrictClient<T, Mode extends "required" | "enums" = "required"> = {
-  [K in keyof T]: T[K] extends { readonly [strictMethod]?: infer M extends Record<Mode, unknown> }
-    ? M[Mode]
-    : StrictClient<T[K], Mode>;
+  [K in keyof T]: K extends "context"
+    ? T[K]
+    : T[K] extends { readonly [strictMethod]?: infer M extends Record<Mode, unknown> }
+      ? M[Mode]
+      : StrictClient<T[K], Mode>;
 };
 
 export interface Method<

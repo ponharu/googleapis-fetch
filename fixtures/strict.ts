@@ -13,12 +13,13 @@ import type {
   drive_v3,
   MethodOptions as DriveOptions,
 } from "@googleapis/drive";
-import { google, type StrictClient } from "googleapis";
+import { calendar_v3, google, type StrictClient } from "googleapis";
 import { drive, type StrictClient as StrictDrive } from "@googleapis/drive";
 
 export async function checkStrictClients(options: { responseType?: "text" }) {
   const calendar = google.calendar("v3");
   const strict: StrictClient<typeof calendar> = calendar;
+  new calendar_v3.Resource$Events(strict.context);
   const driveClient = drive("v3");
   const standalone: StrictDrive<typeof driveClient> = driveClient;
 

@@ -1,4 +1,4 @@
-import { google, type calendar_v3 } from "googleapis";
+import { google, calendar_v3 } from "googleapis";
 import { calendar } from "@googleapis/calendar";
 
 import { serviceAccount } from "./migration.js";
@@ -75,7 +75,35 @@ export async function exercise(rootUrl: string) {
     const e = error as { response?: { status: number; data: unknown } };
     failure = { status: e.response?.status, data: e.response?.data };
   }
+  const events = new calendar_v3.Resource$Events(api.context);
+  google.options({ params: { quotaUser: "global", maxResults: 9 } });
+  const callback = await new Promise((resolve, reject) => {
+    const returned = events.list(
+      { calendarId: "primary", maxResults: 0 },
+      { params: { fields: "items(id)", maxResults: 2 } },
+      (error, response) => {
+        if (error) reject(error);
+        else resolve({ data: response?.data, status: response?.status });
+      },
+    );
+    if (returned !== undefined) reject(new Error("Unexpected callback return"));
+  });
+  google.options();
+  const callbackFailure = await new Promise((resolve, reject) => {
+    events.get({ calendarId: "primary", eventId: "missing" }, (error, response) => {
+      if (!error || response) reject(new Error("Expected only a callback error"));
+      else resolve((error as { response?: { status: number } }).response?.status);
+    });
+  });
+  const empty = google.calendar({ version: "v3", rootUrl, auth: new google.auth.OAuth2() });
+  const authFailure = await empty.colors.get().then(
+    () => false,
+    (error: unknown) => error instanceof Error && !("response" in error),
+  );
   return {
+    callback,
+    callbackFailure,
+    authFailure,
     account: await serviceAccount("app@example.org", "synthetic"),
     results: results.map(({ data, status, headers }) => ({
       data,
