@@ -1,4 +1,4 @@
-import type { ApiResponse, RequestOptions } from "./types.js";
+import type { GaxiosResponse, RequestOptions } from "./types.js";
 
 const apiErrorBrand = Symbol.for("googleapis-fetch.ApiError");
 
@@ -12,7 +12,7 @@ export class ApiError extends Error {
   readonly errors?: unknown[];
 
   constructor(
-    readonly response: ApiResponse<unknown>,
+    readonly response: GaxiosResponse<unknown>,
     options?: ErrorOptions,
   ) {
     const { data } = response;
@@ -44,7 +44,7 @@ export async function send(
   options: RequestOptions,
   deadline: number | undefined,
   recover?: () => Promise<Headers | undefined>,
-): Promise<ApiResponse<unknown>> {
+): Promise<GaxiosResponse<unknown>> {
   const config = { url, method: init.method! };
   const transport = options.fetch ?? options.fetchImplementation;
   const fetcher = transport ?? fetch;
@@ -70,7 +70,17 @@ export async function send(
       void response.body?.cancel().catch(() => undefined);
       throw signal.reason;
     }
-    const { headers, status, statusText } = response;
+    const { headers, status, statusText, ok, url: responseUrl, redirected, type } = response;
+    const metadata = {
+      headers,
+      status,
+      statusText,
+      config,
+      ok,
+      url: responseUrl,
+      redirected,
+      type,
+    };
     let accepted: boolean;
     try {
       accepted = options.validateStatus
@@ -94,7 +104,7 @@ export async function send(
             ? cancellable(response.body, options.signal)
             : await read(buffered ? abortable(response) : response, options.responseType, status);
         if (buffered) signal?.throwIfAborted();
-        return { data, headers, status, statusText, config };
+        return { data, ...metadata };
       } catch (error) {
         signal?.throwIfAborted();
         if (!buffered || !response.ok || attempt >= retries || !retryable(error)) throw error;
@@ -145,7 +155,7 @@ export async function send(
       failure ??= { cause };
     }
     signal?.throwIfAborted();
-    throw new ApiError({ data, headers, status, statusText, config }, failure);
+    throw new ApiError({ data, ...metadata }, failure);
   }
 
   function abortable(response: Response) {

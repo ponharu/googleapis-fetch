@@ -648,3 +648,22 @@ it.each([
   });
   expect(fetch).toHaveBeenCalledOnce();
 });
+
+it("keeps the original response metadata when buffering custom transport bodies", async () => {
+  const signal = new AbortController().signal;
+  const api = service({
+    signal,
+    headers: { "x-private": "test" },
+    fetch: async () => Response.json({ value: 1 }, { status: 404 }),
+    validateStatus: () => true,
+  });
+  const result = await api.get();
+  expect(result).toMatchObject({
+    ok: false,
+    url: "",
+    redirected: false,
+    type: "default",
+    data: { value: 1 },
+  });
+  expect(result.config).toEqual({ url: new URL("https://api.example/v1"), method: "GET" });
+});

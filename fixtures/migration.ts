@@ -164,3 +164,20 @@ export async function listEventsWithDefaults() {
   const response = await client.events.list({ calendarId: "primary" }, { params });
   return response.data.items;
 }
+
+export async function responseMetadata(pending: Common.GaxiosPromise<calendar_v3.Schema$Events>) {
+  const client = google.calendar("v3");
+  const context: Common.APIRequestContext = client.context;
+  const configurable: Common.GoogleConfigurable = context;
+  const params = { calendarId: "primary" };
+  const response: Common.GaxiosResponse<calendar_v3.Schema$Events> = await pending;
+  const done: Common.BodyResponseCallback<calendar_v3.Schema$Events> = (_, result) => {
+    if (!result) return;
+    const callback: Common.GaxiosResponseWithHTTP2<calendar_v3.Schema$Events> = result;
+    callback.url.toUpperCase();
+  };
+  client.events.list(params, done);
+  const { ok, url, redirected, type } = await client.events.list(params);
+  const metadata: [boolean, string, boolean, ResponseType] = [ok, url, redirected, type];
+  return { configurable, metadata, items: response.data.items };
+}

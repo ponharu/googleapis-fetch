@@ -1,7 +1,7 @@
 import { withDeadline, joinPending, type Pending } from "./deadline.js";
 import { apiRequest, type GoogleRequestOptions } from "./api-request.js";
 import { GoogleTokenVerifier, type VerifyIdTokenOptions, type LoginTicket } from "./login.js";
-import type { ApiResponse, BodyResponseCallback } from "../../core/src/types.js";
+import type { GaxiosResponse, BodyResponseCallback } from "../../core/src/types.js";
 export interface Credentials {
   access_token?: string | null;
   refresh_token?: string | null;
@@ -345,11 +345,11 @@ export class OAuth2Client {
     void result.then((ticket) => callback(null, ticket), callback);
   }
 
-  request<T = unknown>(options: GoogleRequestOptions): Promise<ApiResponse<T>>;
+  request<T = unknown>(options: GoogleRequestOptions): Promise<GaxiosResponse<T>>;
   request<T = unknown>(options: GoogleRequestOptions, callback: BodyResponseCallback<T>): void;
   request<T = unknown>(options: GoogleRequestOptions, callback?: BodyResponseCallback<T>) {
     const result = apiRequest(this, this.options.fetch ?? globalThis.fetch, options) as Promise<
-      ApiResponse<T>
+      GaxiosResponse<T>
     >;
     if (!callback) return result;
     void result.then((response) => callback(null, response), callback);
