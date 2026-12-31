@@ -68,6 +68,7 @@ input and request bodies separately. Google enforces service-specific constraint
 
 ## Narrow responses by status
 
+Import `withResponseStatus` from the same package as the service.
 Call `withResponseStatus(client)` to get the same service with status-aware types
 for promises and callbacks. This returns a `StrictClient<typeof client, "required", "status">`.
 Pass `"enums"` as the second argument to check enum values too.
@@ -80,8 +81,8 @@ const params = { calendarId: "primary", eventId: "event" };
 const result = await calendar.events.get(params);
 if (result.status === 304) {
   // Use the cached event. result.data is "".
-} else if (result.status === 200) {
-  console.log(result.data?.summary);
+} else if (result.status === 200 && result.data) {
+  console.log(result.data.summary);
 }
 
 calendar.events.get(params, { validateStatus: () => true }, (error, response) => {
@@ -90,7 +91,10 @@ calendar.events.get(params, { validateStatus: () => true }, (error, response) =>
 ```
 
 For default and JSON reads, 204 and 205 return `undefined`, and 304 returns `""`.
-Other 2xx responses allow an empty body (`undefined`) alongside the declared schema.
+For other 2xx responses, a missing body returns `undefined`. An empty text stream or
+an empty stream without a content type returns `""` by default, even for methods
+with no declared response. Use `responseType: "json"` to read these as `undefined`.
+
 The client normally rejects statuses outside 2xx and 304. A request, client or global
 `validateStatus` can admit them, so their data stays `unknown` even when the call
 omits the validator. Check the status before using schema fields.

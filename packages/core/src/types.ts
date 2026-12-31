@@ -135,17 +135,18 @@ type StatusCodes<H extends number> = `${H}${Digit}${Digit}` extends `${infer N e
   : never;
 
 type WithStatus<S extends number, T> = ApiResponse<T> & { status: S };
+type SuccessData<T, R> = Result<
+  Exclude<T, void> | undefined | (R extends undefined ? "" : never),
+  R
+>;
 type EmptyData<T, R> = R extends "stream" ? null : R extends "text" ? "" : Result<T, R>;
 
 // A service's type cannot tell us which statuses client or global defaults accept.
 type StatusResponse<T, R> =
-  | WithStatus<
-      Exclude<StatusCodes<2>, 204 | 205>,
-      Result<T extends void ? undefined : T | undefined, R>
-    >
+  | WithStatus<Exclude<StatusCodes<2>, 204 | 205>, SuccessData<T, R>>
   | WithStatus<204 | 205, EmptyData<undefined, R>>
   | WithStatus<304, EmptyData<"", R>>
-  | WithStatus<0 | Exclude<StatusCodes<1 | 3 | 4 | 5>, 304>, Result<unknown, R>>;
+  | WithStatus<0 | Exclude<StatusCodes<1 | 3 | 4 | 5 | 6 | 7 | 8 | 9>, 304>, Result<unknown, R>>;
 
 type ResponseType<O> = O extends RequestOptions
   ? "responseType" extends keyof O

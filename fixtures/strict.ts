@@ -257,23 +257,40 @@ export async function checkStatuses(options: { responseType?: "blob" }, alt: str
     result.data.summary?.toUpperCase();
   }
   if (result.status === 200) {
-    // @ts-expect-error Even a successful response may be empty
-    result.data.summary?.toUpperCase();
+    // @ts-expect-error Optional chaining still permits an empty string
     result.data?.summary?.toUpperCase();
+    if (result.data) result.data.summary?.toUpperCase();
+  }
+  const parsed = await events.get(params, { responseType: "json" });
+  if (parsed.status === 200) {
+    // @ts-expect-error Even a JSON response can be empty
+    parsed.data.summary?.toUpperCase();
+    parsed.data?.summary?.toUpperCase();
   }
   if (result.status === 204 || result.status === 205) {
     const _empty: undefined = result.data;
   }
   const deleted = await events.delete(params);
   if (deleted.status === 200) {
-    const _empty: undefined = deleted.data;
+    const _empty: "" | undefined = deleted.data;
+    // @ts-expect-error A void method can return an empty text body
+    const _missing: undefined = deleted.data;
+  }
+  const parsedDelete = await events.delete(params, { responseType: "json" });
+  if (parsedDelete.status === 200) {
+    const _empty: undefined = parsedDelete.data;
+  }
+  const custom = await events.get(params, { validateStatus: (status: number) => status === 999 });
+  if (custom.status === 999) {
+    // @ts-expect-error A custom transport status has no guaranteed schema
+    custom.data?.summary?.toUpperCase();
   }
   events.get(params, { validateStatus: (status) => status === 404 || status === 200 }, (_, res) => {
     if (res?.status === 404) {
       // @ts-expect-error The validator makes no guarantees about the error body
       res.data?.summary?.toUpperCase();
     }
-    if (res?.status === 200) res.data?.summary?.toUpperCase();
+    if (res?.status === 200 && res.data) res.data.summary?.toUpperCase();
   });
   events.get(params, (_, res) => {
     if (res?.status === 304) {
@@ -286,9 +303,9 @@ export async function checkStatuses(options: { responseType?: "blob" }, alt: str
   // @ts-expect-error Status is a response view, not a parameter-checking mode
   driveWithStatus(files, "status");
   const list = await api.files.list();
-  if (list.status === 200) list.data?.files?.map((file) => file.id);
+  if (list.status === 200 && list.data) list.data.files?.map((file) => file.id);
   api.files.list((_, res) => {
-    if (res?.status === 200) res.data?.files?.map((file) => file.id);
+    if (res?.status === 200 && res.data) res.data.files?.map((file) => file.id);
     // @ts-expect-error Global options could admit a non-success response
     res?.data?.files?.slice();
   });
