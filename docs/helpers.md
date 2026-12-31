@@ -127,3 +127,48 @@ other query options consistent across calls.
 - Tasks: `complete(client, tasklist, task)` and `reopen(client, tasklist, task)`.
 - Chat: `reply(client, spaceName, threadName, text)` fails if the thread cannot be used.
 - People: await `warmup(client, readMask)` before searching contacts.
+
+## YouTube video uploads
+
+Use this helper on Node.js or Cloudflare Workers. Browser Fetch may hide the status
+and headers of a 308 response in manual redirect mode. Browser uploads are unsupported.
+
+Use `googleapis-fetch/youtube/helpers` to upload a video in chunks with an OAuth2 client
+authorized for video uploads. The [YouTube protocol](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol)
+separates creating a video upload session from transferring its bytes.
+
+```ts
+import { startResumable, resumeUpload } from "googleapis-fetch/youtube/helpers";
+import type { OAuth2Client } from "googleapis-fetch/youtube";
+
+async function uploadVideo(
+  auth: OAuth2Client,
+  video: Blob,
+  saveSession: (url: string) => Promise<void>,
+) {
+  const session = await startResumable(
+    { snippet: { title: "Example" }, status: { privacyStatus: "private" } },
+    video,
+    { auth, part: ["snippet", "status"], notifySubscribers: false },
+  );
+  await saveSession(session);
+  return resumeUpload(session, video, { auth });
+}
+```
+
+Store the session URL privately with the source version and chunk size. To continue,
+call `resumeUpload` with that URL and the same source. Each call checks the server's
+offset before sending data. Both steps accept an abort signal and an optional Fetch
+transport. Use the default 8 MiB chunks or set `chunkSize` to a positive multiple of
+256 KiB on resume. Keep it constant for that session. The last chunk may be shorter.
+
+A versioned `RangeSource` can read from storage without loading the complete video.
+One chunk is requested at a time. Transport buffers and any Blob already held in
+memory are additional. The helper accepts the HTTPS video upload path on
+`www.googleapis.com` or `youtube.googleapis.com` with a resumable upload ID.
+It requests fresh authorization headers for each probe and upload and never follows
+a redirect to a different session.
+
+A 404 means the session is unavailable. Check whether the video already exists
+before creating another session. If the server confirms completion but its response
+cannot be recovered, `UploadMetadataError` indicates that the upload finished.

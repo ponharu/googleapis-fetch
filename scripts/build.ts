@@ -49,7 +49,7 @@ if (packages.length) {
 for (const name of packages) {
   const dir = `packages/${name}`;
   const parts = entries(name);
-  const expected = manifest(name, parts.length > 1);
+  const expected = manifest(name, parts.includes("helpers"));
   const file = `${dir}/package.json`;
   if (write) writeFileSync(file, JSON.stringify(expected, null, 2) + "\n");
   if (!isDeepStrictEqual(JSON.parse(readFileSync(file, "utf8")), expected))
@@ -92,6 +92,7 @@ for (const name of packages) {
   cpSync("LICENSE", `${dir}/LICENSE`);
 }
 function entries(name: string) {
+  if (name === "googleapis-fetch") return ["index", "youtubeHelpers"];
   return existsSync(`packages/${name}/src/helpers.ts`) ? ["index", "helpers"] : ["index"];
 }
 

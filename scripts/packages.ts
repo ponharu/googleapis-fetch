@@ -41,6 +41,7 @@ export function manifest(name: string, helpers: boolean) {
             ]),
           )
         : {}),
+      ...(aggregate ? { "./youtube/helpers": entry(name, "youtubeHelpers") } : {}),
       "./package.json": "./package.json",
     },
     ...(!internal ? { publishConfig: { access: "public" as const } } : {}),

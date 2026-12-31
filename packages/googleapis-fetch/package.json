@@ -199,6 +199,16 @@
         "default": "./dist/youtube.cjs"
       }
     },
+    "./youtube/helpers": {
+      "import": {
+        "types": "./dist/types/googleapis-fetch/src/youtubeHelpers.d.ts",
+        "default": "./dist/youtubeHelpers.js"
+      },
+      "require": {
+        "types": "./dist/types/googleapis-fetch/src/youtubeHelpers.d.cts",
+        "default": "./dist/youtubeHelpers.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

@@ -15,7 +15,25 @@ async function checkWorker() {
     target: "es2022",
     format: "esm",
   });
+  const ranges = [];
+  const endpoint = "https://www.googleapis.com/upload/youtube/v3/videos";
+  const session = endpoint + "?uploadType=resumable&upload_id=sample";
   const mf = new Miniflare({
+    async outboundService(request) {
+      assert.equal(request.headers.get("authorization"), "Bearer synthetic");
+      if (request.method === "POST") {
+        assert.equal(request.url.split("?")[0], endpoint);
+        assert.equal(request.headers.get("x-upload-content-length"), "262149");
+        return new Response(null, { headers: { location: session } });
+      }
+      assert.equal(request.url, session);
+      const bytes = new Uint8Array(await request.arrayBuffer());
+      ranges.push([request.headers.get("content-range"), bytes.length]);
+      if (!bytes.length) return new Response(null, { status: 308 });
+      if (bytes.length === 262144)
+        return new Response(null, { status: 308, headers: { range: "bytes=0-262143" } });
+      return Response.json({ id: "video" }, { status: 201 });
+    },
     modules: true,
     script: result.outputFiles[0].text,
     compatibilityDate: "2026-06-01",
@@ -24,6 +42,12 @@ async function checkWorker() {
   const first = ["bytes 2-262145/262149", 262144, 42, 0];
   try {
     const run = async (path) => (await mf.dispatchFetch("https://example.org/" + path)).json();
+    assert.deepEqual(await run("youtube"), { id: "video" });
+    assert.deepEqual(ranges, [
+      ["bytes */262149", 0],
+      ["bytes 0-262143/262149", 262144],
+      ["bytes 262144-262148/262149", 5],
+    ]);
     assert.deepEqual(await run("ok"), {
       writes: [first, ["bytes 262146-262148/262149", 3, 0, 77]],
     });

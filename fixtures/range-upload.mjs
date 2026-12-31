@@ -1,3 +1,7 @@
+import {
+  startResumable,
+  resumeUpload as resumeVideo,
+} from "../packages/googleapis-fetch/dist/youtubeHelpers.js";
 import { resumeUpload } from "../packages/drive/dist/helpers.js";
 import { r2Source } from "../examples/r2-upload.ts";
 
@@ -9,6 +13,21 @@ export default {
     bytes[size - 1] = 77;
     await FILES.put("report", bytes);
     const source = r2Source(FILES, await FILES.head("report"));
+    if (request.url.endsWith("/youtube")) {
+      const options = {
+        auth: {
+          async getRequestHeaders() {
+            return new Headers({ authorization: "Bearer synthetic" });
+          },
+        },
+        chunkSize: 256 * 1024,
+      };
+      const session = await startResumable({ status: { privacyStatus: "private" } }, source, {
+        ...options,
+        part: ["status"],
+      });
+      return Response.json(await resumeVideo(session, source, options));
+    }
     const writes = [];
     try {
       await resumeUpload("https://example.org/session", source, {
