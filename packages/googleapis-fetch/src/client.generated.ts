@@ -4,6 +4,7 @@ import type { ClientOptions } from "../../core/src/index.js";
 import { mergeOptions, mergeParams, toHeaders } from "../../core/src/params.js";
 import { admin_directory_v1, admin_reports_v1, admin_datatransfer_v1, VERSIONS as adminVersions } from "./admin.generated.js";
 import { createAdminFactory } from "./admin.factory.generated.js";
+import { bigquery_v2, type bigquery } from "./bigquery.generated.js";
 import { calendar_v3, type calendar } from "../../calendar/src/index.js";
 import { chat_v1, type chat } from "../../chat/src/index.js";
 import { classroom_v1, type classroom } from "./classroom.generated.js";
@@ -20,6 +21,7 @@ import { slides_v1, type slides } from "../../slides/src/index.js";
 import { tasks_v1, type tasks } from "../../tasks/src/index.js";
 
 export { admin_directory_v1, admin_reports_v1, admin_datatransfer_v1 };
+export { bigquery_v2 };
 export { calendar_v3 };
 export { chat_v1 };
 export { classroom_v1 };
@@ -47,6 +49,7 @@ export class GoogleApis {
   getSupportedAPIs(): Record<string, string[]> {
     return {
       admin: ["directory_v1","reports_v1","datatransfer_v1"],
+      bigquery: ["v2"],
       calendar: ["v3"],
       chat: ["v1"],
       classroom: ["v1"],
@@ -89,6 +92,7 @@ export class GoogleApis {
   }
 
   readonly admin = createAdminFactory(adminVersions, options => this.withDefaults(options));
+  readonly bigquery: typeof bigquery = (input) => new bigquery_v2.Bigquery(this.configure("v2", input));
   readonly calendar: typeof calendar = (input) => new calendar_v3.Calendar(this.configure("v3", input));
   readonly chat: typeof chat = (input) => new chat_v1.Chat(this.configure("v1", input));
   readonly classroom: typeof classroom = (input) => new classroom_v1.Classroom(this.configure("v1", input));

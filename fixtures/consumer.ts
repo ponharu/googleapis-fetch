@@ -24,6 +24,8 @@ export async function exercise(rootUrl: string) {
     start: { date: "2026-03-01" },
     end: { date: "2026-03-02" },
   };
+  const warehouse = google.bigquery({ version: "v2", ...options });
+  const projectId = "example.org:sample";
   const results = [
     await api.events.list(request, { params: { fields: "items(id)", maxResults: 2 } }),
     await standalone.events.insert({ calendarId: "primary", requestBody: event }),
@@ -53,6 +55,16 @@ export async function exercise(rootUrl: string) {
     await google
       .tasks({ version: "v1", ...options })
       .tasks.list({ tasklist: "work", showCompleted: false }),
+    await warehouse.jobs.query({
+      projectId,
+      requestBody: { query: "SELECT 1", useLegacySql: false },
+    }),
+    await warehouse.tabledata.insertAll({
+      projectId,
+      datasetId: "events",
+      tableId: "log$20260101",
+      requestBody: { rows: [{ insertId: "first", json: { count: 1, note: null } }] },
+    }),
     await google.classroom({ version: "v1", ...options }).courses.list({ pageSize: 10 }),
     await google
       .driveactivity({ version: "v2", ...options })
