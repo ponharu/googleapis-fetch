@@ -1,4 +1,4 @@
-import type { GaxiosResponse, RequestOptions } from "./types.js";
+import type { ApiResponse, GaxiosResponse, RequestOptions } from "./types.js";
 
 const apiErrorBrand = Symbol.for("googleapis-fetch.ApiError");
 
@@ -12,7 +12,7 @@ export class ApiError extends Error {
   readonly errors?: unknown[];
 
   constructor(
-    readonly response: GaxiosResponse<unknown>,
+    readonly response: ApiResponse<unknown>,
     options?: ErrorOptions,
   ) {
     const { data } = response;

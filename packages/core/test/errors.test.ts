@@ -667,3 +667,14 @@ it("keeps the original response metadata when buffering custom transport bodies"
   });
   expect(result.config).toEqual({ url: new URL("https://api.example/v1"), method: "GET" });
 });
+
+it("preserves manually supplied error responses without Fetch metadata", () => {
+  const response = {
+    status: 400,
+    statusText: "Bad Request",
+    headers: new Headers(),
+    config: { method: "GET", url: new URL("https://api.example") },
+    data: null,
+  };
+  expect(new ApiError(response).response).toBe(response);
+});
