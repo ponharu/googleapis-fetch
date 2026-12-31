@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { GoogleAuth, OAuth2Client } from "../src/index.js";
+import { AuthPlus, GoogleAuth, OAuth2Client } from "../src/index.js";
 
 const url = new URL("https://www.googleapis.com/drive/v3/files");
 
@@ -149,4 +149,21 @@ it("preserves a caller quota header without a configured quota project", async (
   } finally {
     vi.unstubAllEnvs();
   }
+});
+
+it("keeps AuthPlus defaults separate from concurrent explicit clients", async () => {
+  const auth = new AuthPlus({ apiKey: "default" });
+  const original = await auth.getClient();
+  const clients = await Promise.all([
+    auth.getClient({ apiKey: "one" }),
+    auth.getClient({ apiKey: "two" }),
+    Promise.resolve(auth.fromAPIKey("three")),
+  ]);
+  expect(
+    await Promise.all(
+      clients.map(async (client) => (await client.getRequestHeaders()).get("x-goog-api-key")),
+    ),
+  ).toEqual(["one", "two", "three"]);
+  expect(await auth.getClient()).toBe(original);
+  expect((await auth.getRequestHeaders()).get("x-goog-api-key")).toBe("default");
 });

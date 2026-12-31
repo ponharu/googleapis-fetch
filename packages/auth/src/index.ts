@@ -63,7 +63,7 @@ export type StrictGoogleAuthOptions = GoogleAuthOptions & {
       }
   );
 
-class ApiKeyClient extends OAuth2Client {
+class ApiKeyClient extends JWT {
   constructor(
     private readonly apiKey: string,
     options?: JWTOptions,
@@ -139,14 +139,24 @@ export class GoogleAuth {
         "Supply exactly one of credentials, authClient or apiKey. Automatic credential discovery is unsupported.",
       );
     if (authClient) this.client = authClient;
-    else if (apiKey) this.client = new ApiKeyClient(apiKey, this.options.clientOptions);
+    else if (apiKey) this.client = this.fromAPIKey(apiKey);
     else if (credentials) this.client = this.fromJSON(credentials);
     else throw new Error("Missing credentials");
     return this.client;
   }
 
-  fromJSON(json: JWTInput): OAuth2Client {
-    const { scopes, clientOptions } = this.options;
+  fromAPIKey(apiKey: string, options = this.options.clientOptions): JWT {
+    if (!apiKey) throw new Error("Missing API key");
+    return new ApiKeyClient(apiKey, options);
+  }
+
+  fromJSON(
+    json: JWTInput & { client_email: string; private_key: string; type?: "service_account" },
+    options?: JWTOptions,
+  ): JWT;
+  fromJSON(json: JWTInput, options?: JWTOptions): OAuth2Client;
+  fromJSON(json: JWTInput, clientOptions = this.options.clientOptions): OAuth2Client {
+    const { scopes } = this.options;
     const quotaProjectId = json.quota_project_id ?? clientOptions?.quotaProjectId;
     if (json.type === "authorized_user") {
       const { client_id, client_secret, refresh_token } = json;
@@ -176,14 +186,17 @@ export class GoogleAuth {
   }
 }
 
-export const auth = {
-  OAuth2: OAuth2Client,
-  OAuth2Client,
-  JWT,
-  GoogleAuth,
-  getClient(options?: GoogleAuthOptions) {
-    return new GoogleAuth(options).getClient();
-  },
-};
+export class AuthPlus extends GoogleAuth {
+  OAuth2 = OAuth2Client;
+  OAuth2Client = OAuth2Client;
+  JWT = JWT;
+  GoogleAuth = GoogleAuth;
+
+  override getClient(options?: GoogleAuthOptions) {
+    return options === undefined ? super.getClient() : new GoogleAuth(options).getClient();
+  }
+}
+
+export const auth = /* @__PURE__ */ new AuthPlus();
 export { LoginTicket, type VerifyIdTokenOptions, type TokenPayload } from "./login.js";
 export type { GoogleRequestOptions } from "./api-request.js";

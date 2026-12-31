@@ -158,12 +158,15 @@ function checkApiErrors(entries) {
 
 async function checkServices() {
   const source = [
-    'import { google, OAuth2Client } from "googleapis-fetch";',
+    'import { Common, google, OAuth2Client } from "googleapis-fetch";',
     `const oauth = new google.auth.OAuth2();
     oauth.refreshHandler = async () => ({ access_token: "example", expiry_date: Date.now() + 3600000 });
     // @ts-expect-error A handler must return an expiration time.
     oauth.refreshHandler = async () => ({ access_token: "example" });
     oauth.refreshHandler = undefined;`,
+    `if (!(google.auth instanceof Common.AuthPlus) || Common.JWT !== google.auth.JWT ||
+      Common.GoogleAuth !== google.auth.GoogleAuth || Common.OAuth2Client !== OAuth2Client)
+      throw Error("Different Common auth constructors");`,
     'if (OAuth2Client !== google.auth.OAuth2) throw Error("Different OAuth constructors");',
   ];
   const code = Buffer.from(
@@ -178,7 +181,7 @@ async function checkServices() {
   for (const { name, versions } of registry) {
     const client = name[0].toUpperCase() + name.slice(1);
     source.push(`import * as ${name} from "googleapis-fetch/${name}";
-      if (${name}.auth !== google.auth || ${name}.OAuth2Client !== OAuth2Client)
+      if (${name}.AuthPlus !== Common.AuthPlus || ${name}.auth !== google.auth || ${name}.OAuth2Client !== OAuth2Client)
         throw Error("Different auth constructors for ${name}");`);
     for (const version of versions) {
       const namespace = name + "_" + version;
