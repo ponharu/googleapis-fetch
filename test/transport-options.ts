@@ -5,6 +5,7 @@ import { google, type Common as Local } from "../packages/googleapis-fetch/src/i
 type Supported =
   | "fetchImplementation"
   | "headers"
+  | "onUploadProgress"
   | "params"
   | "responseType"
   | "retry"
@@ -35,7 +36,6 @@ type Unsupported =
   | "mode"
   | "multipart"
   | "noProxy"
-  | "onUploadProgress"
   | "paramsSerializer"
   | "priority"
   | "proxy"

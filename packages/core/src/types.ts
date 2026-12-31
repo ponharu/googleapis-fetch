@@ -55,6 +55,8 @@ export interface ClientOptions<P extends OptionParams = Record<string, unknown>>
   params?: P;
   headers?: HeadersInit;
   signal?: AbortSignal;
+  /** Cumulative media bytes read from a streaming multipart upload. */
+  onUploadProgress?: (event: { bytesRead: number }) => void;
   /** Overall deadline in milliseconds. Zero disables the deadline. */
   timeout?: number;
   validateStatus?: (status: number) => boolean;
