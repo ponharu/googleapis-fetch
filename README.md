@@ -131,6 +131,27 @@ Data Transfer. The OAuth2 API provides user information and token metadata. Use
 - Use Web streams for streaming downloads and uploads. Check your runtime's support for streaming
   request bodies. Node.js HTTP agents and automatic credential discovery are unsupported.
 
+### Handling HTTP errors
+
+Use `isApiError` to narrow an unknown exception across service packages and module formats.
+The guard and `ApiError` are available from the aggregate, focused and standalone service imports.
+
+```ts
+import { calendar, isApiError } from "googleapis-fetch/calendar";
+
+try {
+  await calendar("v3").events.list({ calendarId: "primary" });
+} catch (error) {
+  if (!isApiError(error)) throw error;
+  console.error(error.status, error.message, error.response.headers.get("retry-after"));
+}
+```
+
+`error.response.data` is `unknown`. Check its shape before using it. If reading the body
+fails, the data is `undefined` and the response still includes the HTTP status, headers and
+request configuration. The read failure is available as `error.cause` unless credential
+recovery already failed on a 403. In that case the recovery failure remains the cause.
+
 ## Support
 
 For a reproducible bug, [open an issue](https://github.com/ponharu/googleapis-fetch/issues/new)
