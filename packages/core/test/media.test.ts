@@ -283,39 +283,44 @@ it("counts encoded bytes across split text and binary chunks only for multipart 
   expect(progress).toEqual([1, 5, 10]);
 });
 
-it("cancels and unlocks the source if reporting progress throws", async () => {
-  const error = new Error("progress failed");
-  const cancel = vi.fn(async () => {
-    throw new Error("cleanup failed");
-  });
-  const body = new ReadableStream<Uint8Array>({
-    pull(controller) {
-      controller.enqueue(bytes);
-    },
-    cancel,
-  });
-  const client = files(async (_, init) => {
-    await new Response(init.body).arrayBuffer();
-    return Response.json({});
-  });
-  await expect(
-    client.create(
-      { requestBody: { name: "test" }, media: { body } },
-      {
-        onUploadProgress() {
-          throw error;
-        },
+it.each(["stalls", "rejects"])(
+  "releases the source after a progress error even if cleanup %s",
+  async (cleanup) => {
+    const error = new Error("progress failed");
+    const cancel = vi.fn(async () => {
+      if (cleanup === "stalls") return new Promise<void>(() => {});
+      throw new Error("cleanup failed");
+    });
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(bytes);
       },
-    ),
-  ).rejects.toBe(error);
-  expect(cancel).toHaveBeenCalledWith(error);
-  expect(body.locked).toBe(false);
-});
+      cancel,
+    });
+    const client = files(async (_, init) => {
+      await new Response(init.body).arrayBuffer();
+      return Response.json({});
+    });
+    await expect(
+      client.create(
+        { requestBody: { name: "test" }, media: { body } },
+        {
+          onUploadProgress() {
+            throw error;
+          },
+        },
+      ),
+    ).rejects.toBe(error);
+    expect(cancel).toHaveBeenCalledWith(error);
+    expect(body.locked).toBe(false);
+  },
+);
 
 it("limits reads ahead of the consumer and closes the iterator on cancellation", async () => {
   const next = vi.fn(async () => ({ done: false as const, value: bytes }));
   const close = vi.fn(async () => ({ done: true as const, value: undefined }));
-  const body = { [Symbol.asyncIterator]: () => ({ next, return: close }) };
+  const destroy = vi.fn();
+  const body = { destroy, [Symbol.asyncIterator]: () => ({ next, return: close }) };
   const onUploadProgress = vi.fn();
   const client = files(async (_, init) => {
     const reader = (init.body as ReadableStream).getReader();
@@ -328,6 +333,7 @@ it("limits reads ahead of the consumer and closes the iterator on cancellation",
   });
   await client.create({ requestBody: { name: "test" }, media: { body } }, { onUploadProgress });
   expect(close).toHaveBeenCalledTimes(1);
+  expect(destroy).not.toHaveBeenCalled();
   expect(onUploadProgress).toHaveBeenCalledTimes(1);
 });
 
@@ -357,3 +363,24 @@ it("releases pending multipart reads even when fetch ignores abort", async () =>
   expect(body.locked).toBe(false);
   expect(onUploadProgress).not.toHaveBeenCalled();
 });
+
+it.each([false, true])(
+  "destroys a Node upload on cancellation (pending read: %s)",
+  async (pending) => {
+    const read = vi.fn();
+    const body = new Readable({ read });
+    const client = files(async (_, init) => {
+      const reader = (init.body as ReadableStream).getReader();
+      if (pending) {
+        await reader.read();
+        await vi.waitFor(() => expect(read).toHaveBeenCalled());
+      } else {
+        expect(read).not.toHaveBeenCalled();
+      }
+      await reader.cancel();
+      return Response.json({});
+    });
+    await client.create({ requestBody: { name: "test" }, media: { body } });
+    expect(body.destroyed).toBe(true);
+  },
+);

@@ -76,7 +76,7 @@ export function upload(
           controller.enqueue(chunk.value);
         }
       } catch (error) {
-        await cancel(error).catch(() => {});
+        void cancel(error).catch(() => {});
         throw error;
       }
     },
@@ -126,6 +126,14 @@ function normalizeBody(body: MediaUpload["body"]) {
         }
       },
       async cancel() {
+        // Node's iterator cannot interrupt a pending read or close an unread stream.
+        if (
+          "pipe" in body &&
+          typeof body.pipe === "function" &&
+          "destroy" in body &&
+          typeof body.destroy === "function"
+        )
+          body.destroy();
         await iterator.return?.();
       },
     },
