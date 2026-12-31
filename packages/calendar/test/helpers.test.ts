@@ -5,7 +5,14 @@ it("replaces partial expired results with a complete snapshot", async () => {
   const queries: URLSearchParams[] = [];
   const responses = [
     Response.json({ items: [{ id: "discard" }], nextPageToken: "stale" }),
-    new Response(null, { status: 410 }),
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.error(new TypeError("interrupted"));
+        },
+      }),
+      { status: 410 },
+    ),
     Response.json({ items: [{ id: "a" }], nextPageToken: "two" }),
     Response.json({ items: [{ id: "b" }], nextSyncToken: "new" }),
   ];
