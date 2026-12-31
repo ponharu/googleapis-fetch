@@ -1,3 +1,4 @@
+import { parseDiagnostics } from "./measure-startup.mjs";
 import { expect, test } from "vitest";
 import { checkRequest, median, order, deviation } from "./measure.mjs";
 
@@ -50,4 +51,12 @@ test("authenticated measurements require the expected key or bearer token", asyn
   await checkRequest(list("", "Bearer example-token"), "OAuth2");
   await expect(checkRequest(list(""), "JWT")).rejects.toThrow();
   await expect(checkRequest(list("", "Bearer example-token"), "key")).rejects.toThrow();
+});
+
+test("compiler totals include loading declarations and reject missing diagnostics", () => {
+  expect(parseDiagnostics("Files:  173\nCheck time: 0.01s\nTotal time:  0.32s\n")).toEqual({
+    files: 173,
+    totalSeconds: 0.32,
+  });
+  expect(() => parseDiagnostics("Files: 173\nCheck time: 0.01s\n")).toThrow();
 });
