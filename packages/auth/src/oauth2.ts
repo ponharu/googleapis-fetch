@@ -26,6 +26,9 @@ export interface TokenInfo {
 export interface OAuth2ClientOptions {
   quotaProjectId?: string;
   tokenTimeoutMillis?: number;
+  client_id?: string;
+  client_secret?: string;
+  redirect_uris?: string[];
   clientId?: string;
   clientSecret?: string;
   redirectUri?: string;
@@ -95,7 +98,14 @@ export class OAuth2Client {
 
   constructor(options?: OAuth2ClientOptions | string, clientSecret?: string, redirectUri?: string) {
     this.options =
-      typeof options === "object" ? options : { clientId: options, clientSecret, redirectUri };
+      typeof options === "object"
+        ? {
+            ...options,
+            clientId: options.clientId || options.client_id,
+            clientSecret: options.clientSecret || options.client_secret,
+            redirectUri: options.redirectUri || options.redirect_uris?.[0],
+          }
+        : { clientId: options, clientSecret, redirectUri };
     this.quotaProjectId = this.options.quotaProjectId;
     this.timeout = this.options.tokenTimeoutMillis ?? 30000;
     if (!Number.isInteger(this.timeout) || this.timeout <= 0 || this.timeout > 2147483647)
@@ -153,9 +163,9 @@ export class OAuth2Client {
       throw new Error("code_challenge is required");
     const params = form({
       response_type: "code",
-      client_id: this.options.clientId,
-      redirect_uri: this.options.redirectUri,
       ...options,
+      client_id: options.client_id || this.options.clientId,
+      redirect_uri: options.redirect_uri || this.options.redirectUri,
       code_challenge_method:
         options.code_challenge_method ?? (options.code_challenge ? "S256" : undefined),
     });
@@ -184,9 +194,9 @@ export class OAuth2Client {
     const opts = typeof input === "string" ? { code: input } : input;
     const result = await this.exchange(
       form({
-        client_id: opts.client_id ?? this.options.clientId,
+        client_id: opts.client_id || this.options.clientId,
         client_secret: this.options.clientSecret,
-        redirect_uri: opts.redirect_uri ?? this.options.redirectUri,
+        redirect_uri: opts.redirect_uri || this.options.redirectUri,
         code: opts.code,
         code_verifier: opts.codeVerifier,
         grant_type: "authorization_code",

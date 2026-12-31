@@ -7,7 +7,8 @@ Use the default client when migrating existing code. Choose [StrictClient](#chec
 The aggregate and standalone packages export `GlobalOptions` for client defaults,
 `MethodOptions` for individual calls, `StreamMethodOptions` for streaming responses
 and `BodyResponseCallback<T>` for callbacks. Import them directly or through the
-type-only `Common` namespace. These types describe the supported Fetch options.
+`Common` namespace. Service packages expose `Common` for types only. The aggregate
+package also exposes [authentication constructors](auth.md#explicit-credentials) at runtime.
 Response headers use `Headers` and streams use Web Streams.
 
 ```ts

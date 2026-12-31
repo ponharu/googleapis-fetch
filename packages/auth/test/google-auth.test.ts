@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { GoogleAuth, OAuth2Client } from "../src/index.js";
+import { AuthPlus, GoogleAuth, OAuth2Client } from "../src/index.js";
 
 const url = new URL("https://www.googleapis.com/drive/v3/files");
 
@@ -149,4 +149,47 @@ it("preserves a caller quota header without a configured quota project", async (
   } finally {
     vi.unstubAllEnvs();
   }
+});
+
+it("keeps AuthPlus defaults separate from concurrent explicit clients", async () => {
+  const auth = new AuthPlus({ apiKey: "default" });
+  const original = await auth.getClient();
+  const clients = await Promise.all([
+    auth.getClient({ apiKey: "one" }),
+    auth.getClient({ apiKey: "two" }),
+    Promise.resolve(auth.fromAPIKey("three")),
+  ]);
+  expect(
+    await Promise.all(
+      clients.map(async (client) => (await client.getRequestHeaders()).get("x-goog-api-key")),
+    ),
+  ).toEqual(["one", "two", "three"]);
+  expect(await auth.getClient()).toBe(original);
+  expect((await auth.getRequestHeaders()).get("x-goog-api-key")).toBe("default");
+});
+
+it("preserves API key authentication when creating a scoped client", async () => {
+  const auth = new AuthPlus();
+  const client = auth.fromAPIKey("sample");
+  const scoped = client.createScoped(["example"]);
+  expect(scoped).not.toBe(client);
+  expect((await scoped.getRequestHeaders()).get("x-goog-api-key")).toBe("sample");
+  await expect(scoped.getAccessToken()).rejects.toThrow("API keys");
+});
+
+it("does not attempt a token refresh for API key headers", async () => {
+  const client = new AuthPlus().fromAPIKey("sample");
+  const headers = await client.getRequestHeaders();
+  expect(
+    await client.getRequestHeadersForRetry(new URL("https://example.org"), headers),
+  ).toBeUndefined();
+});
+
+it("prefers scopes configured on the provider when importing a service account", () => {
+  const auth = new AuthPlus({ scopes: ["provider"] });
+  const jwt = auth.fromJSON(
+    { type: "service_account", client_email: "app@example.org", private_key: "synthetic" },
+    { scopes: ["method"] },
+  );
+  expect(jwt.scopes).toEqual(["provider"]);
 });

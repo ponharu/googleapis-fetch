@@ -6,6 +6,47 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it.each([
+  [undefined, "alias"],
+  ["", "alias"],
+  ["preferred", "preferred"],
+])("resolves OAuth options with camel-case value %s", async (value, expected) => {
+  const fetcher = mockExchange();
+  const client = new auth.OAuth2({
+    client_id: "alias",
+    client_secret: "alias-secret",
+    redirect_uris: ["https://example.org/alias", "https://example.org/unused"],
+    clientId: value,
+    clientSecret: value && value + "-secret",
+    redirectUri: value && "https://example.org/" + value,
+  });
+  const consent = new URL(client.generateAuthUrl()).searchParams;
+  expect(consent.get("client_id")).toBe(expected);
+  expect(consent.get("redirect_uri")).toBe("https://example.org/" + expected);
+  expect(consent.has("client_secret")).toBe(false);
+  await client.getToken("code");
+  await client.getToken({
+    code: "code",
+    client_id: "override",
+    redirect_uri: "https://example.org/override",
+  });
+  client.setCredentials({ refresh_token: "refresh" });
+  await client.refreshAccessToken();
+  const [exchange, override, refresh] = fetcher.mock.calls.map(([, init]) =>
+    Object.fromEntries(init.body),
+  );
+  const credentials = { client_id: expected, client_secret: expected + "-secret" };
+  expect(exchange).toMatchObject({
+    ...credentials,
+    redirect_uri: "https://example.org/" + expected,
+  });
+  expect(override).toMatchObject({
+    client_id: "override",
+    redirect_uri: "https://example.org/override",
+  });
+  expect(refresh).toMatchObject(credentials);
+});
+
 it("generates a consent URL and exchanges the corresponding PKCE verifier", async () => {
   const client = new auth.OAuth2("app", undefined, "https://example.org/callback");
   const { codeVerifier, codeChallenge } = await client.generateCodeVerifierAsync();
@@ -187,6 +228,16 @@ it("exchanges a signed RS256 assertion with delegated subject and scoped claims"
   });
   expect(await client.getClient()).toBeInstanceOf(JWT);
   expect((await client.getRequestHeaders()).get("authorization")).toBe("Bearer issued");
+  const scoped = auth.fromJSON({
+    client_email: "app@example.org",
+    private_key: "-----BEGIN PRIVATE KEY-----\n" + key + "\n-----END PRIVATE KEY-----",
+  });
+  scoped.scopes = ["assigned"];
+  await scoped.authorize();
+  const assertion = String(fetcher.mock.calls[1][1].body.get("assertion"));
+  expect(JSON.parse(Buffer.from(assertion.split(".")[1], "base64url").toString()).scope).toBe(
+    "assigned",
+  );
   const form = fetcher.mock.calls[0][1].body;
   expect(form.get("grant_type")).toBe("urn:ietf:params:oauth:grant-type:jwt-bearer");
   const [header, claims, signature] = String(form.get("assertion")).split(".");

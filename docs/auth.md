@@ -34,6 +34,10 @@ quota project from `project_id`.
 
 ## User consent
 
+The OAuth2 constructor accepts Google client settings directly. Nonempty `clientId`,
+`clientSecret` and `redirectUri` take precedence over `client_id`, `client_secret` and
+the first entry in `redirect_uris`, respectively.
+
 Create a separate client for each user. Save the verifier and a fresh random state in the user's
 session before redirecting to the consent page.
 
@@ -112,6 +116,14 @@ token was available. Both revocation methods return a promise of a Fetch `Respon
 accept an error-first callback with the response as its second argument.
 
 ## Explicit credentials
+
+Service packages export `AuthPlus`, the class behind `google.auth`. The aggregate
+package exports `Common.AuthPlus`, `Common.JWT`, `Common.OAuth2Client` and
+`Common.GoogleAuth`. Create a client with `google.auth.fromAPIKey(key)` or
+`google.auth.fromJSON(credentials)`. For a service account, set `client.scopes`
+before the first request. Passing options to `AuthPlus.getClient` leaves the
+instance's default credentials unchanged. When using `fromJSON` on a configured
+`GoogleAuth` instance, its `scopes` take precedence over scopes passed to the method.
 
 `GoogleAuth` accepts one of `authClient`, `apiKey`, or an in-memory `credentials` object.
 Only use credentials from a trusted source. `await google.auth.getClient(options)` accepts

@@ -17,6 +17,7 @@ export interface JWTOptions extends OAuth2ClientOptions {
 }
 
 export class JWT extends OAuth2Client {
+  scopes?: string | string[];
   private readonly config: JWTOptions;
 
   constructor(
@@ -34,6 +35,7 @@ export class JWT extends OAuth2Client {
     super(config);
     if (config.keyFile) throw new Error("keyFile is unsupported. Pass a PKCS#8 PEM key directly.");
     this.config = config;
+    this.scopes = config.scopes;
   }
 
   authorize(callback: (err: Error | null, result?: Credentials) => void): void;
@@ -58,7 +60,8 @@ export class JWT extends OAuth2Client {
   }
 
   protected override async requestRefresh(signal?: AbortSignal) {
-    const { email, key, keyId, scopes, subject, additionalClaims } = this.config;
+    const { email, key, keyId, subject, additionalClaims } = this.config;
+    const { scopes } = this;
     const scope = Array.isArray(scopes) ? scopes.join(" ") : scopes;
     if (!email || !key || !scope) throw new Error("JWT requires email, key and scopes");
     const iat = Math.floor(Date.now() / 1000);

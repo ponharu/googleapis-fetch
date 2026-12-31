@@ -1,5 +1,6 @@
-import { Auth, classroom_v1, type Common, google } from "googleapis";
+import { Auth, classroom_v1, Common, google } from "googleapis";
 import {
+  AuthPlus,
   calendar,
   calendar_v3,
   type BodyResponseCallback,
@@ -163,4 +164,29 @@ export async function listEventsWithDefaults() {
   const client = calendar({ version: "v3", params });
   const response = await client.events.list({ calendarId: "primary" }, { params });
   return response.data.items;
+}
+
+export async function explicitClients() {
+  const auth: Common.AuthPlus = new Common.AuthPlus();
+  const service = new AuthPlus();
+  const client = google.auth.fromJSON({
+    type: "service_account",
+    client_email: "app@example.org",
+    private_key: "synthetic",
+  });
+  if (client instanceof Common.JWT) client.scopes = ["scope"];
+  const apiKey: Common.JWT = google.auth.fromAPIKey("synthetic");
+  const oauth: Common.OAuth2Client = new google.auth.OAuth2({
+    client_id: "example",
+    client_secret: "synthetic",
+    redirect_uris: ["https://example.org/callback"],
+  });
+  const provider = new Common.GoogleAuth({ authClient: oauth });
+  return [
+    await auth.getClient({ apiKey: "synthetic" }),
+    provider,
+    apiKey,
+    client,
+    service.fromAPIKey("synthetic"),
+  ];
 }
