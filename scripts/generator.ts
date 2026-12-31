@@ -30,7 +30,7 @@ export interface Discovery extends Resource {
   servicePath: string;
   schemas: Record<string, Field>;
 }
-const commonExports = `export { withResponseStatus } from "../../core/src/index.js";
+const commonExports = `export { ApiError, isApiError, withResponseStatus } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
 export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";`;

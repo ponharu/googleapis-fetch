@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import {
   ApiError,
+  isApiError,
   createService,
   type ClientOptions,
   type Method,
@@ -331,10 +332,9 @@ it.each(["json", "arraybuffer"] as const)(
   },
 );
 
-it("excludes writes, rejected statuses, exhausted budgets and disabled retries", async () => {
+it("excludes writes, exhausted budgets and disabled retries", async () => {
   for (const [method, status, retry] of [
     ["create", 200, true],
-    ["get", 400, true],
     ["get", 200, false],
     ["get", 201, true],
   ] as const) {
@@ -346,6 +346,65 @@ it("excludes writes, rejected statuses, exhausted budgets and disabled retries",
   }
 });
 
+it.each(["get", "create"] as const)(
+  "preserves a rejected %s response when its body fails",
+  async (method) => {
+    const response = broken(400);
+    response.headers.set("x-request-id", "request");
+    const fetch = vi.fn(async () => response);
+    const error: unknown = await service({ fetch })
+      [method]()
+      .catch((error: unknown) => error);
+    expect(fetch).toHaveBeenCalledOnce();
+    if (!isApiError(error)) throw error;
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      message: "HTTP 400",
+      code: 400,
+      status: 400,
+      cause: new TypeError("interrupted"),
+      response: {
+        data: undefined,
+        status: 400,
+        config: { method: method === "get" ? "GET" : "POST" },
+      },
+    });
+    expect(error.response.headers.get("x-request-id")).toBe("request");
+    expect(error.response.config.url.href).toBe("https://api.example/v1");
+  },
+);
+
+it("keeps a failed 403 recovery as the cause if the body also fails", async () => {
+  const cause = new Error("refresh");
+  const auth = recoveringAuth();
+  auth.getRequestHeadersForRetry.mockRejectedValue(cause);
+  const client = service({ auth, fetch: async () => broken(403) });
+  await expect(client.get()).rejects.toMatchObject({ status: 403, cause });
+});
+
+it.each(["AbortError", "TimeoutError"])(
+  "propagates %s while reading a rejected response",
+  async (name) => {
+    const cause = new DOMException("cancelled", name);
+    const client = service({ fetch: async () => broken(400, cause) });
+    await expect(client.get()).rejects.toBe(cause);
+  },
+);
+
+it("ignores invalid error fields while preserving the original payload", async () => {
+  const data = { error: { message: { toString: false }, errors: "invalid" }, message: 42 };
+  const client = service({
+    fetch: async () => Response.json(data, { status: 400, statusText: "Bad Request" }),
+  });
+  await expect(client.get()).rejects.toMatchObject({
+    message: "Bad Request",
+    errors: undefined,
+    response: { data },
+  });
+  expect(isApiError(Object.assign(new Error(), { name: "ApiError", status: 400 }))).toBe(false);
+  expect(isApiError(null)).toBe(false);
+});
+
 it("leaves stream failures to the reader", async () => {
   const fetch = vi.fn(async () => broken());
   const response = await service({ fetch, timeout: 1000 }).get({}, { responseType: "stream" });
@@ -353,11 +412,11 @@ it("leaves stream failures to the reader", async () => {
   expect(fetch).toHaveBeenCalledOnce();
 });
 
-function broken(status = 200) {
+function broken(status = 200, cause: unknown = new TypeError("interrupted")) {
   return new Response(
     new ReadableStream({
       start(controller) {
-        controller.error(new TypeError("interrupted"));
+        controller.error(cause);
       },
     }),
     { status },

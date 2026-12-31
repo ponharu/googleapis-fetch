@@ -1,5 +1,11 @@
 import type { ApiResponse, RequestOptions } from "./types.js";
 
+const apiErrorBrand = Symbol.for("googleapis-fetch.ApiError");
+
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof Error && apiErrorBrand in error;
+}
+
 export class ApiError extends Error {
   readonly code: number;
   readonly status: number;
@@ -9,21 +15,25 @@ export class ApiError extends Error {
     readonly response: ApiResponse<unknown>,
     options?: ErrorOptions,
   ) {
-    const data = response.data as {
-      error?: { message?: string; errors?: unknown[] };
-      message?: string;
+    const { data } = response;
+    const payload = data as {
+      error?: { message?: unknown; errors?: unknown };
+      message?: unknown;
     } | null;
+    const message = payload?.error?.message;
     super(
-      data?.error?.message ||
-        data?.message ||
+      (typeof message === "string" && message) ||
+        (typeof payload?.message === "string" && payload.message) ||
         (typeof data === "string" && data) ||
         response.statusText ||
         "HTTP " + response.status,
       options,
     );
+    Object.defineProperty(this, apiErrorBrand, { value: true });
     this.name = "ApiError";
     this.code = this.status = response.status;
-    this.errors = data?.error?.errors;
+    const errors = payload?.error?.errors;
+    this.errors = Array.isArray(errors) ? errors : undefined;
   }
 }
 
@@ -123,7 +133,16 @@ export async function send(
         continue;
       }
     }
-    const data = await readPayload(abortable(response));
+    let data: unknown;
+    try {
+      data = await readPayload(abortable(response));
+    } catch (cause) {
+      signal?.throwIfAborted();
+      if (cause instanceof Error && (cause.name === "AbortError" || cause.name === "TimeoutError"))
+        throw cause;
+      failure ??= { cause };
+    }
+    signal?.throwIfAborted();
     throw new ApiError({ data, headers, status, statusText, config }, failure);
   }
 
