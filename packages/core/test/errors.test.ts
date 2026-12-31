@@ -649,6 +649,81 @@ it.each([
   expect(fetch).toHaveBeenCalledOnce();
 });
 
+it("uses inclusive ranges instead of the default HTTP retry list", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 418 }))
+    .mockResolvedValueOnce(new Response(null, { status: 420 }))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }));
+  const client = service({
+    fetch,
+    retryConfig: {
+      retryDelay: 0,
+      statusCodesToRetry: [
+        [408, 408],
+        [418, 420],
+      ],
+    },
+  });
+  await expect(client.get()).rejects.toMatchObject({ status: 503 });
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it("allows empty ranges and respects zero network retries independently", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockRejectedValueOnce(new TypeError("offline"))
+    .mockResolvedValueOnce(broken())
+    .mockResolvedValueOnce(Response.json({ ok: true }));
+  const client = service({
+    fetch,
+    retryConfig: { retryDelay: 0, statusCodesToRetry: [], noResponseRetries: 0 },
+  });
+  await expect(client.get()).rejects.toMatchObject({ status: 503 });
+  await expect(client.get()).rejects.toThrow("offline");
+  await expect(client.get()).resolves.toMatchObject({ data: { ok: true } });
+  expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it("counts earlier HTTP retries towards the transport cutoff", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockRejectedValue(new TypeError("offline"));
+  await expect(
+    service({ fetch, retryConfig: { retryDelay: 0, noResponseRetries: 1 } }).get(),
+  ).rejects.toThrow("offline");
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it("applies credential recovery once before custom status retries and never replays writes", async () => {
+  const auth = recoveringAuth();
+  const fetch = vi.fn(async () => new Response(null, { status: 401 }));
+  const client = service({
+    auth,
+    fetch,
+    retryConfig: { retry: 1, retryDelay: 0, statusCodesToRetry: [[401, 401]] },
+  });
+  await expect(client.get()).rejects.toMatchObject({ status: 401 });
+  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(auth.getRequestHeadersForRetry).toHaveBeenCalledOnce();
+  await expect(client.create()).rejects.toMatchObject({ status: 401 });
+  expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it.each([
+  { noResponseRetries: -1 },
+  { noResponseRetries: 0.5 },
+  { statusCodesToRetry: [[500]] },
+  { statusCodesToRetry: [[504, 500]] },
+  { statusCodesToRetry: [[0, 999]] },
+])("rejects invalid retry settings before sending %o", async (retryConfig) => {
+  const fetch = vi.fn();
+  await expect(service({ fetch, retryConfig }).get()).rejects.toThrow(RangeError);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 it("keeps the original response metadata when buffering custom transport bodies", async () => {
   const signal = new AbortController().signal;
   const api = service({

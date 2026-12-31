@@ -18,5 +18,7 @@ export type {
   StrictClient,
 } from "./types.js";
 
+export type RetryConfig = NonNullable<RequestOptions["retryConfig"]>;
+
 export type StreamMethodOptions<P extends OptionParams = Record<string, unknown>> =
   RequestOptions<P> & { responseType: "stream" };

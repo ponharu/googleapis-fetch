@@ -53,6 +53,12 @@ export async function send(
   const eligible = safe && (!methods || methods.some((method) => method === config.method));
   const retries = eligible && options.retry !== false ? (options.retryConfig?.retry ?? 3) : 0;
   if (!Number.isSafeInteger(retries) || retries < 0) throw new RangeError("Invalid retry count");
+  const networkLimit = options.retryConfig?.noResponseRetries ?? retries;
+  const ranges = options.retryConfig?.statusCodesToRetry;
+  if (retries && (!Number.isSafeInteger(networkLimit) || networkLimit < 0))
+    throw new RangeError("Invalid no-response retry count");
+  if (retries && ranges !== undefined && (!Array.isArray(ranges) || !ranges.every(validRange)))
+    throw new RangeError("Invalid retry status range");
   for (let attempt = 0; ;) {
     const signal = init.signal;
     signal?.throwIfAborted();
@@ -61,7 +67,7 @@ export async function send(
       response = await fetcher(url, init);
     } catch (error) {
       signal?.throwIfAborted();
-      if (attempt >= retries || !retryable(error)) throw error;
+      if (attempt >= retries || attempt >= networkLimit || !retryable(error)) throw error;
       await delay(backoff(attempt, options), signal);
       attempt++;
       continue;
@@ -112,20 +118,13 @@ export async function send(
         continue;
       }
     }
-    if (attempt < retries && [408, 429, 500, 502, 503, 504].includes(status)) {
-      const wait = retryAfter(response.headers) ?? backoff(attempt, options);
-      if (wait <= 60_000 && (deadline === undefined || performance.now() + wait < deadline)) {
-        void response.body?.cancel().catch(() => undefined);
-        attempt++;
-        await delay(wait, signal);
-        continue;
-      }
-    }
     let failure: ErrorOptions | undefined;
     if (safe && recover && (status === 401 || status === 403)) {
       let refreshed: Headers | undefined;
+      const refresh = recover;
+      recover = undefined;
       try {
-        refreshed = await recover();
+        refreshed = await refresh();
       } catch (cause) {
         if (signal?.aborted || status === 401) {
           void response.body?.cancel().catch(() => undefined);
@@ -139,9 +138,23 @@ export async function send(
         throw signal.reason;
       }
       if (refreshed) {
-        recover = undefined;
         init = { ...init, headers: refreshed };
         void response.body?.cancel().catch(() => undefined);
+        continue;
+      }
+    }
+    if (
+      !failure &&
+      attempt < retries &&
+      (ranges
+        ? ranges.some(([min, max]) => min <= status && status <= max)
+        : [408, 429, 500, 502, 503, 504].includes(status))
+    ) {
+      const wait = retryAfter(response.headers) ?? backoff(attempt, options);
+      if (wait <= 60_000 && (deadline === undefined || performance.now() + wait < deadline)) {
+        void response.body?.cancel().catch(() => undefined);
+        attempt++;
+        await delay(wait, signal);
         continue;
       }
     }
@@ -206,6 +219,18 @@ function cancellable(source: ReadableStream<Uint8Array>, signal: AbortSignal) {
       cancel,
     },
     { highWaterMark: 0 },
+  );
+}
+
+function validRange(range: readonly number[]) {
+  return (
+    Array.isArray(range) &&
+    range.length === 2 &&
+    Number.isInteger(range[0]) &&
+    Number.isInteger(range[1]) &&
+    range[0] >= 100 &&
+    range[0] <= range[1] &&
+    range[1] <= 999
   );
 }
 

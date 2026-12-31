@@ -64,6 +64,9 @@ export interface ClientOptions<P extends OptionParams = Record<string, unknown>>
   retryConfig?: {
     retry?: number;
     retryDelay?: number;
+    noResponseRetries?: number;
+    /** Inclusive HTTP status ranges. An empty list disables HTTP retries. */
+    statusCodesToRetry?: readonly (readonly number[])[];
     /** Restricts transient retries to a subset of bodyless GET and HEAD requests. */
     httpMethodsToRetry?: readonly ("GET" | "HEAD")[];
   };
