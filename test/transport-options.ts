@@ -48,13 +48,16 @@ type Unsupported =
   | "userAgentDirectives";
 type Method = Supported | Unsupported;
 type Global = Method | "auth" | "universeDomain" | "universe_domain";
-type Retry = "retry" | "retryDelay" | "httpMethodsToRetry";
+type Retry =
+  | "retry"
+  | "retryDelay"
+  | "httpMethodsToRetry"
+  | "noResponseRetries"
+  | "statusCodesToRetry";
 type UnsupportedRetry =
   | "currentRetryAttempt"
-  | "statusCodesToRetry"
   | "onRetryAttempt"
   | "shouldRetry"
-  | "noResponseRetries"
   | "retryBackoff"
   | "timeOfFirstRequest"
   | "totalTimeout"
@@ -82,4 +85,17 @@ export function checkTransportOptions(fetchImplementation: typeof fetch) {
   void drive.files.list({}, options);
   // @ts-expect-error The client does not forward cache to fetch.
   void drive.files.list({}, { fetchImplementation, cache: "no-store" });
+}
+
+export function readWithRetryPolicy() {
+  const retryConfig = {
+    retry: 2,
+    noResponseRetries: 1,
+    statusCodesToRetry: [
+      [429, 429],
+      [500, 504],
+    ],
+  } satisfies Common.RetryConfig;
+  const local: Local.RetryConfig = retryConfig;
+  return google.drive("v3").files.list({}, { retryConfig: local });
 }
