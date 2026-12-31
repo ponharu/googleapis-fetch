@@ -156,3 +156,11 @@ export async function resourceOverloads() {
   const typed: NotAny<typeof colors.data> = true;
   return { typed, withParams, withOptions, callbackOnly, updated: colors.data.updated };
 }
+
+export async function listEventsWithDefaults() {
+  const params: calendar_v3.Params$Resource$Events$List = { calendarId: "primary", maxResults: 5 };
+  google.options({ params });
+  const client = calendar({ version: "v3", params });
+  const response = await client.events.list({ calendarId: "primary" }, { params });
+  return response.data.items;
+}

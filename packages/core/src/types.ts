@@ -76,6 +76,12 @@ export interface RequestOptions extends ClientOptions {
   responseType?: "json" | keyof ResponseTypes;
 }
 
+export type OptionsInput<T> = Omit<T, "params"> & {
+  params?: Record<string, unknown> | StandardParameters;
+};
+
+type RequestInput = OptionsInput<RequestOptions>;
+
 export interface ApiResponse<T> {
   data: T;
   status: number;
@@ -120,20 +126,17 @@ export type ServiceSettings<R, P> = { responseType: R; params?: P };
 
 export interface ServiceConstructor<T> {
   readonly prototype: T;
-  new <const O extends RequestOptions>(options: () => O): Configured<T, O>;
-  new <
-    R extends RequestOptions["responseType"],
-    const P extends RequestOptions["params"] = undefined,
-  >(
-    options: ClientOptions & ServiceSettings<R, P>,
+  new <const O extends RequestInput>(options: () => O): Configured<T, O>;
+  new <R extends RequestInput["responseType"], const P extends RequestInput["params"] = undefined>(
+    options: OptionsInput<ClientOptions> & ServiceSettings<R, P>,
   ): Configured<T, ServiceSettings<R, P>>;
   new <
-    R extends RequestOptions["responseType"] = undefined,
-    const P extends RequestOptions["params"] = undefined,
+    R extends RequestInput["responseType"] = undefined,
+    const P extends RequestInput["params"] = undefined,
   >(
-    options: ClientOptions & Partial<ServiceSettings<R, P>>,
+    options: OptionsInput<ClientOptions> & Partial<ServiceSettings<R, P>>,
   ): Configured<T, Partial<ServiceSettings<R, P>>>;
-  new (options?: RequestOptions | (() => RequestOptions)): T;
+  new (options?: RequestInput | (() => RequestInput)): T;
 }
 
 export type Configured<T, D> = [Setting<D, "responseType"> | Alt<D>] extends [undefined]
@@ -229,11 +232,11 @@ type StrictCallback<T, V, D, Download, O = undefined> = (
 interface OptionCalls<P, T, V, D, Download = false> {
   (params: MethodParams<P>, callback: StrictCallback<T, V, D, Download>): void;
   (params: MethodParams<P>): Promise<StrictResponse<T, V, D, Download>>;
-  <const O extends RequestOptions | undefined>(
+  <const O extends RequestInput | undefined>(
     params: MethodParams<P>,
     options: O,
   ): Promise<StrictResponse<T, V, D, Download, O>>;
-  <const O extends RequestOptions>(
+  <const O extends RequestInput>(
     params: MethodParams<P>,
     options: O,
     callback: StrictCallback<T, V, D, Download, O>,
@@ -246,27 +249,27 @@ interface StrictCalls<P, T, V, D, Download = false> extends OptionCalls<P, T, V,
 }
 
 interface Calls<P, T, D> {
-  <R extends RequestOptions["responseType"]>(
+  <R extends RequestInput["responseType"]>(
     params: MethodParams<P>,
-    options: RequestOptions & { responseType: R },
+    options: RequestInput & { responseType: R },
   ): Promise<ApiResponse<Result<T, Inherit<R, Setting<D, "responseType">>>>>;
   (
     params: MethodParams<P>,
     callback: BodyResponseCallback<Result<T, Setting<D, "responseType">>>,
   ): void;
-  <R extends RequestOptions["responseType"] = undefined>(
+  <R extends RequestInput["responseType"] = undefined>(
     params: MethodParams<P>,
-    options?: RequestOptions & { responseType?: R },
+    options?: RequestInput & { responseType?: R },
   ): Promise<ApiResponse<Result<T, Inherit<R | undefined, Setting<D, "responseType">>>>>;
   (...args: {} extends P ? [] : never): Promise<ApiResponse<Result<T, Setting<D, "responseType">>>>;
-  <R extends RequestOptions["responseType"]>(
+  <R extends RequestInput["responseType"]>(
     params: MethodParams<P>,
-    options: RequestOptions & { responseType: R },
+    options: RequestInput & { responseType: R },
     callback: BodyResponseCallback<Result<T, Inherit<R, Setting<D, "responseType">>>>,
   ): void;
-  <R extends RequestOptions["responseType"] = undefined>(
+  <R extends RequestInput["responseType"] = undefined>(
     params: MethodParams<P>,
-    options: RequestOptions & { responseType?: R },
+    options: RequestInput & { responseType?: R },
     callback: BodyResponseCallback<Result<T, Inherit<R | undefined, Setting<D, "responseType">>>>,
   ): void;
   (
