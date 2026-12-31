@@ -80,6 +80,12 @@ After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the 
 | Sheets         | spreadsheets.values.get                                                        |
 | Slides         | presentations.get                                                              |
 | Tasks          | tasks.list                                                                     |
+| YouTube        | videos.list with an API key and repeated part and id parameters                |
+
+The transfer comparison also checks multipart YouTube `videos.insert` and `captions.insert`
+requests. The pinned Google client declares an optional empty `requestBody` for
+`thumbnails.set`. The Discovery definition has no request schema for this upload,
+so the Fetch declaration accepts `media` alone for the file.
 
 The BigQuery comparison includes a domain-scoped project ID and a table partition decorator.
 Run `node scripts/transfers.mjs` to compare multipart `jobs.insert` requests, including

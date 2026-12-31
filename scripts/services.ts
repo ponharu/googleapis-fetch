@@ -15,6 +15,7 @@ export const registry = [
   { name: "sheets", versions: ["v4"], standalone: true },
   { name: "slides", versions: ["v1"], standalone: true },
   { name: "tasks", versions: ["v1"], standalone: true },
+  { name: "youtube", versions: ["v3"], standalone: false },
 ];
 
 export const services = registry.filter((api) => api.standalone).map((api) => api.name);

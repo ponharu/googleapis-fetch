@@ -19,6 +19,7 @@ import { people_v1, type people } from "../../people/src/index.js";
 import { sheets_v4, type sheets } from "../../sheets/src/index.js";
 import { slides_v1, type slides } from "../../slides/src/index.js";
 import { tasks_v1, type tasks } from "../../tasks/src/index.js";
+import { youtube_v3, type youtube } from "./youtube.generated.js";
 
 export { admin_directory_v1, admin_reports_v1, admin_datatransfer_v1 };
 export { bigquery_v2 };
@@ -36,6 +37,7 @@ export { people_v1 };
 export { sheets_v4 };
 export { slides_v1 };
 export { tasks_v1 };
+export { youtube_v3 };
 export { withResponseStatus } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
@@ -65,6 +67,7 @@ export class GoogleApis {
       sheets: ["v4"],
       slides: ["v1"],
       tasks: ["v1"],
+      youtube: ["v3"],
     };
   }
 
@@ -108,6 +111,7 @@ export class GoogleApis {
   readonly sheets = ((input: Parameters<typeof sheets>[0]) => new sheets_v4.Sheets(this.configure("v4", input))) as typeof sheets;
   readonly slides = ((input: Parameters<typeof slides>[0]) => new slides_v1.Slides(this.configure("v1", input))) as typeof slides;
   readonly tasks = ((input: Parameters<typeof tasks>[0]) => new tasks_v1.Tasks(this.configure("v1", input))) as typeof tasks;
+  readonly youtube = ((input: Parameters<typeof youtube>[0]) => new youtube_v3.Youtube(this.configure("v3", input))) as typeof youtube;
 }
 
 export const google = /* @__PURE__ */ new GoogleApis();

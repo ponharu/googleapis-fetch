@@ -55,6 +55,9 @@ export async function exercise(rootUrl: string) {
     await google
       .tasks({ version: "v1", ...options })
       .tasks.list({ tasklist: "work", showCompleted: false }),
+    await google
+      .youtube({ version: "v3", rootUrl, auth: "synthetic" })
+      .videos.list({ part: ["snippet", "statistics"], id: ["first", "second"] }),
     await warehouse.jobs.query({
       projectId,
       requestBody: { query: "SELECT 1", useLegacySql: false },

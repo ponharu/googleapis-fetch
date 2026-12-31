@@ -33,6 +33,10 @@ if (runtime === "workers") {
         assert.equal(request.method, "GET");
         return Response.redirect("https://example.org/redirect", 307);
       }
+      if (new URL(request.url).hostname === "youtube.googleapis.com") {
+        assert.equal(request.method, "GET");
+        return Response.json({ items: [{ snippet: { title: "Example" } }] });
+      }
       assert.equal(request.method, "POST");
       const code = new URLSearchParams(await request.text()).get("code");
       if (code === "redirect") return Response.redirect("https://example.org/redirect", 307);
@@ -47,6 +51,7 @@ if (runtime === "workers") {
     assert.deepEqual(requests, [
       ...Array(2).fill("https://oauth2.googleapis.com/token"),
       "https://www.googleapis.com/oauth2/v3/certs",
+      "https://youtube.googleapis.com/youtube/v3/videos?part=snippet&id=sample&key=synthetic",
     ]);
   } finally {
     await mf.dispose();

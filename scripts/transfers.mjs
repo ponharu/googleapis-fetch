@@ -34,7 +34,9 @@ try {
   const reference = await exercise(official);
   const actual = await exercise(candidate);
   assert.deepEqual(actual, reference);
-  console.log("Drive transfers and BigQuery multipart uploads match the reference client.");
+  console.log(
+    "Drive transfers and BigQuery and YouTube multipart uploads match the reference client.",
+  );
 } finally {
   server.close();
   server.closeAllConnections();
@@ -76,8 +78,26 @@ async function exercise(client) {
       requestBody: job,
       media: { mimeType: "application/octet-stream", body: Readable.from([bytes]) },
     });
-  assert.equal(captures.length, 4);
-  const [simple, multipart, read, upload] = captures.splice(0);
+  const youtube = client.youtube({
+    version: "v3",
+    rootUrl: "http://127.0.0.1:" + server.address().port + "/",
+  });
+  const video = { snippet: { title: "Example" }, status: { privacyStatus: "private" } };
+  const caption = { snippet: { videoId: "sample", language: "en", name: "Example" } };
+  await youtube.videos.insert({
+    part: ["snippet", "status"],
+    requestBody: video,
+    media: { mimeType: "video/mp4", body: Readable.from([bytes]) },
+  });
+  await youtube.captions.insert({
+    part: ["snippet"],
+    requestBody: caption,
+    media: { mimeType: "application/octet-stream", body: Readable.from([bytes]) },
+  });
+  assert.equal(captures.length, 6);
+  const [simple, multipart, read, upload, videos, captions] = captures.splice(0);
+  assert.equal(videos.path, "/upload/youtube/v3/videos");
+  assert.equal(captions.path, "/upload/youtube/v3/captions");
   assert.equal(read.alt, "media");
   assert.equal(simple.mode, "media");
   assert.deepEqual(simple.data, bytes);
@@ -87,10 +107,12 @@ async function exercise(client) {
     multipart: checkMultipart(multipart, { name: "binary.dat" }),
     read,
     upload: checkMultipart(upload, job),
+    videos: checkMultipart(videos, video, "video/mp4"),
+    captions: checkMultipart(captions, caption),
   };
 }
 
-function checkMultipart(multipart, metadata) {
+function checkMultipart(multipart, metadata, mimeType = "application/octet-stream") {
   assert.equal(multipart.mode, "multipart");
   assert.match(multipart.mime, /^multipart\/related;/i);
   const boundary = /boundary="?([^";\s]+)/i.exec(multipart.mime)[1];
@@ -109,7 +131,7 @@ function checkMultipart(multipart, metadata) {
   });
   assert.equal(meta.type, "application/json");
   assert.deepEqual(JSON.parse(meta.payload), metadata);
-  assert.equal(media.type, "application/octet-stream");
+  assert.equal(media.type, mimeType);
   assert.deepEqual(Buffer.from(media.payload, "latin1"), bytes);
   return {
     method: multipart.method,

@@ -188,11 +188,21 @@ async function checkServices() {
     client: "Bigquery",
     marker: "bigquery.googleapis.com",
   };
-  for (const consumer of [...serviceConsumers, ...consumersFor([bigquery])]) {
+  const youtube = {
+    service: "youtube",
+    version: "v3",
+    client: "Youtube",
+    marker: "youtube.googleapis.com",
+  };
+  for (const consumer of [
+    ...serviceConsumers,
+    ...consumersFor([bigquery]),
+    ...consumersFor([youtube]),
+  ]) {
     const code = Buffer.from(await serviceBundle(cwd, consumer.contents)).toString();
     const aggregate = consumer.style === "google";
     assert.equal(code.includes("calendar/v3"), aggregate, consumer.name);
-    for (const service of [bigquery, ...focusedServices]) {
+    for (const service of [bigquery, youtube, ...focusedServices]) {
       assert.equal(
         code.includes(service.marker),
         aggregate || consumer.services.includes(service),
