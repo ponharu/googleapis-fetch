@@ -75,7 +75,7 @@ Names count shared names over all names in googleapis ${version}, by version nam
 Fields are declared directly on Schema$ and Params$ interfaces, excluding inherited defaults.
 Exact counts identical printed annotations and optionality over shared fields.
 Mutual counts shared field values assignable in both directions under strict TypeScript.
-This follows referenced types, but \`any\` can hide differences. Sheets deliberately uses
+This follows referenced types, but \`any\` can hide differences. Sheets and BigQuery deliberately use
 \`unknown\` for cells so callers narrow values before use. Uploads use the Fetch media
 type. Inline object fields can differ in nullability. Additional names come from the
 [pinned Discovery snapshots](coverage.md).

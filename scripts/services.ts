@@ -1,5 +1,6 @@
 export const registry = [
   { name: "admin", versions: ["directory_v1", "reports_v1", "datatransfer_v1"], standalone: false },
+  { name: "bigquery", versions: ["v2"], standalone: false },
   { name: "calendar", versions: ["v3"], standalone: true },
   { name: "chat", versions: ["v1"], standalone: true },
   { name: "classroom", versions: ["v1"], standalone: false },

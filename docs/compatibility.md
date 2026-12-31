@@ -55,6 +55,7 @@ After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the 
 | Client         | Compared operations                                                            |
 | -------------- | ------------------------------------------------------------------------------ |
 | Admin          | Directory users.list, Reports activities.list, Data Transfer applications.list |
+| BigQuery       | jobs.query, tabledata.insertAll                                                |
 | Calendar       | events.list, events.get (404), standalone events.insert                        |
 | Chat           | spaces.messages.list                                                           |
 | Classroom      | courses.list                                                                   |
@@ -69,6 +70,11 @@ After `bun run build`, run `node scripts/compatibility.mjs`. It type-checks the 
 | Sheets         | spreadsheets.values.get                                                        |
 | Slides         | presentations.get                                                              |
 | Tasks          | tasks.list                                                                     |
+
+The BigQuery comparison includes a domain-scoped project ID and a table partition decorator.
+Run `node scripts/transfers.mjs` to compare multipart `jobs.insert` requests, including
+the upload route, metadata and binary payload. See the [type report](types.md) for
+differences in cell values, nested field nullability and media types.
 
 These cases use synthetic responses. They do not establish Google account permissions, validate production service responses or cover every SDK overload.
 
