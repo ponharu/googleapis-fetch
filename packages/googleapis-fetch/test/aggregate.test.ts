@@ -76,6 +76,36 @@ test("undefined service options inherit live global options", async () => {
   expect(calls[1].url.searchParams.get("key")).toBe("second");
 });
 
+test.each([
+  ["fetch", "fetchImplementation"],
+  ["fetchImplementation", "fetch"],
+] as const)("resolves %s and %s at each scope", async (outer, inner) => {
+  const transport = (name: string) => async () => Response.json({ nextPageToken: name });
+  const client = new GoogleApis({ [outer]: transport("global") });
+  const drive = client.drive({ version: "v3", [inner]: transport("service") });
+  expect((await drive.files.list({}, { [outer]: transport("request") })).data.nextPageToken).toBe(
+    "request",
+  );
+  expect((await drive.files.list({}, { [outer]: undefined })).data.nextPageToken).toBe("service");
+  const both = { fetch: transport("fetch"), fetchImplementation: transport("other") };
+  expect((await drive.files.list({}, both)).data.nextPageToken).toBe("fetch");
+  expect((await client.drive("v3").files.list()).data.nextPageToken).toBe("global");
+});
+
+test("keeps OAuth refreshes on the credential transport", async () => {
+  const refresh = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ access_token: "fresh" }));
+  const auth = new google.auth.OAuth2({ clientId: "example", fetch: refresh });
+  auth.setCredentials({ refresh_token: "synthetic" });
+  const api = new GoogleApis({
+    auth,
+    fetchImplementation: async (url, init) =>
+      Response.json({ name: url.pathname, id: new Headers(init.headers).get("authorization") }),
+  });
+  const result = await api.drive("v3").files.get({ fileId: "sample" });
+  expect(result.data).toEqual({ name: "/drive/v3/files/sample", id: "Bearer fresh" });
+  expect(refresh).toHaveBeenCalledOnce();
+});
+
 test("exports the shared auth constructors and structured token failures", async () => {
   const { Auth } = await import("../src/index.js");
   expect(Auth.OAuth2Client).toBe(google.auth.OAuth2);

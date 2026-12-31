@@ -140,6 +140,11 @@ try {
 async function checkServices() {
   const source = [
     'import { google, OAuth2Client } from "googleapis-fetch";',
+    `const oauth = new google.auth.OAuth2();
+    oauth.refreshHandler = async () => ({ access_token: "example", expiry_date: Date.now() + 3600000 });
+    // @ts-expect-error A handler must return an expiration time.
+    oauth.refreshHandler = async () => ({ access_token: "example" });
+    oauth.refreshHandler = undefined;`,
     'if (OAuth2Client !== google.auth.OAuth2) throw Error("Different OAuth constructors");',
   ];
   const code = Buffer.from(

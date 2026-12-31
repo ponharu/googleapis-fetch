@@ -53,6 +53,10 @@ export class JWT extends OAuth2Client {
     return new JWT({ ...this.config, scopes });
   }
 
+  protected override supportsRefreshHandler() {
+    return false;
+  }
+
   protected override async requestRefresh(signal?: AbortSignal) {
     const { email, key, keyId, scopes, subject, additionalClaims } = this.config;
     const scope = Array.isArray(scopes) ? scopes.join(" ") : scopes;

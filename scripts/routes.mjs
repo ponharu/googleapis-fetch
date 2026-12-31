@@ -36,9 +36,14 @@ try {
     .filter((f) => f.endsWith(".json"))
     .sort()) {
     const api = JSON.parse(readFileSync(directory + "/" + file, "utf8"));
-    const options = { version: api.version, rootUrl, retry: false };
-    const local = candidate[api.name]({ ...options, fetch: localFetch });
-    const reference = official[api.name]({ ...options, fetchImplementation: localFetch });
+    const options = {
+      version: api.version,
+      rootUrl,
+      retry: false,
+      fetchImplementation: localFetch,
+    };
+    const local = candidate[api.name](options);
+    const reference = official[api.name](options);
     for (const [parts, method] of routes(api)) {
       const name = [file.slice(0, -".json".length), ...parts].join(".");
       const { params, expected } = example(api, method);

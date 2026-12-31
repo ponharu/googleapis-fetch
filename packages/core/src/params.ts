@@ -37,6 +37,8 @@ export function toHeaders(input?: HeadersInit): Headers {
 
 export function mergeOptions(defaults: ClientOptions, overrides: RequestOptions): RequestOptions {
   const merged = { ...defaults, ...definedOptions(overrides) };
+  if (overrides.fetch !== undefined) delete merged.fetchImplementation;
+  else if (overrides.fetchImplementation !== undefined) delete merged.fetch;
   if (defaults.retryConfig && overrides.retryConfig) {
     merged.retryConfig = { ...defaults.retryConfig, ...definedOptions(overrides.retryConfig) };
   }

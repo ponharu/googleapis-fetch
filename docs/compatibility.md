@@ -28,6 +28,10 @@ Run `bun run test:coverage` for statements, branches, functions and lines in pac
 
 Service options set to `undefined` inherit the current global defaults. A parameter set to `undefined` inherits the configured value. Explicit values such as `false`, `0` and `""` override defaults. An explicit `key` takes precedence over a string API key supplied through `auth`.
 
+Use `fetchImplementation` to supply the API transport on `google.options()`, the service, or an individual request. The request wins over the service, which wins over global defaults, even when mixing `fetchImplementation` with the existing `fetch` alias. At the same level, `fetch` wins. Neither option changes how credentials are obtained. Configure token exchanges on the authentication client separately.
+
+The [transport inventory](../test/transport-options.ts) checks option names and retry settings against the pinned Node declarations during type checking. It covers the documented subset of each option, including `responseType` on services and requests. TypeScript can accept extra properties when you pass a variable. For example, `cache` is ignored even if the call compiles. After building, run `node scripts/compare-core.mjs` to check transport selection, retries, aborts, deadlines and the `cache` difference with and without OAuth on loopback.
+
 Pass conditional headers such as `If-Match` in the first argument's `headers` object or in the second argument. Parameter headers take precedence over option headers. Credentials from an authentication client are applied last.
 
 Uploads use `media.mimeType` first, then a typed Blob's content type, then `requestBody.mimeType`. With none of these, strings use `text/plain` and other bodies use `application/octet-stream`. Specify `media.mimeType` when converting a file to a different format.

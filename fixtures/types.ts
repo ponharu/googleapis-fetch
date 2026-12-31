@@ -69,3 +69,12 @@ export function checkAuthCallbacks(client: Auth.OAuth2Client, jwt: Auth.JWT) {
     if (!error) return credentials?.expiry_date;
   });
 }
+
+export function transport(fetchImplementation: typeof fetch) {
+  const options = { fetchImplementation };
+  const api = new GoogleApis(options);
+  api.options({ fetchImplementation });
+  const drive = api.drive({ version: "v3", fetchImplementation });
+  void drive.files.list({}, options);
+  void drive.files.list({}, { fetchImplementation });
+}

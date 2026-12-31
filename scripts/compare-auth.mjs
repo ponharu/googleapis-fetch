@@ -34,6 +34,19 @@ server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const rootUrl = "http://127.0.0.1:" + server.address().port + "/";
 try {
+  const handlers = await exerciseHandler(official);
+  assert.deepEqual(handlers, {
+    sequential: 1,
+    concurrent: 20,
+    token: "renewed",
+    authorization: "Bearer provided",
+  });
+  // Both reads preserve the refresh grant here, even though Google prefers the handler for headers.
+  assert.deepEqual(await exerciseHandler(candidate), {
+    ...handlers,
+    authorization: "Bearer renewed",
+  });
+  calls.length = 0;
   for (status of [401, 403]) {
     for (const mode of ["missing-expiry", "known-expiry", "accepted"]) {
       const reference = await exercise(official, mode);
@@ -55,6 +68,34 @@ try {
 } finally {
   server.close();
   server.closeAllConnections();
+}
+
+async function exerciseHandler(google) {
+  const tokenUrl = rootUrl + "token";
+  const client = new google.auth.OAuth2(
+    google === official
+      ? { endpoints: { oauth2TokenUrl: tokenUrl } }
+      : { fetch: (_, init) => fetch(tokenUrl, init) },
+  );
+  let count = 0;
+  client.refreshHandler = async () => {
+    count++;
+    return { access_token: "provided", expiry_date: Date.now() + 3600000 };
+  };
+  client.setCredentials({ access_token: "old", expiry_date: Date.now() + 1000 });
+  assert.equal((await client.getAccessToken()).token, "provided");
+  assert.equal((await client.getRequestHeaders()).get("authorization"), "Bearer provided");
+  const sequential = count;
+  client.setCredentials({});
+  count = 0;
+  await Promise.all(Array.from({ length: 20 }, () => client.getAccessToken()));
+  const concurrent = count;
+  client.setCredentials({ refresh_token: "synthetic" });
+  const { token } = await client.getAccessToken();
+  client.setCredentials({ refresh_token: "synthetic" });
+  const authorization = (await client.getRequestHeaders()).get("authorization");
+  if (google === candidate) assert.equal(client.credentials.refresh_token, "synthetic");
+  return { sequential, concurrent, token, authorization };
 }
 
 async function exercise(google, mode) {
