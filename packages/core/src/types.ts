@@ -49,6 +49,7 @@ export interface ClientOptions {
   auth?: ClientAuth | RecordAuth;
   rootUrl?: string;
   fetch?: (input: URL, init: RequestInit) => Promise<Response>;
+  fetchImplementation?: ClientOptions["fetch"];
   params?: Record<string, unknown>;
   headers?: HeadersInit;
   signal?: AbortSignal;
