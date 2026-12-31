@@ -102,12 +102,51 @@ export type StrictClient<
 > = {
   [K in keyof T]: K extends "context"
     ? T[K]
-    : T[K] extends {
-          readonly [strictMethod]?: infer M extends Record<Mode, Record<View, unknown>>;
-        }
-      ? M[Mode][View]
+    : T[K] extends { readonly [strictMethod]?: infer M extends MethodDetails }
+      ? CheckedCalls<M, Mode, View>
       : StrictClient<T[K], Mode, View>;
 };
+
+interface MethodDetails {
+  params: unknown;
+  data: unknown;
+  required: PropertyKey;
+  download: boolean;
+  enums: unknown;
+  defaults: unknown;
+}
+
+export type ServiceSettings<R, P> = { responseType: R; params?: P };
+
+export interface ServiceConstructor<T> {
+  readonly prototype: T;
+  new <const O extends RequestOptions>(options: () => O): Configured<T, O>;
+  new <
+    R extends RequestOptions["responseType"],
+    const P extends RequestOptions["params"] = undefined,
+  >(
+    options: ClientOptions & ServiceSettings<R, P>,
+  ): Configured<T, ServiceSettings<R, P>>;
+  new <
+    R extends RequestOptions["responseType"] = undefined,
+    const P extends RequestOptions["params"] = undefined,
+  >(
+    options: ClientOptions & Partial<ServiceSettings<R, P>>,
+  ): Configured<T, Partial<ServiceSettings<R, P>>>;
+  new (options?: RequestOptions | (() => RequestOptions)): T;
+}
+
+export type Configured<T, D> = [Setting<D, "responseType"> | Alt<D>] extends [undefined]
+  ? T
+  : ApplyDefaults<T, D>;
+
+type ApplyDefaults<T, D> = T extends { readonly [strictMethod]?: infer M extends MethodDetails }
+  ? Method<M["params"], M["data"], M["required"] & keyof M["params"], M["download"], M["enums"], D>
+  : { [K in keyof T]: K extends "context" ? APIRequestContext<D> : ApplyDefaults<T[K], D> };
+
+export interface APIRequestContext<D = {}> {
+  readonly _options: ClientOptions & D;
+}
 
 export interface Method<
   P,
@@ -115,22 +154,33 @@ export interface Method<
   Keys extends keyof P = never,
   Download extends boolean = false,
   Enums = unknown,
-> extends Calls<P, T> {
+  D = {},
+> extends Calls<P, T, D> {
   readonly [strictMethod]?: {
-    required: CheckedCalls<P & Required<Pick<P, Keys>>, T, Download>;
-    enums: CheckedCalls<P & Required<Pick<P, Keys>> & Enums, T, Download>;
+    params: P;
+    data: T;
+    required: Keys;
+    download: Download;
+    enums: Enums;
+    defaults: D;
   };
 }
 
-type CheckedCalls<P, T, Download extends boolean> = {
-  [V in ResponseMode]: Download extends true ? DownloadCalls<P, T, V> : StrictCalls<P, T, V>;
-};
-
-// Only calls that rule out alt=media can assume the Discovery metadata schema.
-type DownloadCalls<P, T, V extends ResponseMode> = (unknown extends T
-  ? unknown
-  : StrictCalls<P & { alt?: "json" }, T, V>) &
-  OptionCalls<P, unknown, V>;
+// Direct alt wins. An omitted or optional "json" still needs the merged defaults.
+type CheckedCalls<
+  M extends MethodDetails,
+  Mode,
+  V,
+  P = M["params"] &
+    Required<Pick<M["params"], M["required"] & keyof M["params"]>> &
+    (Mode extends "enums" ? M["enums"] : unknown),
+  T = M["data"],
+  D = M["defaults"],
+> = M["download"] extends true
+  ? OptionCalls<P & { alt: "json" }, T, V, D> &
+      StrictCalls<P & { alt?: "json" }, T, V, D, true> &
+      OptionCalls<P, unknown, V, D>
+  : StrictCalls<P, T, V, D>;
 
 type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 type StatusCodes<H extends number> = `${H}${Digit}${Digit}` extends `${infer N extends number}`
@@ -151,51 +201,77 @@ type StatusResponse<T, R> =
   | WithStatus<304, EmptyData<"", R>>
   | WithStatus<0 | Exclude<StatusCodes<1 | 3 | 4 | 5 | 6 | 7 | 8 | 9>, 304>, Result<unknown, R>>;
 
-type ResponseType<O> = O extends RequestOptions
-  ? "responseType" extends keyof O
-    ? O["responseType"]
+type Setting<O, K extends PropertyKey> = O extends unknown
+  ? K extends keyof O
+    ? O[K]
     : undefined
-  : undefined;
+  : never;
+type Inherit<Value, Default> = Value extends undefined ? Default : Value;
+type ResponseType<O, D> = Inherit<Setting<O, "responseType">, Setting<D, "responseType">>;
+type Alt<O> = Setting<Setting<O, "params">, "alt">;
+type Metadata<T, D, O> = [Inherit<Alt<O>, Alt<D>>] extends ["json" | undefined] ? T : unknown;
 
-type StrictResponse<T, V, O = undefined> = V extends "status"
-  ? StatusResponse<T, ResponseType<O>>
-  : ApiResponse<Result<T, ResponseType<O>>>;
+type StrictResponse<
+  T,
+  V,
+  D,
+  Download,
+  O = undefined,
+  Data = Download extends true ? Metadata<T, D, O> : T,
+  R = ResponseType<O, D>,
+> = V extends "status" ? StatusResponse<Data, R> : ApiResponse<Result<Data, R>>;
 
-type StrictCallback<T, V, O = undefined> = (
+type StrictCallback<T, V, D, Download, O = undefined> = (
   error: Error | null,
-  response?: StrictResponse<T, V, O>,
+  response?: StrictResponse<T, V, D, Download, O>,
 ) => void;
 
-interface OptionCalls<P, T, V> {
-  (params: MethodParams<P>, callback: StrictCallback<T, V>): void;
-  (params: MethodParams<P>): Promise<StrictResponse<T, V>>;
-  <O extends RequestOptions | undefined>(
+interface OptionCalls<P, T, V, D, Download = false> {
+  (params: MethodParams<P>, callback: StrictCallback<T, V, D, Download>): void;
+  (params: MethodParams<P>): Promise<StrictResponse<T, V, D, Download>>;
+  <const O extends RequestOptions | undefined>(
     params: MethodParams<P>,
     options: O,
-  ): Promise<StrictResponse<T, V, O>>;
-  <O extends RequestOptions>(
+  ): Promise<StrictResponse<T, V, D, Download, O>>;
+  <const O extends RequestOptions>(
     params: MethodParams<P>,
     options: O,
-    callback: StrictCallback<T, V, O>,
+    callback: StrictCallback<T, V, D, Download, O>,
   ): void;
 }
 
-interface StrictCalls<P, T, V> extends OptionCalls<P, T, V> {
-  (...args: {} extends P ? [] : never): Promise<StrictResponse<T, V>>;
-  (...args: {} extends P ? [callback: StrictCallback<T, V>] : never): void;
+interface StrictCalls<P, T, V, D, Download = false> extends OptionCalls<P, T, V, D, Download> {
+  (...args: {} extends P ? [] : never): Promise<StrictResponse<T, V, D, Download>>;
+  (...args: {} extends P ? [callback: StrictCallback<T, V, D, Download>] : never): void;
 }
 
-interface Calls<P, T> {
-  <R extends RequestOptions["responseType"] = "json">(
+interface Calls<P, T, D> {
+  <R extends RequestOptions["responseType"]>(
+    params: MethodParams<P>,
+    options: RequestOptions & { responseType: R },
+  ): Promise<ApiResponse<Result<T, Inherit<R, Setting<D, "responseType">>>>>;
+  (
+    params: MethodParams<P>,
+    callback: BodyResponseCallback<Result<T, Setting<D, "responseType">>>,
+  ): void;
+  <R extends RequestOptions["responseType"] = undefined>(
     params: MethodParams<P>,
     options?: RequestOptions & { responseType?: R },
-  ): Promise<ApiResponse<Result<T, R>>>;
-  (...args: {} extends P ? [] : never): Promise<ApiResponse<T>>;
-  (params: MethodParams<P>, callback: BodyResponseCallback<T>): void;
-  <R extends RequestOptions["responseType"] = "json">(
+  ): Promise<ApiResponse<Result<T, Inherit<R | undefined, Setting<D, "responseType">>>>>;
+  (...args: {} extends P ? [] : never): Promise<ApiResponse<Result<T, Setting<D, "responseType">>>>;
+  <R extends RequestOptions["responseType"]>(
+    params: MethodParams<P>,
+    options: RequestOptions & { responseType: R },
+    callback: BodyResponseCallback<Result<T, Inherit<R, Setting<D, "responseType">>>>,
+  ): void;
+  <R extends RequestOptions["responseType"] = undefined>(
     params: MethodParams<P>,
     options: RequestOptions & { responseType?: R },
-    callback: BodyResponseCallback<Result<T, R>>,
+    callback: BodyResponseCallback<Result<T, Inherit<R | undefined, Setting<D, "responseType">>>>,
   ): void;
-  (...args: {} extends P ? [callback: BodyResponseCallback<T>] : never): void;
+  (
+    ...args: {} extends P
+      ? [callback: BodyResponseCallback<Result<T, Setting<D, "responseType">>>]
+      : never
+  ): void;
 }

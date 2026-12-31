@@ -1,3 +1,5 @@
+import { admin, VERSIONS } from "googleapis/admin";
+import { drive as focusedDrive } from "googleapis/drive";
 import type {
   Auth,
   StrictGoogleAuthOptions,
@@ -10,12 +12,12 @@ import type {
 import type {
   StrictGoogleAuthOptions as DriveAuthOptions,
   Common as DriveCommon,
-  drive_v3,
   MethodOptions as DriveOptions,
 } from "@googleapis/drive";
 import { calendar_v3, google, withResponseStatus, type StrictClient } from "googleapis";
 import {
   drive,
+  drive_v3,
   withResponseStatus as driveWithStatus,
   type StrictClient as StrictDrive,
 } from "@googleapis/drive";
@@ -91,7 +93,7 @@ export async function checkMedia(
   const media = { fileId: "item", alt: "media" } as const;
   const metadata: DriveCommon.BodyResponseCallback<drive_v3.Schema$File> = (_, response) =>
     response?.data.id?.toUpperCase();
-  api.files.get({ fileId: "item" }, metadata);
+  api.files.get({ fileId: "item", alt: "json" }, metadata);
   (await api.files.get({ fileId: "item", alt: "json" })).data.id?.toUpperCase();
   (await client.files.get(media)).data.id?.toUpperCase();
   // @ts-expect-error Media content is not necessarily metadata
@@ -348,4 +350,112 @@ export async function checkStatuses(options: { responseType?: "blob" }, alt: str
     const _empty: "" = text.data;
   }
   text.data.toUpperCase();
+}
+
+export async function checkDefaults(
+  responseType: "text" | "blob",
+  optional: { responseType?: "blob" },
+  params: { alt?: string },
+) {
+  const file = { fileId: "item" };
+  const original: calendar_v3.Options = { version: "v3" };
+  const calendar: calendar_v3.Calendar = google.calendar(original);
+  // @ts-expect-error A service option typo should not be silently accepted
+  google.calendar({ version: "v3", responsetype: "text" });
+  // @ts-expect-error The same check applies to versioned constructors
+  new calendar_v3.Calendar({ timeout: 500, responsetype: "text" });
+  // @ts-expect-error Check nested retry options on ordinary requests
+  await calendar.events.list({}, { retryConfig: { retry: 1, unknownSetting: true } });
+  const stored = { version: "v3", responseType: "text", label: "sample" } as const;
+  const service = google.calendar(stored);
+  (await service.events.list()).data.toUpperCase();
+  const override = await service.events.list({}, { ...optional, validateStatus: (s) => s === 200 });
+  // @ts-expect-error The optional override can inherit text
+  override.data.size.toFixed();
+  const variable: { responseType?: "blob"; timeout: number; label: string } = {
+    timeout: 500,
+    label: "sample",
+  };
+  const optionalResult = await service.events.list({}, variable);
+  // @ts-expect-error An absent responseType inherits the service text format
+  optionalResult.data.size.toFixed();
+  service.events.list({}, variable, (_, response) => {
+    // @ts-expect-error The callback also receives text without an explicit format
+    response?.data.size.toFixed();
+  });
+  const dynamicParams: Record<string, unknown> = { alt: "media" };
+  const dynamicService = withResponseStatus(google.drive({ version: "v3", params: dynamicParams }));
+  const dynamicFile = await dynamicService.files.get(file);
+  if (dynamicFile.status === 200 && dynamicFile.data) {
+    // @ts-expect-error An unknown alt value cannot guarantee metadata
+    dynamicFile.data.name?.trim();
+  }
+  class Files extends drive_v3.Resource$Files {}
+  const plain: drive_v3.Drive = new drive_v3.Drive({ timeout: 500 });
+  (await new Files(plain.context).get(file)).data.id?.toUpperCase();
+  const client = google.drive({ version: "v3", responseType: "text" });
+  (await client.files.list()).data.toUpperCase();
+  client.files.list((_, r) => r?.data.toUpperCase());
+  client.files.get(file, (_, r) => r?.data.toUpperCase());
+  (await client.files.get(file, { responseType: "json" })).data.id?.toUpperCase();
+  client.files.get(file, optional, (_, r) => {
+    // @ts-expect-error An optional override can inherit text
+    r?.data.size.toFixed();
+  });
+  const strict: StrictClient<typeof client> = client;
+  strict.files.get(file, { responseType: undefined }, (_, r) => r?.data.toUpperCase());
+  const either = (await strict.files.get(file, optional)).data;
+  // @ts-expect-error Missing override inherits text
+  either.size.toFixed();
+  if (typeof either !== "string") either.size.toFixed();
+  const status = withResponseStatus(client);
+  status.files.get(file, (_, r) => {
+    if (r?.status === 304) {
+      const _empty: "" = r.data;
+    }
+    if (r?.status === 400) r.data.toUpperCase();
+  });
+  const widened = focusedDrive({ version: "v3", responseType });
+  // @ts-expect-error The service can return a Blob
+  (await widened.files.list()).data.toUpperCase();
+  const constructed = new drive_v3.Drive({ responseType: "text" });
+  (await constructed.files.list()).data.toUpperCase();
+  const standalone = new drive_v3.Drive({ responseType: "stream" });
+  const resource = new drive_v3.Resource$Files(standalone.context);
+  (await resource.get(file)).data?.getReader();
+  (await new VERSIONS.directory_v1({ responseType: "text" }).users.list()).data.toUpperCase();
+  (
+    await google.admin({ version: "reports_v1", responseType: "blob" }).activities.list()
+  ).data.size.toFixed();
+  (
+    await admin({ version: "datatransfer_v1", responseType: "arraybuffer" }).transfers.list()
+  ).data.byteLength.toFixed();
+
+  const download = drive({ version: "v3", params: { alt: "media" } });
+  const api: StrictDrive<typeof download> = download;
+  // @ts-expect-error Inherited media content has no guaranteed schema
+  (await api.files.get(file)).data.id?.toUpperCase();
+  (await api.files.get(file, { params: { alt: "json" } })).data.id?.toUpperCase();
+  (
+    await api.files.get({ ...file, alt: "json" }, { params: { alt: "media" } })
+  ).data.id?.toUpperCase();
+  api.files.get(file, { params }, (_, r) => {
+    // @ts-expect-error Optional alt can inherit media
+    r?.data.id?.toUpperCase();
+  });
+  const view = driveWithStatus(download);
+  const media = await view.files.get(file, { responseType: "json", params: { alt: undefined } });
+  // @ts-expect-error Parsing JSON does not guarantee metadata for a media download
+  if (media.status === 200) media.data?.id?.toUpperCase();
+  view.files.get(file, { params: { alt: "json" }, responseType: "json" }, (_, r) => {
+    if (r?.status === 200) r.data?.id?.toUpperCase();
+  });
+  // @ts-expect-error Nested request parameters can select media
+  (
+    await strict.files.get(file, { responseType: "json", params: { alt: "media" } })
+  ).data.id?.toUpperCase();
+  const dynamic = drive({ version: "v3", params });
+  const dynamicView: StrictDrive<typeof dynamic> = dynamic;
+  // @ts-expect-error Widened alt can select media
+  (await dynamicView.files.get(file)).data.id?.toUpperCase();
 }

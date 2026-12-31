@@ -23,6 +23,28 @@ const callback: Common.BodyResponseCallback<ReadableStream<Uint8Array> | null> =
 };
 ```
 
+## Select the response type
+
+A service factory or constructor can set a default `responseType` for promises and
+callbacks. The request option takes precedence. An omitted or `undefined` value
+inherits the service setting.
+
+```ts
+import { google } from "googleapis-fetch";
+
+const drive = google.drive({ version: "v3", responseType: "text" });
+const text = await drive.files.list();
+text.data.toUpperCase();
+drive.files.list({}, { responseType: "json" }, (_, result) => {
+  console.log(result?.data.files);
+});
+```
+
+Keep literal types with `as const` or `satisfies` when storing options separately.
+An optional or widened response type can produce a union. TypeScript cannot track
+later mutations or dynamic defaults such as `google.options()`. Pass the desired
+`responseType` on the request to make the choice explicit.
+
 ## Check required parameters in TypeScript
 
 Import `StrictClient` from the same package as your service. Annotate the service instance
@@ -54,12 +76,16 @@ const bytes = await api.files.get(
 );
 ```
 
-For methods that support downloads, `StrictClient` infers the metadata schema when
-the first argument omits `alt` or specifies `"json"`. With `alt: "media"` or a general
-string, the content is `unknown` unless you request `"arraybuffer"`, `"blob"`, `"stream"`
-or `"text"` as the response type. This also applies to media-only methods such as
-`files.export`. Pass `alt` directly for downloads because the type checker cannot see
-values supplied through `params` defaults.
+For download methods, `StrictClient` and `withResponseStatus` check `alt` in the
+first argument, then `params.alt` in request options, then `params.alt` in service
+options. An `undefined` value inherits the next setting. When `alt` might select
+media, the data is `unknown` unless you request `"arraybuffer"`, `"blob"`, `"stream"`
+or `"text"`. Parsing a download as JSON does not guarantee metadata.
+
+To request metadata despite dynamic or widened defaults, pass `alt: "json"` in
+the first argument and `responseType: "json"` in the second. Media-only methods
+such as `files.export` have no metadata schema. For compatibility, ordinary calls
+without either type check retain their schema type even when `alt` selects media.
 
 This annotation has no runtime cost. It checks the first argument even if you supply defaults
 through `params`. Use the original client for calls that rely on those defaults and for helpers
@@ -105,7 +131,7 @@ even for accepted errors. On 204, 205 and 304 they return an empty string, `null
 an empty Blob or an empty ArrayBuffer, respectively. The download rules above still apply.
 
 This view only changes static checks. It assumes successful metadata responses use
-the documented JSON format and cannot see inherited `alt` settings. A custom endpoint
+the documented JSON format. A custom endpoint
 returning `application/octet-stream` can produce a Blob even for a zero-length stream.
 Set an explicit response type for binary data and validate untrusted payloads at runtime.
 

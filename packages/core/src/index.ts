@@ -1,5 +1,7 @@
 import { request } from "./request.js";
 import type {
+  APIRequestContext,
+  Configured,
   BodyResponseCallback,
   ClientOptions,
   RequestOptions,
@@ -19,11 +21,9 @@ export function withResponseStatus<
   return client as StrictClient<T, Mode, "status">;
 }
 
-export interface APIRequestContext {
-  readonly _options: ClientOptions;
-}
-
-export type ResourceConstructor<T> = new (context: APIRequestContext) => T;
+export type ResourceConstructor<T> = new <D = {}>(
+  context: APIRequestContext<D>,
+) => Configured<T, D>;
 
 export function createService<T>(
   config: ServiceConfig,
@@ -49,7 +49,7 @@ export function defineService(config: ServiceConfig, namespace: object) {
   };
 
   function defineResource(parent: ResourceConfig, prefix: string) {
-    const children: Record<string, ResourceConstructor<unknown>> = {};
+    const children: Record<string, new (context: APIRequestContext) => object> = {};
     for (const [key, child] of Object.entries(parent.resources ?? {})) {
       const name = prefix + "$" + key[0].toUpperCase() + key.slice(1).toLowerCase();
       const initializeChild = defineResource(child, name);
