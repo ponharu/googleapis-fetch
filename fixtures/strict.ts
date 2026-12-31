@@ -504,6 +504,48 @@ export async function checkGeneratedDefaults(params: drive_v3.Params$Resource$Fi
   await strict.files.get(file, { params: false });
 }
 
+declare module "@googleapis/drive" {
+  namespace drive_v3 {
+    interface Options {
+      traceId?: string;
+    }
+  }
+}
+
+export async function checkAnnotatedDefaults(
+  params: calendar_v3.Params$Resource$Events$List,
+  file: drive_v3.Params$Resource$Files$Get,
+) {
+  const defaults: GlobalOptions<typeof params> = { params };
+  google.options(defaults);
+  const options: calendar_v3.Options<typeof params> = { version: "v3", params };
+  options.params?.maxResults?.toFixed();
+  const request: Common.MethodOptions<typeof params> = { params };
+  await google.calendar(options).events.list({}, request);
+  new calendar_v3.Calendar(defaults);
+  new calendar_v3.Calendar(() => request);
+
+  const settings: drive_v3.Options<typeof file> = { version: "v3", params: file, traceId: "list" };
+  const client = drive(settings);
+  const strict: StrictDrive<typeof client> = client;
+  // @ts-expect-error Typed defaults cannot replace a required fileId
+  await strict.files.get({});
+  // @ts-expect-error Optional generated params can still request media
+  (await strict.files.get({ fileId: "item" })).data.id?.toUpperCase();
+  const stream: StreamMethodOptions<typeof file> = { responseType: "stream", params: file };
+  (await strict.files.get({ fileId: "item" }, stream)).data?.getReader();
+  const json = { alt: "json" } as const;
+  const metadata: drive_v3.Options<typeof json> = { version: "v3", params: json };
+  const service = new drive_v3.Drive(metadata);
+  const api: StrictDrive<typeof service> = service;
+  (await api.files.get({ fileId: "item" })).data.id?.toUpperCase();
+  const method: DriveOptions<typeof file> = { params: file };
+  // @ts-expect-error A typed request may override JSON with media
+  (await api.files.get({ fileId: "item" }, method)).data.id?.toUpperCase();
+  // @ts-expect-error Only parameter objects are supported
+  const _invalid: GlobalOptions<number> = { params: 1 };
+}
+
 export function readDefaults(
   options: GlobalOptions,
   request: MethodOptions,
@@ -511,6 +553,9 @@ export function readDefaults(
   params: drive_v3.Params$Resource$Files$Get,
 ) {
   const client = new drive_v3.Drive({ params });
+  const service: drive_v3.Options = { version: "v3", traceId: "list" };
+  // @ts-expect-error Arbitrary dictionary values remain unknown
+  service.params?.[key].toString();
   const defaults: Record<string, unknown> | undefined = client.context._options.params;
   const global: Record<string, unknown> | undefined = options.params;
   return [
