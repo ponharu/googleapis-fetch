@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -42,10 +43,12 @@ export namespace tasks_v1 {
   }
 
   export interface Params$Resource$Tasklists$Delete extends StandardParameters {
+    /** Task list identifier. The default task list cannot be deleted. */
     "tasklist"?: string;
   }
 
   export interface Params$Resource$Tasklists$Get extends StandardParameters {
+    /** Task list identifier. Use "&#64;default" to get the authenticated user's default task list. */
     "tasklist"?: string;
   }
 
@@ -54,16 +57,20 @@ export namespace tasks_v1 {
   }
 
   export interface Params$Resource$Tasklists$List extends StandardParameters {
+    /** Optional. Maximum number of task lists returned on one page. The default is 1000 (max allowed: 1000). */
     "maxResults"?: number;
+    /** Optional. Token specifying the result page to return. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Tasklists$Patch extends StandardParameters {
+    /** Task list identifier. */
     "tasklist"?: string;
     requestBody?: Schema$TaskList;
   }
 
   export interface Params$Resource$Tasklists$Update extends StandardParameters {
+    /** Task list identifier. */
     "tasklist"?: string;
     requestBody?: Schema$TaskList;
   }
@@ -78,57 +85,86 @@ export namespace tasks_v1 {
   }
 
   export interface Params$Resource$Tasks$Clear extends StandardParameters {
+    /** Task list identifier. */
     "tasklist"?: string;
   }
 
   export interface Params$Resource$Tasks$Delete extends StandardParameters {
+    /** Task identifier. */
     "task"?: string;
+    /** Task list identifier. */
     "tasklist"?: string;
   }
 
   export interface Params$Resource$Tasks$Get extends StandardParameters {
+    /** Task identifier. */
     "task"?: string;
+    /** Task list identifier. */
     "tasklist"?: string;
   }
 
   export interface Params$Resource$Tasks$Insert extends StandardParameters {
+    /** Optional. Parent task identifier. If the task is created at the top level, this parameter is omitted. An assigned task cannot be a parent task, nor can it have a parent. Setting the parent to an assigned task results in failure of the request. */
     "parent"?: string;
+    /** Optional. Previous sibling task identifier. If the task is created at the first position among its siblings, this parameter is omitted. */
     "previous"?: string;
+    /** Task list identifier. */
     "tasklist"?: string;
     requestBody?: Schema$Task;
   }
 
   export interface Params$Resource$Tasks$List extends StandardParameters {
+    /** Optional. Upper bound for a task's completion date (as a RFC 3339 timestamp) to filter by. The default is not to filter by completion date. */
     "completedMax"?: string;
+    /** Optional. Lower bound for a task's completion date (as a RFC 3339 timestamp) to filter by. The default is not to filter by completion date. */
     "completedMin"?: string;
+    /** Optional. Upper bound for a task's due date (as a RFC 3339 timestamp) to filter by. The default is not to filter by due date. */
     "dueMax"?: string;
+    /** Optional. Lower bound for a task's due date (as a RFC 3339 timestamp) to filter by. The default is not to filter by due date. */
     "dueMin"?: string;
+    /** Optional. Maximum number of tasks returned on one page. The default is 20 (max allowed: 100). */
     "maxResults"?: number;
+    /** Optional. Token specifying the result page to return. */
     "pageToken"?: string;
+    /** Optional. Flag indicating whether tasks assigned to the current user are returned in the result. The default is False. */
     "showAssigned"?: boolean;
+    /** Optional. Flag indicating whether completed tasks are returned in the result. Note that showHidden must also be True to show tasks completed in first party clients, such as the web UI and Google's mobile apps. The default is True. */
     "showCompleted"?: boolean;
+    /** Optional. Flag indicating whether deleted tasks are returned in the result. The default is False. */
     "showDeleted"?: boolean;
+    /** Optional. Flag indicating whether hidden tasks are returned in the result. The default is False. */
     "showHidden"?: boolean;
+    /** Task list identifier. */
     "tasklist"?: string;
+    /** Optional. Lower bound for a task's last modification time (as a RFC 3339 timestamp) to filter by. The default is not to filter by last modification time. */
     "updatedMin"?: string;
   }
 
   export interface Params$Resource$Tasks$Move extends StandardParameters {
+    /** Optional. Destination task list identifier. If set, the task is moved from tasklist to the destinationTasklist list. Otherwise the task is moved within its current list. */
     "destinationTasklist"?: string;
+    /** Optional. New parent task identifier. If the task is moved to the top level, this parameter is omitted. The task set as parent must exist in the task list and can not be hidden. Exceptions: 1. Assigned and repeating tasks cannot be set as parent tasks (have subtasks), or be moved under a parent task (become subtasks). 2. Tasks that are both completed and hidden cannot be nested, so the parent field must be empty. */
     "parent"?: string;
+    /** Optional. New previous sibling task identifier. If the task is moved to the first position among its siblings, this parameter is omitted. The task set as previous must exist in the task list and can not be hidden. Exceptions: 1. Tasks that are both completed and hidden can only be moved to position 0, so the previous field must be empty. */
     "previous"?: string;
+    /** Task identifier. */
     "task"?: string;
+    /** Task list identifier. */
     "tasklist"?: string;
   }
 
   export interface Params$Resource$Tasks$Patch extends StandardParameters {
+    /** Task identifier. */
     "task"?: string;
+    /** Task list identifier. */
     "tasklist"?: string;
     requestBody?: Schema$Task;
   }
 
   export interface Params$Resource$Tasks$Update extends StandardParameters {
+    /** Task identifier. */
     "task"?: string;
+    /** Task list identifier. */
     "tasklist"?: string;
     requestBody?: Schema$Task;
   }

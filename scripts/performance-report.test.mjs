@@ -127,3 +127,32 @@ it("accepts a missing baseline only for newly introduced direct profiles", () =>
   );
   expect(() => show("JWT · new")).toThrow();
 });
+
+it("pairs fresh imports and compiler costs with fixed calibration labels", () => {
+  const sample = { importMs: 2, constructUs: 120, totalSeconds: 0.4, files: 189 };
+  const startup = {
+    baseRoot: sample,
+    headRoot: sample,
+    headFocused: sample,
+    baseStandalone: sample,
+    headStandalone: sample,
+    officialRoot: sample,
+    officialCalendar: sample,
+  };
+  const text = render({ ...report, startup });
+  expect(text).toContain("Calendar subpath · main | — | — | — | —");
+  expect(text).toContain("Calendar subpath · PR | 2.00 ms | 120.00 µs | 0.40 s | 189");
+  expect(text).toContain("`@googleapis/calendar` | 2.00 ms");
+  expect(render({ ...report, startup: { ...startup, baseFocused: sample } })).toContain(
+    "Calendar subpath · main | 2.00 ms",
+  );
+  for (const invalid of [
+    { files: 1.5 },
+    { importMs: "@invalid" },
+    { constructUs: 0 },
+    { totalSeconds: Infinity },
+  ])
+    expect(() =>
+      render({ ...report, startup: { ...startup, officialRoot: { ...sample, ...invalid } } }),
+    ).toThrow();
+});

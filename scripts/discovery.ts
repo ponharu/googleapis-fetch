@@ -1,23 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-
-const versions = {
-  calendar: "v3",
-  chat: "v1",
-  classroom: "v1",
-  docs: "v1",
-  drive: "v3",
-  driveactivity: "v2",
-  forms: "v1",
-  gmail: "v1",
-  meet: "v2",
-  oauth2: "v2",
-  people: "v1",
-  sheets: "v4",
-  slides: "v1",
-  tasks: "v1",
-};
-type Service = keyof typeof versions;
+import { registry } from "./services.js";
 
 interface Field {
   type?: string;
@@ -26,6 +9,8 @@ interface Field {
   additionalProperties?: Field;
   items?: Field;
   repeated?: boolean;
+  enum?: string[];
+  description?: string;
   required?: boolean;
 }
 interface Method {
@@ -50,55 +35,64 @@ interface Discovery extends Resource {
   schemas: Record<string, Field>;
 }
 const commonExports = `export type * from "../../core/src/common.js";
-export type * as Common from "../../core/src/common.js";`;
+export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";`;
 
 const mode = process.argv[2];
 if (mode && !["--check", "--update", "--upstream"].includes(mode)) throw Error("Unknown mode");
-const services = Object.keys(versions) as Service[];
-const aggregateOnly = new Set<Service>(["classroom", "driveactivity", "oauth2"]);
 const rows: string[] = [];
-for (const name of services) {
-  const version = versions[name];
-  const host = name === "calendar" ? "calendar-json" : name;
-  const url =
-    name === "drive" || name === "oauth2"
-      ? `https://www.googleapis.com/discovery/v1/apis/${name}/${version}/rest`
-      : `https://${host}.googleapis.com/$discovery/rest?version=${version}`;
-  const file = `discovery/generated/${name}.json`;
-  if (mode === "--update" || mode === "--upstream") {
-    const response = await fetch(url);
-    if (!response.ok) throw Error(`${url}: ${response.status}`);
-    const document = (await response.json()) as Discovery;
-    if (
-      document.name !== name ||
-      document.version !== version ||
-      !/^\d{8}$/.test(document.revision)
-    )
-      throw Error(`Unexpected API at ${url}`);
-    const resource = normalizeResource(document);
-    if (methodCount(resource) !== methodCount(document))
-      throw Error("Incomplete method snapshot for " + name);
-    await emit(
-      file,
-      snapshot({
-        ...resource,
-        name,
-        version,
-        revision: document.revision,
-        rootUrl: document.rootUrl,
-        servicePath: document.servicePath,
-        schemas: map(document.schemas, field),
-      }),
+for (const { name, versions, standalone } of registry) {
+  const target = standalone ? `${name}/src/client` : `googleapis-fetch/src/${name}`;
+  const multiple = versions.length > 1;
+  for (const version of versions) {
+    const suffix = multiple ? "_" + version : "";
+    const host = name === "calendar" ? "calendar-json" : name;
+    const url =
+      name === "drive" || name === "oauth2"
+        ? `https://www.googleapis.com/discovery/v1/apis/${name}/${version}/rest`
+        : `https://${host}.googleapis.com/$discovery/rest?version=${version}`;
+    const file = `discovery/generated/${name}${suffix}.json`;
+    if (mode === "--update" || mode === "--upstream") {
+      const response = await fetch(url);
+      if (!response.ok) throw Error(`${url}: ${response.status}`);
+      const document = (await response.json()) as Discovery;
+      if (
+        document.name !== name ||
+        document.version !== version ||
+        !/^\d{8}$/.test(document.revision)
+      )
+        throw Error(`Unexpected API at ${url}`);
+      const resource = normalizeResource(document);
+      if (methodCount(resource) !== methodCount(document))
+        throw Error("Incomplete method snapshot for " + name);
+      await emit(
+        file,
+        snapshot({
+          ...resource,
+          name,
+          version,
+          revision: document.revision,
+          rootUrl: document.rootUrl,
+          servicePath: document.servicePath,
+          schemas: map(document.schemas, field),
+        }),
+      );
+      if (mode === "--upstream") continue;
+    }
+    const document = JSON.parse(await readFile(file, "utf8")) as Discovery;
+    if (document.name !== name || document.version !== version)
+      throw Error("Unexpected API in " + file);
+    const { code, count } = generate(document, multiple);
+    await emit(`packages/${target}${suffix}.generated.ts`, code);
+    rows.push(
+      `| [${name} ${version}](${url}) | ${document.revision} | ${Object.keys(document.schemas).length} | ${count} / ${methodCount(document)} |`,
     );
-    if (mode === "--upstream") continue;
   }
-  const document = JSON.parse(await readFile(file, "utf8")) as Discovery;
-  const { code, count } = generate(document);
-  const client = aggregateOnly.has(name) ? `googleapis-fetch/src/${name}` : `${name}/src/client`;
-  await emit(`packages/${client}.generated.ts`, code);
-  rows.push(
-    `| [${name} ${version}](${url}) | ${document.revision} | ${Object.keys(document.schemas).length} | ${count} / ${methodCount(document)} |`,
-  );
+  if (multiple && mode !== "--upstream") {
+    const base = standalone ? "client" : name;
+    await emit(`packages/${target}.generated.ts`, entry(name, versions, base));
+    await emit(`packages/${target}.factory.generated.ts`, factory(name, versions, base));
+  }
 }
 if (mode !== "--upstream") {
   await emit("packages/googleapis-fetch/src/client.generated.ts", aggregate());
@@ -171,7 +165,7 @@ function normalizeResource(resource: Resource): Resource {
       map(resource.methods, (m) => ({
         httpMethod: m.httpMethod,
         path: m.path,
-        parameters: m.parameters && map(m.parameters, field),
+        parameters: m.parameters && map(m.parameters, parameter),
         request: m.request && field(m.request),
         response: m.response && field(m.response),
         supportsMediaDownload: m.supportsMediaDownload,
@@ -180,6 +174,14 @@ function normalizeResource(resource: Resource): Resource {
         },
       })),
     resources: resource.resources && map(resource.resources, normalizeResource),
+  };
+}
+
+function parameter(f: Field): Field {
+  return {
+    ...field(f),
+    enum: f.enum ?? f.items?.enum,
+    description: f.description?.trim() || undefined,
   };
 }
 
@@ -202,7 +204,7 @@ function methodCount(r: Resource): number {
   );
 }
 
-function generate(d: Discovery) {
+function generate(d: Discovery, multiple: boolean) {
   const { name, version } = d;
   const ns = name + "_" + version;
   const client = capitalize(name);
@@ -217,9 +219,21 @@ function generate(d: Discovery) {
       map(r.methods, (m, key) => {
         count++;
         const params = "Params$" + (parts.length ? typeName : "") + "$" + capitalize(key);
-        const properties = Object.entries(m.parameters ?? {}).map(
-          ([k, v]) => `    ${quote(k)}?: ${type(v)};`,
-        );
+        const enums: string[] = [];
+        const properties = Object.entries(m.parameters ?? {}).map(([k, v]) => {
+          const values = v.enum;
+          if (values?.length) {
+            const union = values.map(quote).join(" | ");
+            const literal = v.repeated || v.type === "array" ? `(${union})[]` : union;
+            enums.push(`${quote(k)}?: ${literal}`);
+          }
+          const description = v.description
+            ?.replace(/\s+/g, " ")
+            .replaceAll("*/", "* /")
+            .replaceAll("@", "&#64;");
+          const doc = description ? `    /** ${description} */\n` : "";
+          return `${doc}    ${quote(k)}?: ${type(v)};`;
+        });
         if (m.request) properties.push(`    requestBody?: ${type(m.request)};`);
         if (m.mediaUpload) {
           hasUpload = true;
@@ -232,9 +246,11 @@ function generate(d: Discovery) {
           .filter(([, v]) => v.required)
           .map(([k]) => k);
         const requiredKeys = required.map(quote).join(" | ");
-        const keys = m.supportsMediaDownload
-          ? `, ${requiredKeys || "never"}, true`
-          : requiredKeys && ", " + requiredKeys;
+        const keys = enums.length
+          ? `, ${requiredKeys || "never"}, ${!!m.supportsMediaDownload}, { ${enums.join("; ")} }`
+          : m.supportsMediaDownload
+            ? `, ${requiredKeys || "never"}, true`
+            : requiredKeys && ", " + requiredKeys;
         members.push(
           `    ${quote(key)}: Method<${params}, ${m.response ? type(m.response) : m.supportsMediaDownload ? "unknown" : "void"}${keys}>;`,
         );
@@ -259,7 +275,8 @@ function generate(d: Discovery) {
   const schemas = Object.entries(d.schemas).map(
     ([k, v]) => `  export interface Schema$${identifier(k)} ${objectType(v)}`,
   );
-  const code = `// Generated by scripts/discovery.ts from ${name} ${version}, revision ${d.revision}.
+  const code =
+    `// Generated by scripts/discovery.ts from ${name} ${version}, revision ${d.revision}.
 import { createService, type ClientOptions, type Method, type StandardParameters${hasUpload ? ", type MediaUpload" : ""} } from "../../core/src/index.js";
 ${commonExports}
 export { auth, OAuth2Client } from "../../auth/src/index.js";
@@ -279,7 +296,10 @@ ${interfaces.join("\n\n")}
 
 ${schemas.join("\n\n")}
 }
-
+` +
+    (multiple
+      ? ""
+      : `
 export const VERSIONS = { ${version}: ${ns}.${client} };
 
 export function ${name}(input: "${version}" | ${ns}.Options): ${ns}.${client} {
@@ -287,7 +307,7 @@ export function ${name}(input: "${version}" | ${ns}.Options): ${ns}.${client} {
   if (options.version !== "${version}") throw new Error("Expected ${name} ${version}");
   return new ${ns}.${client}(options);
 }
-`;
+`);
   return { code, count };
 }
 
@@ -333,14 +353,63 @@ function quote(key: string) {
   return JSON.stringify(key);
 }
 
+function entry(name: string, versions: string[], base: string) {
+  const client = capitalize(name);
+  return `// Generated by scripts/discovery.ts.
+import { create${client}Factory } from "./${base}.factory.generated.js";
+${versions.map((v) => `import { ${name}_${v} } from "./${base}_${v}.generated.js";`).join("\n")}
+export { ${versions.map((v) => name + "_" + v).join(", ")} };
+${commonExports}
+export { auth, OAuth2Client } from "../../auth/src/index.js";
+
+export const VERSIONS = {
+${versions.map((v) => `  ${v}: ${name}_${v}.${client},`).join("\n")}
+};
+
+export const ${name} = /* @__PURE__ */ create${client}Factory(VERSIONS, options => options);
+`;
+}
+
+function factory(name: string, versions: string[], base: string) {
+  const client = capitalize(name);
+  return `// Generated by scripts/discovery.ts.
+import type { ClientOptions } from "../../core/src/index.js";
+import type { VERSIONS, ${versions.map((v) => name + "_" + v).join(", ")} } from "./${base}.generated.js";
+
+export function create${client}Factory(constructors: typeof VERSIONS, configure: (options: ClientOptions) => ClientOptions | (() => ClientOptions)) {
+${versions.map((v) => `  function ${name}(input: "${v}" | ${name}_${v}.Options): ${name}_${v}.${client};`).join("\n")}
+  function ${name}(input: keyof typeof VERSIONS | ${versions.map((v) => name + "_" + v + ".Options").join(" | ")}) {
+    const options: ClientOptions & { version: keyof typeof VERSIONS } = typeof input === "string" ? { version: input } : input;
+    switch (options.version) {
+${versions.map((v) => `      case "${v}": return new constructors.${v}(configure(options));`).join("\n")}
+      default: throw new Error("Expected ${name} ${versions.join(" or ")}");
+    }
+  }
+  return ${name};
+}
+`;
+}
+
 function aggregate() {
+  const namespaces = ({ name, versions }: (typeof registry)[number]) =>
+    versions.map((v) => name + "_" + v).join(", ");
   return `// Generated by scripts/discovery.ts.
 import { auth } from "../../auth/src/index.js";
 import type { ClientOptions } from "../../core/src/index.js";
 import { mergeOptions, mergeParams, toHeaders } from "../../core/src/params.js";
-${services.map((name) => `import { ${name}_${versions[name]}, type ${name} } from "${aggregateOnly.has(name) ? `./${name}.generated.js` : `../../${name}/src/index.js`}";`).join("\n")}
+${registry
+  .map((api) => {
+    const { name, versions, standalone } = api;
+    const source = standalone ? `../../${name}/src/index.js` : `./${name}.generated.js`;
+    if (versions.length === 1)
+      return `import { ${namespaces(api)}, type ${name} } from "${source}";`;
+    const base = standalone ? `../../${name}/src/client` : `./${name}`;
+    return `import { ${namespaces(api)}, VERSIONS as ${name}Versions } from "${source}";
+import { create${capitalize(name)}Factory } from "${base}.factory.generated.js";`;
+  })
+  .join("\n")}
 
-${services.map((name) => `export { ${name}_${versions[name]} };`).join("\n")}
+${registry.map((api) => `export { ${namespaces(api)} };`).join("\n")}
 ${commonExports}
 export { OAuth2Client } from "../../auth/src/index.js";
 export { auth };
@@ -351,7 +420,7 @@ export class GoogleApis {
 
   getSupportedAPIs(): Record<string, string[]> {
     return {
-${services.map((name) => `      ${name}: ["${versions[name]}"],`).join("\n")}
+${registry.map(({ name, versions }) => `      ${name}: ${JSON.stringify(versions)},`).join("\n")}
     };
   }
 
@@ -362,6 +431,10 @@ ${services.map((name) => `      ${name}: ["${versions[name]}"],`).join("\n")}
   private configure<V extends string>(version: V, input: V | (ClientOptions & { version: V })) {
     const local = typeof input === "string" ? { version: input } : input;
     if (local.version !== version) throw new Error("Expected " + version);
+    return this.withDefaults(local);
+  }
+
+  private withDefaults(local: ClientOptions) {
     return () => {
       const defaults = this.defaults;
       const settings = mergeOptions(defaults, local);
@@ -375,7 +448,7 @@ ${services.map((name) => `      ${name}: ["${versions[name]}"],`).join("\n")}
     };
   }
 
-${services.map((name) => `  readonly ${name}: typeof ${name} = (input) => new ${name}_${versions[name]}.${capitalize(name)}(this.configure("${versions[name]}", input));`).join("\n")}
+${registry.map(({ name, versions }) => (versions.length > 1 ? `  readonly ${name} = create${capitalize(name)}Factory(${name}Versions, options => this.withDefaults(options));` : `  readonly ${name}: typeof ${name} = (input) => new ${name}_${versions[0]}.${capitalize(name)}(this.configure("${versions[0]}", input));`)).join("\n")}
 }
 
 export const google = /* @__PURE__ */ new GoogleApis();

@@ -1,4 +1,6 @@
 import type {
+  Auth,
+  StrictGoogleAuthOptions,
   Common,
   GlobalOptions,
   MethodOptions,
@@ -6,6 +8,7 @@ import type {
   StreamMethodOptions,
 } from "googleapis";
 import type {
+  StrictGoogleAuthOptions as DriveAuthOptions,
   Common as DriveCommon,
   drive_v3,
   MethodOptions as DriveOptions,
@@ -152,4 +155,83 @@ export async function retryOptions() {
   await drive.files.list({}, { retryConfig: { httpMethodsToRetry: [] } });
   // @ts-expect-error The filter cannot enable write retries
   await drive.files.list({}, { retryConfig: { httpMethodsToRetry: ["PUT"] } });
+}
+
+export async function checkEnums(orderBy: string) {
+  const client = google.calendar("v3");
+  const reports = google.admin("reports_v1");
+  const strictReports: StrictClient<typeof reports, "enums"> = reports;
+  await strictReports.activities.list({ userKey: "all", applicationName: "calendar" });
+  // @ts-expect-error Reports requires a known application name in enum mode
+  await strictReports.activities.list({ userKey: "all", applicationName: "unknown" });
+  const required: StrictClient<typeof client> = client;
+  const checked: StrictClient<typeof client, "enums"> = client;
+  const calendarId = "primary";
+  await client.events.list({ orderBy });
+  await required.events.list({ calendarId, orderBy });
+  await checked.events.list({
+    calendarId,
+    orderBy: "updated",
+    eventTypes: ["default", "birthday"],
+  });
+  checked.events.list({ calendarId, eventTypes: ["focusTime"] }, (_, result) =>
+    result?.data.items?.map((item) => item.id),
+  );
+  await checked.events.insert({ calendarId, requestBody: { summary: null } });
+  // @ts-expect-error Required parameters remain mandatory
+  await checked.events.list({ orderBy: "updated" });
+  // @ts-expect-error Narrow dynamic values before using enum checks
+  await checked.events.list({ calendarId, orderBy });
+  // @ts-expect-error Invalid single value
+  await checked.events.list({ calendarId, orderBy: "created" });
+  // @ts-expect-error Every array item must be a supported event type
+  checked.events.list({ calendarId, eventTypes: ["birthday", "other"] }, () => {});
+  const files = drive("v3");
+  const standalone: StrictDrive<typeof files, "enums"> = files;
+  await standalone.files.list();
+  standalone.files.list({ corpus: "user" }, { responseType: "text" }, (_, r) =>
+    r?.data.toUpperCase(),
+  );
+  // @ts-expect-error Invalid enum in a callback call with options
+  standalone.files.list({ corpus: "invalid" }, { responseType: "text" }, () => {});
+}
+
+export function checkCredentials(
+  apiKey: string,
+  private_key: string,
+  authClient: Auth.OAuth2Client,
+) {
+  const options = { apiKey } satisfies Auth.StrictGoogleAuthOptions;
+  new google.auth.GoogleAuth(options);
+  void google.auth.getClient({ authClient } satisfies StrictGoogleAuthOptions);
+  const _service: DriveAuthOptions = {
+    credentials: { client_email: "example", private_key, project_id: "test" },
+  };
+  const _user: StrictGoogleAuthOptions = {
+    credentials: {
+      type: "authorized_user",
+      client_id: "id",
+      client_secret: "secret",
+      refresh_token: "token",
+    },
+  };
+  new google.auth.GoogleAuth();
+  new google.auth.GoogleAuth({ keyFile: "example.json" });
+  // @ts-expect-error Automatic credential discovery is unsupported
+  const _automatic: StrictGoogleAuthOptions = { scopes: [] };
+  // @ts-expect-error Select a single source
+  const _conflict: StrictGoogleAuthOptions = { apiKey, authClient };
+  const fromDisk = { apiKey, keyFile: "example.json" };
+  // @ts-expect-error Files are unsupported even on pre-existing objects
+  const _file: StrictGoogleAuthOptions = fromDisk;
+  // @ts-expect-error JWT options also reject file-based credentials
+  const _nested: StrictGoogleAuthOptions = { apiKey, clientOptions: { keyFile: "example.json" } };
+  // @ts-expect-error keyFilename is also unsupported
+  const _filename: StrictGoogleAuthOptions = { authClient, keyFilename: "example.json" };
+  // @ts-expect-error Service accounts need both email and key
+  const _incomplete: StrictGoogleAuthOptions = { credentials: { private_key } };
+  const _invalidUser: StrictGoogleAuthOptions = {
+    // @ts-expect-error Authorized users need a refresh token
+    credentials: { type: "authorized_user", client_id: "id", client_secret: "secret" },
+  };
 }

@@ -1,5 +1,6 @@
 import { test, expect, vi } from "vitest";
 import { google, GoogleApis, auth, type calendar_v3 } from "../src/index.js";
+import { admin, VERSIONS } from "../src/admin.generated.js";
 import { recordRequests } from "../../../test/record-requests.js";
 test("aggregate factories keep their own defaults and accept local overrides", async () => {
   const { fetch, calls } = recordRequests();
@@ -153,6 +154,7 @@ test("reset clears live defaults without changing service options or another cli
 test("reports only generated versions and returns independent objects and arrays", () => {
   const supported = google.getSupportedAPIs();
   expect(supported).toEqual({
+    admin: ["directory_v1", "reports_v1", "datatransfer_v1"],
     calendar: ["v3"],
     chat: ["v1"],
     classroom: ["v1"],
@@ -197,4 +199,36 @@ test("merges retry fields across live defaults, services and calls", async () =>
     (await drive.files.list({}, { retryConfig: { httpMethodsToRetry: ["GET"] } })).data.files,
   ).toEqual([]);
   expect(calls).toBe(2);
+});
+
+test("Admin isolates resources and constructors by version", () => {
+  const directory = google.admin("directory_v1");
+  const reports = google.admin({ version: "reports_v1" });
+  const transfer = admin("datatransfer_v1");
+  expect(directory).toBeInstanceOf(VERSIONS.directory_v1);
+  expect(reports).toBeInstanceOf(VERSIONS.reports_v1);
+  expect(transfer).toBeInstanceOf(VERSIONS.datatransfer_v1);
+  // @ts-expect-error Reports resources are unavailable in Directory.
+  expect(directory.activities).toBeUndefined();
+  // @ts-expect-error Data Transfer resources are unavailable in Reports.
+  expect(reports.transfers).toBeUndefined();
+  // @ts-expect-error Directory resources are unavailable in Data Transfer.
+  expect(transfer.users).toBeUndefined();
+  // @ts-expect-error Unsupported version passed from JavaScript.
+  expect(() => google.admin("v1")).toThrow("Expected admin");
+  // @ts-expect-error Object prototype keys are not versions.
+  expect(() => admin({ version: "constructor" })).toThrow("Expected admin");
+});
+
+test("Admin versions use live defaults and local overrides", async () => {
+  const { fetch, calls } = recordRequests();
+  const api = new GoogleApis();
+  const directory = api.admin("directory_v1");
+  const reports = api.admin({ version: "reports_v1", params: { fields: "items" } });
+  const transfer = api.admin("datatransfer_v1");
+  api.options({ fetch, params: { fields: "id" } });
+  await directory.users.list({});
+  await reports.activities.list({ applicationName: "drive", userKey: "all" });
+  await transfer.transfers.list({});
+  expect(calls.map(({ url }) => url.searchParams.get("fields"))).toEqual(["id", "items", "id"]);
 });

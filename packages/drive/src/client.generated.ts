@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters, type MediaUpload } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -148,18 +149,25 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Accessproposals$Get extends StandardParameters {
+    /** Required. The ID of the item the request is on. */
     "fileId"?: string;
+    /** Required. The ID of the access proposal to resolve. */
     "proposalId"?: string;
   }
 
   export interface Params$Resource$Accessproposals$List extends StandardParameters {
+    /** Required. The ID of the item the request is on. */
     "fileId"?: string;
+    /** Optional. The number of results per page. */
     "pageSize"?: number;
+    /** Optional. The continuation token on the list of access requests. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Accessproposals$Resolve extends StandardParameters {
+    /** Required. The ID of the item the request is on. */
     "fileId"?: string;
+    /** Required. The ID of the access proposal to resolve. */
     "proposalId"?: string;
     requestBody?: Schema$ResolveAccessProposalRequest;
   }
@@ -171,47 +179,63 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Approvals$Approve extends StandardParameters {
+    /** Required. The ID of the approval to approve. */
     "approvalId"?: string;
+    /** Required. The ID of the file that the approval is on. */
     "fileId"?: string;
     requestBody?: Schema$ApproveApprovalRequest;
   }
 
   export interface Params$Resource$Approvals$Cancel extends StandardParameters {
+    /** Required. The ID of the approval to cancel. */
     "approvalId"?: string;
+    /** Required. The ID of the file that the approval is on. */
     "fileId"?: string;
     requestBody?: Schema$CancelApprovalRequest;
   }
 
   export interface Params$Resource$Approvals$Comment extends StandardParameters {
+    /** Required. The ID of the approval to comment on. */
     "approvalId"?: string;
+    /** Required. The ID of the file that the approval is on. */
     "fileId"?: string;
     requestBody?: Schema$CommentApprovalRequest;
   }
 
   export interface Params$Resource$Approvals$Decline extends StandardParameters {
+    /** Required. The ID of the approval to decline. */
     "approvalId"?: string;
+    /** Required. The ID of the file that the approval is on. */
     "fileId"?: string;
     requestBody?: Schema$DeclineApprovalRequest;
   }
 
   export interface Params$Resource$Approvals$Get extends StandardParameters {
+    /** Required. The ID of the approval. */
     "approvalId"?: string;
+    /** Required. The ID of the file that the approval is on. */
     "fileId"?: string;
   }
 
   export interface Params$Resource$Approvals$List extends StandardParameters {
+    /** Required. The ID of the file that the approval is on. */
     "fileId"?: string;
+    /** The maximum number of approvals to return. When not set, at most 100 approvals are returned. */
     "pageSize"?: number;
+    /** The token for continuing a previous list request on the next page. This should be set to the value of `nextPageToken` from a previous response. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Approvals$Reassign extends StandardParameters {
+    /** Required. The ID of the approval to reassign. */
     "approvalId"?: string;
+    /** Required. The ID of the file that the approval is on. */
     "fileId"?: string;
     requestBody?: Schema$ReassignApprovalRequest;
   }
 
   export interface Params$Resource$Approvals$Start extends StandardParameters {
+    /** Required. The ID of the file that the approval is created on. */
     "fileId"?: string;
     requestBody?: Schema$StartApprovalRequest;
   }
@@ -228,12 +252,16 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Apps$Get extends StandardParameters {
+    /** The ID of the app. */
     "appId"?: string;
   }
 
   export interface Params$Resource$Apps$List extends StandardParameters {
+    /** A comma-separated list of file extensions to limit returned results. All results within the given app query scope which can open any of the given file extensions are included in the response. If `appFilterMimeTypes` are provided as well, the result is a union of the two resulting app lists. */
     "appFilterExtensions"?: string;
+    /** A comma-separated list of file extensions to limit returned results. All results within the given app query scope which can open any of the given MIME types will be included in the response. If `appFilterExtensions` are provided as well, the result is a union of the two resulting app lists. */
     "appFilterMimeTypes"?: string;
+    /** A language or locale code, as defined by BCP 47, with some extensions from Unicode's LDML format (http://www.unicode.org/reports/tr35/). */
     "languageCode"?: string;
   }
 
@@ -243,43 +271,75 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Changes$Getstartpagetoken extends StandardParameters {
+    /** The ID of the shared drive for which the starting pageToken for listing future changes from that shared drive will be returned. */
     "driveId"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Deprecated: Use `driveId` instead. */
     "teamDriveId"?: string;
   }
 
   export interface Params$Resource$Changes$List extends StandardParameters {
+    /** The shared drive from which changes will be returned. If specified the change IDs will be reflective of the shared drive; use the combined drive ID and change ID as an identifier. */
     "driveId"?: string;
+    /** Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file. */
     "includeCorpusRemovals"?: boolean;
+    /** Whether both My Drive and shared drive items should be included in results. */
     "includeItemsFromAllDrives"?: boolean;
+    /** A comma-separated list of IDs of labels to include in the `labelInfo` part of the response. */
     "includeLabels"?: string;
+    /** Specifies which additional view's permissions to include in the response. Only 'published' is supported. */
     "includePermissionsForView"?: string;
+    /** Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access. */
     "includeRemoved"?: boolean;
+    /** Deprecated: Use `includeItemsFromAllDrives` instead. */
     "includeTeamDriveItems"?: boolean;
+    /** The maximum number of changes to return. The service may return fewer than this value. If unspecified, at most 100 changes will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000. */
     "pageSize"?: number;
+    /** The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method. */
     "pageToken"?: string;
+    /** Whether to restrict the results to changes inside the My Drive hierarchy. This omits changes to files such as those in the Application Data folder or shared files which have not been added to My Drive. */
     "restrictToMyDrive"?: boolean;
+    /** A comma-separated list of spaces to query within the corpora. Supported values are 'drive' and 'appDataFolder'. */
     "spaces"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Deprecated: Use `driveId` instead. */
     "teamDriveId"?: string;
   }
 
   export interface Params$Resource$Changes$Watch extends StandardParameters {
+    /** The shared drive from which changes will be returned. If specified the change IDs will be reflective of the shared drive; use the combined drive ID and change ID as an identifier. */
     "driveId"?: string;
+    /** Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file. */
     "includeCorpusRemovals"?: boolean;
+    /** Whether both My Drive and shared drive items should be included in results. */
     "includeItemsFromAllDrives"?: boolean;
+    /** A comma-separated list of IDs of labels to include in the `labelInfo` part of the response. */
     "includeLabels"?: string;
+    /** Specifies which additional view's permissions to include in the response. Only 'published' is supported. */
     "includePermissionsForView"?: string;
+    /** Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access. */
     "includeRemoved"?: boolean;
+    /** Deprecated: Use `includeItemsFromAllDrives` instead. */
     "includeTeamDriveItems"?: boolean;
+    /** The maximum number of changes to return. The service may return fewer than this value. If unspecified, at most 100 changes will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000. */
     "pageSize"?: number;
+    /** The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method. */
     "pageToken"?: string;
+    /** Whether to restrict the results to changes inside the My Drive hierarchy. This omits changes to files such as those in the Application Data folder or shared files which have not been added to My Drive. */
     "restrictToMyDrive"?: boolean;
+    /** A comma-separated list of spaces to query within the corpora. Supported values are 'drive' and 'appDataFolder'. */
     "spaces"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Deprecated: Use `driveId` instead. */
     "teamDriveId"?: string;
     requestBody?: Schema$Channel;
   }
@@ -299,31 +359,44 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Comments$Create extends StandardParameters {
+    /** The ID of the file. */
     "fileId"?: string;
     requestBody?: Schema$Comment;
   }
 
   export interface Params$Resource$Comments$Delete extends StandardParameters {
+    /** The ID of the comment. */
     "commentId"?: string;
+    /** The ID of the file. */
     "fileId"?: string;
   }
 
   export interface Params$Resource$Comments$Get extends StandardParameters {
+    /** The ID of the comment. */
     "commentId"?: string;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** Whether to return deleted comments. Deleted comments will not include their original content. */
     "includeDeleted"?: boolean;
   }
 
   export interface Params$Resource$Comments$List extends StandardParameters {
+    /** The ID of the file. */
     "fileId"?: string;
+    /** Whether to include deleted comments. Deleted comments will not include their original content. */
     "includeDeleted"?: boolean;
+    /** The maximum number of comments to return. The service may return fewer than this value. If unspecified, at most 20 comments will be returned. The maximum value is 100; values above 100 will be coerced to 100. */
     "pageSize"?: number;
+    /** The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response. */
     "pageToken"?: string;
+    /** The minimum value of 'modifiedTime' for the result comments (RFC 3339 date-time). */
     "startModifiedTime"?: string;
   }
 
   export interface Params$Resource$Comments$Update extends StandardParameters {
+    /** The ID of the comment. */
     "commentId"?: string;
+    /** The ID of the file. */
     "fileId"?: string;
     requestBody?: Schema$Comment;
   }
@@ -337,38 +410,52 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Drives$Create extends StandardParameters {
+    /** Required. An ID, such as a random UUID, which uniquely identifies this user's request for idempotent creation of a shared drive. A repeated request by the same user and with the same request ID will avoid creating duplicates by attempting to create the same shared drive. If the shared drive already exists a 409 error will be returned. */
     "requestId"?: string;
     requestBody?: Schema$Drive;
   }
 
   export interface Params$Resource$Drives$Delete extends StandardParameters {
+    /** Whether any items inside the shared drive should also be deleted. This option is only supported when `useDomainAdminAccess` is also set to `true`. */
     "allowItemDeletion"?: boolean;
+    /** The ID of the shared drive. */
     "driveId"?: string;
+    /** Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs. */
     "useDomainAdminAccess"?: boolean;
   }
 
   export interface Params$Resource$Drives$Get extends StandardParameters {
+    /** The ID of the shared drive. */
     "driveId"?: string;
+    /** Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs. */
     "useDomainAdminAccess"?: boolean;
   }
 
   export interface Params$Resource$Drives$Hide extends StandardParameters {
+    /** The ID of the shared drive. */
     "driveId"?: string;
   }
 
   export interface Params$Resource$Drives$List extends StandardParameters {
+    /** The maximum number of shared drives to return. The service may return fewer than this value. If unspecified, at most 10 shared drives will be returned. The maximum value is 100; values above 100 will be coerced to 100. */
     "pageSize"?: number;
+    /** Page token for shared drives. */
     "pageToken"?: string;
+    /** Query string for searching shared drives. */
     "q"?: string;
+    /** Issue the request as a domain administrator; if set to true, then all shared drives of the domain in which the requester is an administrator are returned. */
     "useDomainAdminAccess"?: boolean;
   }
 
   export interface Params$Resource$Drives$Unhide extends StandardParameters {
+    /** The ID of the shared drive. */
     "driveId"?: string;
   }
 
   export interface Params$Resource$Drives$Update extends StandardParameters {
+    /** The ID of the shared drive. */
     "driveId"?: string;
+    /** Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs. */
     "useDomainAdminAccess"?: boolean;
     requestBody?: Schema$Drive;
   }
@@ -384,127 +471,204 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Files$Copy extends StandardParameters {
+    /** Whether to copy the open (unresolved) comments associated with the file. */
     "copyComments"?: boolean;
+    /** Deprecated: Copying files into multiple folders is no longer supported. Use shortcuts instead. */
     "enforceSingleParent"?: boolean;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** Whether to ignore the domain's default visibility settings for the created file. Domain administrators can choose to make all uploaded files visible to the domain by default; this parameter bypasses that behavior for the request. Permissions are still inherited from parent folders. */
     "ignoreDefaultVisibility"?: boolean;
+    /** A comma-separated list of IDs of labels to include in the `labelInfo` part of the response. */
     "includeLabels"?: string;
+    /** Specifies which additional view's permissions to include in the response. Only `published` is supported. */
     "includePermissionsForView"?: string;
+    /** Whether to set the `keepForever` field in the new head revision. This is only applicable to files with binary content in Google Drive. Only 200 revisions for the file can be kept forever. If the limit is reached, try deleting pinned revisions. */
     "keepRevisionForever"?: boolean;
+    /** A language hint for OCR processing during image import (ISO 639-1 code). */
     "ocrLanguage"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
     requestBody?: Schema$File;
   }
 
   export interface Params$Resource$Files$Create extends StandardParameters {
+    /** Deprecated: Creating files in multiple folders is no longer supported. */
     "enforceSingleParent"?: boolean;
+    /** Whether to ignore the domain's default visibility settings for the created file. Domain administrators can choose to make all uploaded files visible to the domain by default; this parameter bypasses that behavior for the request. Permissions are still inherited from parent folders. */
     "ignoreDefaultVisibility"?: boolean;
+    /** A comma-separated list of IDs of labels to include in the `labelInfo` part of the response. */
     "includeLabels"?: string;
+    /** Specifies which additional view's permissions to include in the response. Only `published` is supported. */
     "includePermissionsForView"?: string;
+    /** Whether to set the `keepForever` field in the new head revision. This is only applicable to files with binary content in Google Drive. Only 200 revisions for the file can be kept forever. If the limit is reached, try deleting pinned revisions. */
     "keepRevisionForever"?: boolean;
+    /** A language hint for OCR processing during image import (ISO 639-1 code). */
     "ocrLanguage"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Whether to use the uploaded content as indexable text. */
     "useContentAsIndexableText"?: boolean;
     requestBody?: Schema$File;
     media?: MediaUpload;
   }
 
   export interface Params$Resource$Files$Delete extends StandardParameters {
+    /** Deprecated: If an item isn't in a shared drive and its last parent is deleted but the item itself isn't, the item will be placed under its owner's root. */
     "enforceSingleParent"?: boolean;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
   }
 
   export interface Params$Resource$Files$Download extends StandardParameters {
+    /** Required. The ID of the file to download. */
     "fileId"?: string;
+    /** Optional. The MIME type the file should be downloaded as. This field can only be set when downloading Google Workspace documents. For a list of supported MIME types, see [Export MIME types for Google Workspace documents](/workspace/drive/api/guides/ref-export-formats). If not set, a Google Workspace document is downloaded with a default MIME type. The default MIME type might change in the future. */
     "mimeType"?: string;
+    /** Optional. The revision ID of the file to download. This field can only be set when downloading blob files, Google Docs, and Google Sheets. Returns `INVALID_ARGUMENT` if downloading a specific revision on the file is unsupported. */
     "revisionId"?: string;
   }
 
   export interface Params$Resource$Files$Emptytrash extends StandardParameters {
+    /** If set, empties the trash of the provided shared drive. */
     "driveId"?: string;
+    /** Deprecated: If an item isn't in a shared drive and its last parent is deleted but the item itself isn't, the item will be placed under its owner's root. */
     "enforceSingleParent"?: boolean;
   }
 
   export interface Params$Resource$Files$Export extends StandardParameters {
+    /** The ID of the file. */
     "fileId"?: string;
+    /** Required. The MIME type of the format requested for this export. For a list of supported MIME types, see [Export MIME types for Google Workspace documents](/workspace/drive/api/guides/ref-export-formats). */
     "mimeType"?: string;
   }
 
   export interface Params$Resource$Files$Generatecsetoken extends StandardParameters {
+    /** The ID of the file for which the JWT should be generated. If not provided, an id will be generated. */
     "fileId"?: string;
+    /** The ID of the expected parent of the file. Used when generating a JWT for a new CSE file. If specified, the parent will be fetched, and if the parent is a shared drive item, the shared drive's policy will be used to determine the KACLS that should be used. It is invalid to specify both file_id and parent in a single request. */
     "parent"?: string;
   }
 
   export interface Params$Resource$Files$Generateids extends StandardParameters {
+    /** The number of IDs to return. */
     "count"?: number;
+    /** The space in which the IDs can be used to create files. Supported values are `drive` and `appDataFolder`. (Default: `drive`.) For more information, see [File organization](https://developers.google.com/workspace/drive/api/guides/about-files#file-organization). */
     "space"?: string;
+    /** The type of items which the IDs can be used for. Supported values are `files` and `shortcuts`. Note that `shortcuts` are only supported in the `drive` `space`. (Default: `files`.) For more information, see [File organization](https://developers.google.com/workspace/drive/api/guides/about-files#file-organization). */
     "type"?: string;
   }
 
   export interface Params$Resource$Files$Get extends StandardParameters {
+    /** Whether the user is acknowledging the risk of downloading known malware or other abusive files. This is only applicable when the `alt` parameter is set to `media` and the user is the owner of the file or an organizer of the shared drive in which the file resides. */
     "acknowledgeAbuse"?: boolean;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** A comma-separated list of IDs of labels to include in the `labelInfo` part of the response. */
     "includeLabels"?: string;
+    /** Specifies which additional view's permissions to include in the response. Only `published` is supported. */
     "includePermissionsForView"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
   }
 
   export interface Params$Resource$Files$List extends StandardParameters {
+    /** Specifies a collection of items (files or documents) to which the query applies. Supported items include: * `user` * `domain` * `drive` * `allDrives` Prefer `user` or `drive` to `allDrives` for efficiency. By default, corpora is set to `user`. However, this can change depending on the filter set through the `q` parameter. For more information, see [File organization](https://developers.google.com/workspace/drive/api/guides/about-files#file-organization). */
     "corpora"?: string;
+    /** Deprecated: The source of files to list. Use `corpora` instead. */
     "corpus"?: string;
+    /** ID of the shared drive to search. */
     "driveId"?: string;
+    /** Whether both My Drive and shared drive items should be included in results. */
     "includeItemsFromAllDrives"?: boolean;
+    /** A comma-separated list of IDs of labels to include in the `labelInfo` part of the response. */
     "includeLabels"?: string;
+    /** Specifies which additional view's permissions to include in the response. Only `published` is supported. */
     "includePermissionsForView"?: string;
+    /** Deprecated: Use `includeItemsFromAllDrives` instead. */
     "includeTeamDriveItems"?: boolean;
+    /** A comma-separated list of sort keys. Valid keys are: * `createdTime`: When the file was created. Avoid using this key for queries on large item collections as it might result in timeouts or other issues. For time-related sorting on large item collections, use `modifiedTime desc` instead. * `folder`: The folder ID. This field is sorted using alphabetical ordering. * `modifiedByMeTime`: The last time the file was modified by the user. * `modifiedTime`: The last time the file was modified by anyone. * `name`: The name of the file. This field is sorted using alphabetical ordering, so 1, 12, 2, 22. * `name_natural`: The name of the file. This field is sorted using natural sort ordering, so 1, 2, 12, 22. * `quotaBytesUsed`: The number of storage quota bytes used by the file. * `recency`: The most recent timestamp from the file's date-time fields. * `sharedWithMeTime`: When the file was shared with the user, if applicable. * `starred`: Whether the user has starred the file. * `viewedByMeTime`: The last time the file was viewed by the user. Each key sorts ascending by default, but can be reversed with the `desc` modifier. Example usage: `?orderBy=folder,modifiedTime desc,name`. */
     "orderBy"?: string;
+    /** The maximum number of files to return. The service may return fewer than this value. If unspecified, at most 100 files will be returned for shared drives, and the entire list of files for non-shared drives. The maximum value is 1000; values above 1000 will be coerced to 1000. */
     "pageSize"?: number;
+    /** The token for continuing a previous list request on the next page. This should be set to the value of `nextPageToken` from the previous response. */
     "pageToken"?: string;
+    /** A query for filtering the file results. For supported syntax, see [Search for files and folders](/workspace/drive/api/guides/search-files). */
     "q"?: string;
+    /** A comma-separated list of spaces to query within the corpora. Supported values are `drive` and `appDataFolder`. For more information, see [File organization](https://developers.google.com/workspace/drive/api/guides/about-files#file-organization). */
     "spaces"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Deprecated: Use `driveId` instead. */
     "teamDriveId"?: string;
   }
 
   export interface Params$Resource$Files$Listlabels extends StandardParameters {
+    /** The ID for the file. */
     "fileId"?: string;
+    /** The maximum number of labels to return per page. When not set, defaults to 100. */
     "maxResults"?: number;
+    /** The token for continuing a previous list request on the next page. This should be set to the value of `nextPageToken` from the previous response. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Files$Modifylabels extends StandardParameters {
+    /** The ID of the file to which the labels belong. */
     "fileId"?: string;
     requestBody?: Schema$ModifyLabelsRequest;
   }
 
   export interface Params$Resource$Files$Update extends StandardParameters {
+    /** A comma-separated list of parent IDs to add. */
     "addParents"?: string;
+    /** Deprecated: Adding files to multiple folders is no longer supported. Use shortcuts instead. */
     "enforceSingleParent"?: boolean;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** A comma-separated list of IDs of labels to include in the `labelInfo` part of the response. */
     "includeLabels"?: string;
+    /** Specifies which additional view's permissions to include in the response. Only `published` is supported. */
     "includePermissionsForView"?: string;
+    /** Whether to set the `keepForever` field in the new head revision. This is only applicable to files with binary content in Google Drive. Only 200 revisions for the file can be kept forever. If the limit is reached, try deleting pinned revisions. */
     "keepRevisionForever"?: boolean;
+    /** A language hint for OCR processing during image import (ISO 639-1 code). */
     "ocrLanguage"?: string;
+    /** A comma-separated list of parent IDs to remove. */
     "removeParents"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Whether to use the uploaded content as indexable text. */
     "useContentAsIndexableText"?: boolean;
     requestBody?: Schema$File;
     media?: MediaUpload;
   }
 
   export interface Params$Resource$Files$Watch extends StandardParameters {
+    /** Whether the user is acknowledging the risk of downloading known malware or other abusive files. This is only applicable when the `alt` parameter is set to `media` and the user is the owner of the file or an organizer of the shared drive in which the file resides. */
     "acknowledgeAbuse"?: boolean;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** A comma-separated list of IDs of labels to include in the `labelInfo` part of the response. */
     "includeLabels"?: string;
+    /** Specifies which additional view's permissions to include in the response. Only `published` is supported. */
     "includePermissionsForView"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
     requestBody?: Schema$Channel;
   }
@@ -519,7 +683,7 @@ export namespace drive_v3 {
     "generateCseToken": Method<Params$Resource$Files$Generatecsetoken, Schema$GenerateCseTokenResponse>;
     "generateIds": Method<Params$Resource$Files$Generateids, Schema$GeneratedIds>;
     "get": Method<Params$Resource$Files$Get, Schema$File, "fileId", true>;
-    "list": Method<Params$Resource$Files$List, Schema$FileList>;
+    "list": Method<Params$Resource$Files$List, Schema$FileList, never, false, { "corpus"?: "domain" | "user" }>;
     "listLabels": Method<Params$Resource$Files$Listlabels, Schema$LabelList, "fileId">;
     "modifyLabels": Method<Params$Resource$Files$Modifylabels, Schema$ModifyLabelsResponse, "fileId">;
     "update": Method<Params$Resource$Files$Update, Schema$File, "fileId">;
@@ -527,6 +691,7 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Operations$Get extends StandardParameters {
+    /** The name of the operation resource. */
     "name"?: string;
   }
 
@@ -535,54 +700,90 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Permissions$Create extends StandardParameters {
+    /** A plain text custom message to include in the notification email. */
     "emailMessage"?: string;
+    /** Deprecated: All requests use the expansive access rules. */
     "enforceExpansiveAccess"?: boolean;
+    /** Deprecated: See `moveToNewOwnersRoot` for details. */
     "enforceSingleParent"?: boolean;
+    /** The ID of the file or shared drive. */
     "fileId"?: string;
+    /** This parameter only takes effect if the item isn't in a shared drive and the request is attempting to transfer the ownership of the item. If set to `true`, the item is moved to the new owner's My Drive root folder and all prior parents removed. If set to `false`, parents aren't changed. */
     "moveToNewOwnersRoot"?: boolean;
+    /** Whether to send a notification email when sharing to users or groups. This defaults to `true` for users and groups, and is not allowed for other requests. It must not be disabled for ownership transfers. */
     "sendNotificationEmail"?: boolean;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Whether to transfer ownership to the specified user and downgrade the current owner to a writer. This parameter is required as an acknowledgement of the side effect. For more information, see [Transfer file ownership](https://developers.google.com/workspace/drive/api/guides/transfer-file). */
     "transferOwnership"?: boolean;
+    /** Issue the request as a domain administrator. If set to `true`, and if the following additional conditions are met, the requester is granted access: 1. The file ID parameter refers to a shared drive. 2. The requester is an administrator of the domain to which the shared drive belongs. For more information, see [Manage shared drives as domain administrators](https://developers.google.com/workspace/drive/api/guides/manage-shareddrives#manage-administrators). */
     "useDomainAdminAccess"?: boolean;
     requestBody?: Schema$Permission;
   }
 
   export interface Params$Resource$Permissions$Delete extends StandardParameters {
+    /** Deprecated: All requests use the expansive access rules. */
     "enforceExpansiveAccess"?: boolean;
+    /** The ID of the file or shared drive. */
     "fileId"?: string;
+    /** The ID of the permission. */
     "permissionId"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Issue the request as a domain administrator. If set to `true`, and if the following additional conditions are met, the requester is granted access: 1. The file ID parameter refers to a shared drive. 2. The requester is an administrator of the domain to which the shared drive belongs. For more information, see [Manage shared drives as domain administrators](https://developers.google.com/workspace/drive/api/guides/manage-shareddrives#manage-administrators). */
     "useDomainAdminAccess"?: boolean;
   }
 
   export interface Params$Resource$Permissions$Get extends StandardParameters {
+    /** The ID of the file. */
     "fileId"?: string;
+    /** The ID of the permission. */
     "permissionId"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Issue the request as a domain administrator. If set to `true`, and if the following additional conditions are met, the requester is granted access: 1. The file ID parameter refers to a shared drive. 2. The requester is an administrator of the domain to which the shared drive belongs. For more information, see [Manage shared drives as domain administrators](https://developers.google.com/workspace/drive/api/guides/manage-shareddrives#manage-administrators). */
     "useDomainAdminAccess"?: boolean;
   }
 
   export interface Params$Resource$Permissions$List extends StandardParameters {
+    /** The ID of the file or shared drive. */
     "fileId"?: string;
+    /** Specifies which additional view's permissions to include in the response. Only `published` is supported. */
     "includePermissionsForView"?: string;
+    /** The maximum number of permissions to return. The service may return fewer than this value. If unspecified, at most 100 permissions will be returned for shared drives, and the entire list of permissions for non-shared drives. The maximum value is 100; values above 100 will be coerced to 100. */
     "pageSize"?: number;
+    /** The token for continuing a previous list request on the next page. This should be set to the value of `nextPageToken` from the previous response. */
     "pageToken"?: string;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Issue the request as a domain administrator. If set to `true`, and if the following additional conditions are met, the requester is granted access: 1. The file ID parameter refers to a shared drive. 2. The requester is an administrator of the domain to which the shared drive belongs. For more information, see [Manage shared drives as domain administrators](https://developers.google.com/workspace/drive/api/guides/manage-shareddrives#manage-administrators). */
     "useDomainAdminAccess"?: boolean;
   }
 
   export interface Params$Resource$Permissions$Update extends StandardParameters {
+    /** Deprecated: All requests use the expansive access rules. */
     "enforceExpansiveAccess"?: boolean;
+    /** The ID of the file or shared drive. */
     "fileId"?: string;
+    /** The ID of the permission. */
     "permissionId"?: string;
+    /** Whether to remove the expiration date. */
     "removeExpiration"?: boolean;
+    /** Whether the requesting application supports both My Drives and shared drives. */
     "supportsAllDrives"?: boolean;
+    /** Deprecated: Use `supportsAllDrives` instead. */
     "supportsTeamDrives"?: boolean;
+    /** Whether to transfer ownership to the specified user and downgrade the current owner to a writer. This parameter is required as an acknowledgement of the side effect. For more information, see [Transfer file ownership](https://developers.google.com//workspace/drive/api/guides/transfer-file). */
     "transferOwnership"?: boolean;
+    /** Issue the request as a domain administrator. If set to `true`, and if the following additional conditions are met, the requester is granted access: 1. The file ID parameter refers to a shared drive. 2. The requester is an administrator of the domain to which the shared drive belongs. For more information, see [Manage shared drives as domain administrators](https://developers.google.com/workspace/drive/api/guides/manage-shareddrives#manage-administrators). */
     "useDomainAdminAccess"?: boolean;
     requestBody?: Schema$Permission;
   }
@@ -596,35 +797,52 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Replies$Create extends StandardParameters {
+    /** The ID of the comment. */
     "commentId"?: string;
+    /** The ID of the file. */
     "fileId"?: string;
     requestBody?: Schema$Reply;
   }
 
   export interface Params$Resource$Replies$Delete extends StandardParameters {
+    /** The ID of the comment. */
     "commentId"?: string;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** The ID of the reply. */
     "replyId"?: string;
   }
 
   export interface Params$Resource$Replies$Get extends StandardParameters {
+    /** The ID of the comment. */
     "commentId"?: string;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** Whether to return deleted replies. Deleted replies don't include their original content. */
     "includeDeleted"?: boolean;
+    /** The ID of the reply. */
     "replyId"?: string;
   }
 
   export interface Params$Resource$Replies$List extends StandardParameters {
+    /** The ID of the comment. */
     "commentId"?: string;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** Whether to include deleted replies. Deleted replies don't include their original content. */
     "includeDeleted"?: boolean;
+    /** The maximum number of replies to return. The service may return fewer than this value. If unspecified, at most 20 replies will be returned. The maximum value is 100; values above 100 will be coerced to 100. */
     "pageSize"?: number;
+    /** The token for continuing a previous list request on the next page. This should be set to the value of `nextPageToken` from the previous response. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Replies$Update extends StandardParameters {
+    /** The ID of the comment. */
     "commentId"?: string;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** The ID of the reply. */
     "replyId"?: string;
     requestBody?: Schema$Reply;
   }
@@ -638,24 +856,34 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Revisions$Delete extends StandardParameters {
+    /** The ID of the file. */
     "fileId"?: string;
+    /** The ID of the revision. */
     "revisionId"?: string;
   }
 
   export interface Params$Resource$Revisions$Get extends StandardParameters {
+    /** Whether the user is acknowledging the risk of downloading known malware or other abusive files. This is only applicable when the `alt` parameter is set to `media` and the user is the owner of the file or an organizer of the shared drive in which the file resides. */
     "acknowledgeAbuse"?: boolean;
+    /** The ID of the file. */
     "fileId"?: string;
+    /** The ID of the revision. */
     "revisionId"?: string;
   }
 
   export interface Params$Resource$Revisions$List extends StandardParameters {
+    /** The ID of the file. */
     "fileId"?: string;
+    /** The maximum number of revisions to return. The service may return fewer than this value. If unspecified, at most 200 revisions will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000. */
     "pageSize"?: number;
+    /** The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response. */
     "pageToken"?: string;
   }
 
   export interface Params$Resource$Revisions$Update extends StandardParameters {
+    /** The ID of the file. */
     "fileId"?: string;
+    /** The ID of the revision. */
     "revisionId"?: string;
     requestBody?: Schema$Revision;
   }
@@ -668,28 +896,38 @@ export namespace drive_v3 {
   }
 
   export interface Params$Resource$Teamdrives$Create extends StandardParameters {
+    /** Required. An ID, such as a random UUID, which uniquely identifies this user's request for idempotent creation of a Team Drive. A repeated request by the same user and with the same request ID will avoid creating duplicates by attempting to create the same Team Drive. If the Team Drive already exists a 409 error will be returned. */
     "requestId"?: string;
     requestBody?: Schema$TeamDrive;
   }
 
   export interface Params$Resource$Teamdrives$Delete extends StandardParameters {
+    /** The ID of the Team Drive */
     "teamDriveId"?: string;
   }
 
   export interface Params$Resource$Teamdrives$Get extends StandardParameters {
+    /** The ID of the Team Drive */
     "teamDriveId"?: string;
+    /** Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the Team Drive belongs. */
     "useDomainAdminAccess"?: boolean;
   }
 
   export interface Params$Resource$Teamdrives$List extends StandardParameters {
+    /** Maximum number of Team Drives to return. */
     "pageSize"?: number;
+    /** Page token for Team Drives. */
     "pageToken"?: string;
+    /** Query string for searching Team Drives. */
     "q"?: string;
+    /** Issue the request as a domain administrator; if set to true, then all Team Drives of the domain in which the requester is an administrator are returned. */
     "useDomainAdminAccess"?: boolean;
   }
 
   export interface Params$Resource$Teamdrives$Update extends StandardParameters {
+    /** The ID of the Team Drive */
     "teamDriveId"?: string;
+    /** Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the Team Drive belongs. */
     "useDomainAdminAccess"?: boolean;
     requestBody?: Schema$TeamDrive;
   }

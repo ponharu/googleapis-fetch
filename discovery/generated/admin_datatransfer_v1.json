@@ -1,0 +1,30 @@
+{
+  "resources": {
+    "applications": {
+      "methods": {
+        "get": {"httpMethod":"GET","path":"admin/datatransfer/v1/applications/{applicationId}","parameters":{"applicationId":{"type":"string","required":true,"description":"ID of the application resource to be retrieved."}},"response":{"$ref":"Application"}},
+        "list": {"httpMethod":"GET","path":"admin/datatransfer/v1/applications","parameters":{"customerId":{"type":"string","description":"Immutable ID of the Google Workspace account."},"maxResults":{"type":"integer","description":"Maximum number of results to return. Default is 100."},"pageToken":{"type":"string","description":"Token to specify next page in the list."}},"response":{"$ref":"ApplicationsListResponse"}}
+      }
+    },
+    "transfers": {
+      "methods": {
+        "get": {"httpMethod":"GET","path":"admin/datatransfer/v1/transfers/{dataTransferId}","parameters":{"dataTransferId":{"type":"string","required":true,"description":"ID of the resource to be retrieved. This is returned in the response from the insert method."}},"response":{"$ref":"DataTransfer"}},
+        "insert": {"httpMethod":"POST","path":"admin/datatransfer/v1/transfers","parameters":{},"request":{"$ref":"DataTransfer"},"response":{"$ref":"DataTransfer"}},
+        "list": {"httpMethod":"GET","path":"admin/datatransfer/v1/transfers","parameters":{"customerId":{"type":"string","description":"Immutable ID of the Google Workspace account."},"maxResults":{"type":"integer","description":"Maximum number of results to return. Default is 100."},"newOwnerUserId":{"type":"string","description":"Destination user's profile ID."},"oldOwnerUserId":{"type":"string","description":"Source user's profile ID."},"pageToken":{"type":"string","description":"Token to specify the next page in the list."},"status":{"type":"string","description":"Status of the transfer."}},"response":{"$ref":"DataTransfersListResponse"}}
+      }
+    }
+  },
+  "name": "admin",
+  "version": "datatransfer_v1",
+  "revision": "20261215",
+  "rootUrl": "https://admin.googleapis.com/",
+  "servicePath": "",
+  "schemas": {
+    "Application": {"type":"object","properties":{"etag":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"name":{"type":"string"},"transferParams":{"type":"array","items":{"$ref":"ApplicationTransferParam"}}}},
+    "ApplicationDataTransfer": {"type":"object","properties":{"applicationId":{"type":"string"},"applicationTransferParams":{"type":"array","items":{"$ref":"ApplicationTransferParam"}},"applicationTransferStatus":{"type":"string"}}},
+    "ApplicationTransferParam": {"type":"object","properties":{"key":{"type":"string"},"value":{"type":"array","items":{"type":"string"}}}},
+    "ApplicationsListResponse": {"type":"object","properties":{"applications":{"type":"array","items":{"$ref":"Application"}},"etag":{"type":"string"},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}},
+    "DataTransfer": {"type":"object","properties":{"applicationDataTransfers":{"type":"array","items":{"$ref":"ApplicationDataTransfer"}},"etag":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string"},"newOwnerUserId":{"type":"string"},"oldOwnerUserId":{"type":"string"},"overallTransferStatusCode":{"type":"string"},"requestTime":{"type":"string"}}},
+    "DataTransfersListResponse": {"type":"object","properties":{"dataTransfers":{"type":"array","items":{"$ref":"DataTransfer"}},"etag":{"type":"string"},"kind":{"type":"string"},"nextPageToken":{"type":"string"}}}
+  }
+}

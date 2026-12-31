@@ -65,3 +65,28 @@ This annotation has no runtime cost. It checks the first argument even if you su
 through `params`. Use the original client for calls that rely on those defaults and for helpers
 that expect the default service type. At runtime the client still checks for missing or null parameters after merging defaults. Validate dynamic
 input and request bodies separately. Google enforces service-specific constraints.
+
+## Check parameter values
+
+Use `StrictClient<T, "enums">` to check required parameters and the values listed in
+Discovery for method parameters. Parameter descriptions appear in editors in every mode when available.
+
+```ts
+import { google, type StrictClient } from "googleapis-fetch";
+
+const client = google.calendar("v3");
+const calendar: StrictClient<typeof client, "enums"> = client;
+await calendar.events.list({
+  calendarId: "primary",
+  orderBy: "updated",
+  eventTypes: ["birthday", "focusTime"],
+});
+```
+
+The check applies to promises and callbacks, including each item of a repeated
+parameter. Narrow dynamic strings before passing them. The default client and
+`StrictClient<T>` still accept arbitrary strings for these parameters. Request bodies
+retain their existing types, including nullable fields. Validate inputs at runtime
+for constraints such as date formats, combinations of parameters and values missing
+from the pinned definitions. See [explicit credentials](auth.md#explicit-credentials)
+for a separate check on authentication options.

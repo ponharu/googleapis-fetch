@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
+import { measureStartup } from "./measure-startup.mjs";
 import { calls, events, respond, runBatch } from "./measure-batch.mjs";
 import { calendarProfiles, serviceConsumers } from "./service-consumers.mjs";
 
@@ -92,7 +93,14 @@ async function measure(roots, directory) {
   }
   const latencies = await time(tasks, 32);
   const profiles = await measureProfiles(roots, directory);
-  return { sizes, latencies, focused, profiles, forwarding: measureForward(roots) };
+  return {
+    sizes,
+    latencies,
+    focused,
+    profiles,
+    forwarding: measureForward(roots),
+    startup: measureStartup(roots, directory, median),
+  };
 }
 
 export function measureForward(roots) {

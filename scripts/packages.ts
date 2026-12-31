@@ -1,20 +1,9 @@
 import { existsSync, readdirSync } from "node:fs";
 
+import { registry } from "./services.ts";
+export { services, subpaths } from "./services.ts";
+
 export const project = "https://github.com/ponharu/googleapis-fetch";
-export const subpaths = ["classroom", "driveactivity", "oauth2"];
-export const services = [
-  "calendar",
-  "chat",
-  "docs",
-  "drive",
-  "forms",
-  "gmail",
-  "meet",
-  "people",
-  "sheets",
-  "slides",
-  "tasks",
-];
 export const packages = existsSync("packages")
   ? readdirSync("packages")
       .sort()
@@ -44,9 +33,11 @@ export function manifest(name: string, helpers: boolean) {
       ...(helpers ? { "./helpers": entry(name, "helpers") } : {}),
       ...(aggregate
         ? Object.fromEntries(
-            subpaths.map((service) => [
+            registry.map(({ name: service, standalone }) => [
               "./" + service,
-              entry(name, service, service + ".generated"),
+              standalone
+                ? entry(service, service, "index")
+                : entry(name, service, service + ".generated"),
             ]),
           )
         : {}),

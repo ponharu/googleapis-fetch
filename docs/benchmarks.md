@@ -1,6 +1,6 @@
-# Measuring package size, Calendar requests and Gmail forwarding
+# Measuring package size, startup, type checking and requests
 
-CI compares the main commit at the time of the pull request event with the proposed merge of that commit and the PR head. This keeps unrelated changes on main in both builds. The job summary and a single updated PR comment show the exact base and head commits, changes in size, latency and peak memory. The report is skipped if either commit has changed by the time it is ready. The existing bundle budgets still apply.
+CI compares the main commit at the time of the pull request event with the proposed merge of that commit and the PR head. This keeps unrelated changes on main in both builds. The job summary and a single updated PR comment show the exact base and head commits, changes in size, startup, type checking, latency and peak memory. The report is skipped if either commit has changed by the time it is ready. The existing bundle budgets still apply.
 
 ## Choose a bundle
 
@@ -66,6 +66,44 @@ Read `results.json` in the head checkout. Each row pairs the two revisions. A la
 - **Service consumer sizes** compare the three import styles above using the public package exports. A missing baseline means the subpath was unavailable on main.
 - **Calendar consumer sizes** measure gzip bytes for one minified browser ESM function that lists events. Compare the standalone Calendar import with `google.calendar` from the aggregate package within each bundler. Differences between esbuild and Bun can reflect how much unused code they remove and their target defaults.
 - **Calendar consumer latencies** measure the same four consumer bundles in one Node process. Bun and esbuild label the bundlers. Each call creates a client, builds a request and parses ten events from an in-memory Fetch response. The harness checks the request and response before timing. After eight warm-up rounds, the report shows the median of 32 round averages in microseconds per call, with 500 sequential calls per round. The ± value is the median absolute deviation of the round averages, which describes spread around the median. Consumer order rotates and each revision runs first equally often.
+
+## Calendar startup and TypeScript
+
+The same comparison writes a `startup` section in `results.json`. It links each built package
+into a separate temporary consumer and resolves the public ESM import. Compare
+`googleapis-fetch` (Root), `googleapis-fetch/calendar` (Focused) and
+`@ponharu/googleapis-fetch-calendar` (Standalone). A dash means the subpath was absent
+on main. Both official clients come from the head checkout's locked dependencies and
+are measured once per comparison.
+
+Each sample starts a new Node process. The harness times the dynamic import and then
+the first Calendar v3 factory call separately, checks for the events list method and
+exits without sending a request. The table shows medians over six rounds, reversing
+order each round. Import time includes module resolution and evaluation. It excludes
+process startup. Files may already be cached by the operating system.
+
+After a warm-up, the compiler runs in four fresh processes per consumer with the head checkout's
+TypeScript and Node types. The strict NodeNext consumer lists ten events and reads
+their IDs. It is never executed. The report shows the median total time and file count
+from `tsc --noEmit --extendedDiagnostics`. The total includes resolving, parsing and
+binding declarations and checking the consumer. `skipLibCheck` skips checking declaration
+bodies. Files include standard libraries and dependencies. These figures do not estimate
+editor latency or incremental builds.
+
+For example, comparing the built packages at `625d98f` with the pinned clients using
+Node 24 and TypeScript 5.9.3 gave the following medians (three compiler samples in this earlier run).
+
+| Calendar import                    |    Import | First client | tsc total | Files |
+| ---------------------------------- | --------: | -----------: | --------: | ----: |
+| googleapis-fetch                   |   4.87 ms |    100.56 µs |    0.24 s |   211 |
+| @ponharu/googleapis-fetch-calendar |   1.21 ms |     83.33 µs |    0.21 s |   186 |
+| googleapis 191.0.0                 | 255.85 ms |     80.98 µs |    2.27 s |  1168 |
+| @googleapis/calendar 20.2.0        |  30.02 ms |     58.19 µs |    0.23 s |   230 |
+
+Use `625d98f` as the base in the commands above to repeat this comparison with a head
+that includes the harness and the Calendar subpath. The official aggregate covers a
+different set of services. Timing varies with machine load and is informational.
+Compare import and construction separately from the warm request tables.
 
 ## Gmail forwarding
 

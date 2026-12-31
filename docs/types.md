@@ -15,26 +15,380 @@ type. Inline object fields can differ in nullability. Additional names come from
 These checks exclude method overloads and class behavior. See [migration checks](compatibility.md)
 for consumer examples compiled against both clients.
 
-| Namespace        | Export names | Schema fields |     Exact |    Mutual | Parameter fields |     Exact |    Mutual |
-| ---------------- | -----------: | ------------: | --------: | --------: | ---------------: | --------: | --------: |
-| calendar_v3      |      87 / 87 |     215 / 215 | 203 / 215 | 202 / 215 |        173 / 173 | 173 / 173 | 163 / 173 |
-| chat_v1          |    268 / 268 |     613 / 613 | 612 / 613 | 613 / 613 |        142 / 142 | 141 / 142 | 141 / 142 |
-| classroom_v1     |    216 / 216 |     308 / 308 | 308 / 308 | 308 / 308 |        361 / 361 | 361 / 361 | 361 / 361 |
-| docs_v1          |    208 / 208 |     813 / 813 | 813 / 813 | 813 / 813 |            7 / 7 |     7 / 7 |     7 / 7 |
-| drive_v3         |    134 / 134 |     357 / 357 | 335 / 357 | 329 / 357 |        264 / 264 | 262 / 264 | 251 / 264 |
-| driveactivity_v2 |      70 / 70 |     149 / 149 | 149 / 149 | 149 / 149 |            1 / 1 |     1 / 1 |     1 / 1 |
-| forms_v1         |      79 / 79 |     161 / 161 | 161 / 161 | 161 / 161 |          21 / 21 |   21 / 21 |   21 / 21 |
-| gmail_v1         |    153 / 153 |     175 / 175 | 175 / 175 | 175 / 175 |        197 / 197 | 191 / 197 | 191 / 197 |
-| meet_v2          |      71 / 71 |       98 / 98 |   98 / 98 |   98 / 98 |          49 / 49 |   49 / 49 |   49 / 49 |
-| oauth2_v2        |      10 / 10 |       18 / 18 |   18 / 18 |   18 / 18 |            2 / 2 |     2 / 2 |     2 / 2 |
-| people_v1        |    103 / 103 |     282 / 282 | 281 / 282 | 282 / 282 |          79 / 79 |   79 / 79 |   79 / 79 |
-| sheets_v4        |    296 / 296 |     998 / 998 | 996 / 998 | 998 / 998 |          55 / 55 |   55 / 55 |   55 / 55 |
-| slides_v1        |    164 / 164 |     533 / 533 | 533 / 533 | 533 / 533 |          12 / 12 |   12 / 12 |   12 / 12 |
-| tasks_v1         |      25 / 25 |       38 / 38 |   37 / 38 |   36 / 38 |          41 / 41 |   41 / 41 |   38 / 41 |
+| Namespace             | Export names | Schema fields |     Exact |    Mutual | Parameter fields |     Exact |    Mutual |
+| --------------------- | -----------: | ------------: | --------: | --------: | ---------------: | --------: | --------: |
+| admin_datatransfer_v1 |      15 / 15 |       26 / 26 |   26 / 26 |   26 / 26 |          12 / 12 |   12 / 12 |   12 / 12 |
+| admin_directory_v1    |    273 / 273 |     591 / 591 | 559 / 591 | 570 / 591 |        332 / 332 | 332 / 332 | 321 / 332 |
+| admin_reports_v1      |      40 / 40 |     105 / 105 |  99 / 105 |  97 / 105 |          54 / 54 |   54 / 54 |   54 / 54 |
+| calendar_v3           |      87 / 87 |     215 / 215 | 203 / 215 | 202 / 215 |        173 / 173 | 173 / 173 | 163 / 173 |
+| chat_v1               |    268 / 268 |     613 / 613 | 612 / 613 | 613 / 613 |        142 / 142 | 141 / 142 | 141 / 142 |
+| classroom_v1          |    216 / 216 |     308 / 308 | 308 / 308 | 308 / 308 |        361 / 361 | 361 / 361 | 361 / 361 |
+| docs_v1               |    208 / 208 |     813 / 813 | 813 / 813 | 813 / 813 |            7 / 7 |     7 / 7 |     7 / 7 |
+| drive_v3              |    134 / 134 |     357 / 357 | 335 / 357 | 329 / 357 |        264 / 264 | 262 / 264 | 251 / 264 |
+| driveactivity_v2      |      70 / 70 |     149 / 149 | 149 / 149 | 149 / 149 |            1 / 1 |     1 / 1 |     1 / 1 |
+| forms_v1              |      79 / 79 |     161 / 161 | 161 / 161 | 161 / 161 |          21 / 21 |   21 / 21 |   21 / 21 |
+| gmail_v1              |    153 / 153 |     175 / 175 | 175 / 175 | 175 / 175 |        197 / 197 | 191 / 197 | 191 / 197 |
+| meet_v2               |      71 / 71 |       98 / 98 |   98 / 98 |   98 / 98 |          49 / 49 |   49 / 49 |   49 / 49 |
+| oauth2_v2             |      10 / 10 |       18 / 18 |   18 / 18 |   18 / 18 |            2 / 2 |     2 / 2 |     2 / 2 |
+| people_v1             |    103 / 103 |     282 / 282 | 281 / 282 | 282 / 282 |          79 / 79 |   79 / 79 |   79 / 79 |
+| sheets_v4             |    296 / 296 |     998 / 998 | 996 / 998 | 998 / 998 |          55 / 55 |   55 / 55 |   55 / 55 |
+| slides_v1             |    164 / 164 |     533 / 533 | 533 / 533 | 533 / 533 |          12 / 12 |   12 / 12 |   12 / 12 |
+| tasks_v1              |      25 / 25 |       38 / 38 |   37 / 38 |   36 / 38 |          41 / 41 |   41 / 41 |   38 / 41 |
 
 ## Differences (googleapis to Fetch)
 
 ```text
+admin_directory_v1.Schema$Aliases.aliases    ?: any[] | null -> ?: unknown[] | null
+admin_directory_v1.Schema$CalendarResource.featureInstances    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$ChromeOsDevice.activeTimeRanges [Fetch to Google fails]    ?: Array<{
+    activeTime?: number;
+    date?: string;
+}> | null -> ?: {
+    "activeTime"?: number | null;
+    "date"?: string | null;
+}[] | null
+admin_directory_v1.Schema$ChromeOsDevice.cpuInfo [Fetch to Google fails]    ?: Array<{
+    architecture?: string;
+    logicalCpus?: Array<{
+        cStates?: Array<{
+            displayName?: string;
+            sessionDuration?: string;
+        }>;
+        currentScalingFrequencyKhz?: number;
+        idleDuration?: string;
+        maxScalingFrequencyKhz?: number;
+    }>;
+    maxClockSpeedKhz?: number;
+    model?: string;
+}> | null -> ?: {
+    "architecture"?: string | null;
+    "logicalCpus"?: {
+        "cStates"?: {
+            "displayName"?: string | null;
+            "sessionDuration"?: string | null;
+        }[] | null;
+        "currentScalingFrequencyKhz"?: number | null;
+        "idleDuration"?: string | null;
+        "maxScalingFrequencyKhz"?: number | null;
+    }[] | null;
+    "maxClockSpeedKhz"?: number | null;
+    "model"?: string | null;
+}[] | null
+admin_directory_v1.Schema$ChromeOsDevice.cpuStatusReports [Fetch to Google fails]    ?: Array<{
+    cpuTemperatureInfo?: Array<{
+        label?: string;
+        temperature?: number;
+    }>;
+    cpuUtilizationPercentageInfo?: number[];
+    reportTime?: string;
+}> | null -> ?: {
+    "cpuTemperatureInfo"?: {
+        "label"?: string | null;
+        "temperature"?: number | null;
+    }[] | null;
+    "cpuUtilizationPercentageInfo"?: number[] | null;
+    "reportTime"?: string | null;
+}[] | null
+admin_directory_v1.Schema$ChromeOsDevice.deviceFiles [Fetch to Google fails]    ?: Array<{
+    createTime?: string;
+    downloadUrl?: string;
+    name?: string;
+    type?: string;
+}> | null -> ?: {
+    "createTime"?: string | null;
+    "downloadUrl"?: string | null;
+    "name"?: string | null;
+    "type"?: string | null;
+}[] | null
+admin_directory_v1.Schema$ChromeOsDevice.diskVolumeReports [Fetch to Google fails]    ?: Array<{
+    volumeInfo?: Array<{
+        storageFree?: string;
+        storageTotal?: string;
+        volumeId?: string;
+    }>;
+}> | null -> ?: {
+    "volumeInfo"?: {
+        "storageFree"?: string | null;
+        "storageTotal"?: string | null;
+        "volumeId"?: string | null;
+    }[] | null;
+}[] | null
+admin_directory_v1.Schema$ChromeOsDevice.lastKnownNetwork [Fetch to Google fails]    ?: Array<{
+    ipAddress?: string;
+    wanIpAddress?: string;
+}> | null -> ?: {
+    "ipAddress"?: string | null;
+    "wanIpAddress"?: string | null;
+}[] | null
+admin_directory_v1.Schema$ChromeOsDevice.recentUsers [Fetch to Google fails]    ?: Array<{
+    email?: string;
+    type?: string;
+}> | null -> ?: {
+    "email"?: string | null;
+    "type"?: string | null;
+}[] | null
+admin_directory_v1.Schema$ChromeOsDevice.screenshotFiles [Fetch to Google fails]    ?: Array<{
+    createTime?: string;
+    downloadUrl?: string;
+    name?: string;
+    type?: string;
+}> | null -> ?: {
+    "createTime"?: string | null;
+    "downloadUrl"?: string | null;
+    "name"?: string | null;
+    "type"?: string | null;
+}[] | null
+admin_directory_v1.Schema$ChromeOsDevice.systemRamFreeReports [Fetch to Google fails]    ?: Array<{
+    reportTime?: string;
+    systemRamFreeInfo?: string[];
+}> | null -> ?: {
+    "reportTime"?: string | null;
+    "systemRamFreeInfo"?: string[] | null;
+}[] | null
+admin_directory_v1.Schema$ChromeOsDevice.tpmVersionInfo [Fetch to Google fails]    ?: {
+    family?: string;
+    firmwareVersion?: string;
+    manufacturer?: string;
+    specLevel?: string;
+    tpmModel?: string;
+    vendorSpecific?: string;
+} | null -> ?: {
+    "family"?: string | null;
+    "firmwareVersion"?: string | null;
+    "manufacturer"?: string | null;
+    "specLevel"?: string | null;
+    "tpmModel"?: string | null;
+    "vendorSpecific"?: string | null;
+} | null
+admin_directory_v1.Schema$ChromeOsDevices.chromeosdevices [Fetch to Google fails]    ?: Schema$ChromeOsDevice[] -> ?: Schema$ChromeOsDevice[]
+admin_directory_v1.Schema$MobileDevice.applications [Fetch to Google fails]    ?: Array<{
+    displayName?: string;
+    packageName?: string;
+    permission?: string[];
+    versionCode?: number;
+    versionName?: string;
+}> | null -> ?: {
+    "displayName"?: string | null;
+    "packageName"?: string | null;
+    "permission"?: string[] | null;
+    "versionCode"?: number | null;
+    "versionName"?: string | null;
+}[] | null
+admin_directory_v1.Schema$MobileDevices.mobiledevices [Fetch to Google fails]    ?: Schema$MobileDevice[] -> ?: Schema$MobileDevice[]
+admin_directory_v1.Schema$Role.rolePrivileges [Fetch to Google fails]    ?: Array<{
+    privilegeName?: string;
+    serviceId?: string;
+}> | null -> ?: {
+    "privilegeName"?: string | null;
+    "serviceId"?: string | null;
+}[] | null
+admin_directory_v1.Schema$Roles.items [Fetch to Google fails]    ?: Schema$Role[] -> ?: Schema$Role[]
+admin_directory_v1.Schema$Schema.fields [Fetch to Google fails]    ?: Schema$SchemaFieldSpec[] -> ?: Schema$SchemaFieldSpec[]
+admin_directory_v1.Schema$SchemaFieldSpec.numericIndexingSpec [Fetch to Google fails]    ?: {
+    maxValue?: number;
+    minValue?: number;
+} | null -> ?: {
+    "maxValue"?: number | null;
+    "minValue"?: number | null;
+} | null
+admin_directory_v1.Schema$Schemas.schemas [Fetch to Google fails]    ?: Schema$Schema[] -> ?: Schema$Schema[]
+admin_directory_v1.Schema$Status.details    ?: Array<{
+    [key: string]: any;
+}> | null -> ?: {
+    [key: string]: unknown;
+}[] | null
+admin_directory_v1.Schema$User.addresses    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.customSchemas [Google to Fetch fails]    ?: {
+    [key: string]: Schema$UserCustomProperties;
+} | null -> ?: {
+    [key: string]: Schema$UserCustomProperties;
+} | null
+admin_directory_v1.Schema$User.emails    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.externalIds    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.gender    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.ims    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.keywords    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.languages    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.locations    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.notes    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.organizations    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.phones    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.posixAccounts    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.relations    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.sshPublicKeys    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$User.websites    ?: any | null -> ?: unknown
+admin_directory_v1.Schema$UserCustomProperties.[string]    absent -> : unknown
+admin_directory_v1.Schema$UserEmail.public_key_encryption_certificates [Fetch to Google fails]    ?: {
+    certificate?: string;
+    is_default?: boolean;
+    state?: string;
+} | null -> ?: {
+    "certificate"?: string | null;
+    "is_default"?: boolean | null;
+    "state"?: string | null;
+} | null
+admin_directory_v1.Schema$Users.users [Google to Fetch fails]    ?: Schema$User[] -> ?: Schema$User[]
+admin_directory_v1.Params$Resource$Chromeosdevices$Patch.requestBody [Fetch to Google fails]    ?: Schema$ChromeOsDevice -> ?: Schema$ChromeOsDevice
+admin_directory_v1.Params$Resource$Chromeosdevices$Update.requestBody [Fetch to Google fails]    ?: Schema$ChromeOsDevice -> ?: Schema$ChromeOsDevice
+admin_directory_v1.Params$Resource$Roles$Insert.requestBody [Fetch to Google fails]    ?: Schema$Role -> ?: Schema$Role
+admin_directory_v1.Params$Resource$Roles$Patch.requestBody [Fetch to Google fails]    ?: Schema$Role -> ?: Schema$Role
+admin_directory_v1.Params$Resource$Roles$Update.requestBody [Fetch to Google fails]    ?: Schema$Role -> ?: Schema$Role
+admin_directory_v1.Params$Resource$Schemas$Insert.requestBody [Fetch to Google fails]    ?: Schema$Schema -> ?: Schema$Schema
+admin_directory_v1.Params$Resource$Schemas$Patch.requestBody [Fetch to Google fails]    ?: Schema$Schema -> ?: Schema$Schema
+admin_directory_v1.Params$Resource$Schemas$Update.requestBody [Fetch to Google fails]    ?: Schema$Schema -> ?: Schema$Schema
+admin_directory_v1.Params$Resource$Users$Insert.requestBody [Google to Fetch fails]    ?: Schema$User -> ?: Schema$User
+admin_directory_v1.Params$Resource$Users$Patch.requestBody [Google to Fetch fails]    ?: Schema$User -> ?: Schema$User
+admin_directory_v1.Params$Resource$Users$Update.requestBody [Google to Fetch fails]    ?: Schema$User -> ?: Schema$User
+admin_reports_v1.Schema$Activities.items [Fetch to Google fails]    ?: Schema$Activity[] -> ?: Schema$Activity[]
+admin_reports_v1.Schema$Activity.actor [Fetch to Google fails]    ?: {
+    agentAttributionInfo?: Schema$AgentAttributionInfo;
+    applicationInfo?: {
+        applicationName?: string;
+        impersonation?: boolean;
+        oauthClientId?: string;
+    };
+    callerType?: string;
+    email?: string;
+    key?: string;
+    profileId?: string;
+} | null -> ?: {
+    "agentAttributionInfo"?: Schema$AgentAttributionInfo;
+    "applicationInfo"?: {
+        "applicationName"?: string | null;
+        "impersonation"?: boolean | null;
+        "oauthClientId"?: string | null;
+    } | null;
+    "callerType"?: string | null;
+    "email"?: string | null;
+    "key"?: string | null;
+    "profileId"?: string | null;
+} | null
+admin_reports_v1.Schema$Activity.events [Fetch to Google fails]    ?: Array<{
+    name?: string;
+    parameters?: Array<{
+        boolValue?: boolean;
+        intValue?: string;
+        messageValue?: {
+            parameter?: Schema$NestedParameter[];
+        };
+        multiIntValue?: string[];
+        multiMessageValue?: Array<{
+            parameter?: Schema$NestedParameter[];
+        }>;
+        multiValue?: string[];
+        name?: string;
+        value?: string;
+    }>;
+    resourceIds?: string[];
+    sensitiveParameters?: Array<{
+        boolValue?: boolean;
+        intValue?: string;
+        messageValue?: {
+            parameter?: Schema$NestedParameter[];
+        };
+        multiIntValue?: string[];
+        multiMessageValue?: Array<{
+            parameter?: Schema$NestedParameter[];
+        }>;
+        multiValue?: string[];
+        name?: string;
+        value?: string;
+    }>;
+    status?: Schema$ActivityEventsStatus;
+    type?: string;
+}> | null -> ?: {
+    "name"?: string | null;
+    "parameters"?: {
+        "boolValue"?: boolean | null;
+        "intValue"?: string | null;
+        "messageValue"?: {
+            "parameter"?: Schema$NestedParameter[];
+        } | null;
+        "multiIntValue"?: string[] | null;
+        "multiMessageValue"?: {
+            "parameter"?: Schema$NestedParameter[];
+        }[] | null;
+        "multiValue"?: string[] | null;
+        "name"?: string | null;
+        "value"?: string | null;
+    }[] | null;
+    "resourceIds"?: string[] | null;
+    "sensitiveParameters"?: {
+        "boolValue"?: boolean | null;
+        "intValue"?: string | null;
+        "messageValue"?: {
+            "parameter"?: Schema$NestedParameter[];
+        } | null;
+        "multiIntValue"?: string[] | null;
+        "multiMessageValue"?: {
+            "parameter"?: Schema$NestedParameter[];
+        }[] | null;
+        "multiValue"?: string[] | null;
+        "name"?: string | null;
+        "value"?: string | null;
+    }[] | null;
+    "status"?: Schema$ActivityEventsStatus;
+    "type"?: string | null;
+}[] | null
+admin_reports_v1.Schema$Activity.id [Fetch to Google fails]    ?: {
+    applicationName?: string;
+    customerId?: string;
+    time?: string;
+    uniqueQualifier?: string;
+} | null -> ?: {
+    "applicationName"?: string | null;
+    "customerId"?: string | null;
+    "time"?: string | null;
+    "uniqueQualifier"?: string | null;
+} | null
+admin_reports_v1.Schema$UsageReport.entity [Fetch to Google fails]    ?: {
+    customerId?: string;
+    entityId?: string;
+    profileId?: string;
+    type?: string;
+    userEmail?: string;
+} | null -> ?: {
+    "customerId"?: string | null;
+    "entityId"?: string | null;
+    "profileId"?: string | null;
+    "type"?: string | null;
+    "userEmail"?: string | null;
+} | null
+admin_reports_v1.Schema$UsageReport.parameters [Fetch to Google fails]    ?: Array<{
+    boolValue?: boolean;
+    datetimeValue?: string;
+    intValue?: string;
+    msgValue?: Array<{
+        [key: string]: any;
+    }>;
+    name?: string;
+    stringValue?: string;
+}> | null -> ?: {
+    "boolValue"?: boolean | null;
+    "datetimeValue"?: string | null;
+    "intValue"?: string | null;
+    "msgValue"?: {
+        [key: string]: unknown;
+    }[] | null;
+    "name"?: string | null;
+    "stringValue"?: string | null;
+}[] | null
+admin_reports_v1.Schema$UsageReports.usageReports [Fetch to Google fails]    ?: Schema$UsageReport[] -> ?: Schema$UsageReport[]
+admin_reports_v1.Schema$UsageReports.warnings [Fetch to Google fails]    ?: Array<{
+    code?: string;
+    data?: Array<{
+        key?: string;
+        value?: string;
+    }>;
+    message?: string;
+}> | null -> ?: {
+    "code"?: string | null;
+    "data"?: {
+        "key"?: string | null;
+        "value"?: string | null;
+    }[] | null;
+    "message"?: string | null;
+}[] | null
 calendar_v3.Schema$Acl.items [Fetch to Google fails]    ?: Schema$AclRule[] -> ?: Schema$AclRule[]
 calendar_v3.Schema$AclRule.scope [Fetch to Google fails]    ?: {
     type?: string;

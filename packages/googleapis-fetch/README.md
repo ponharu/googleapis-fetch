@@ -32,14 +32,18 @@ export function createClients(accessToken: string) {
 
 Use a token authorized for both services.
 
-For a smaller bundle, import a factory from `googleapis-fetch/classroom`,
-`googleapis-fetch/driveactivity` or `googleapis-fetch/oauth2`. Each shares the root
-package's `auth` object within the same module format.
+## Import just the services you use
+
+Each service has a subpath. Within the same module format, the subpaths and root share
+authentication constructors. Pass options to each factory directly. Use the root
+`google` object for global defaults.
 
 ```ts
-import { classroom } from "googleapis-fetch/classroom";
+import { admin } from "googleapis-fetch/admin";
+import { calendar } from "googleapis-fetch/calendar";
 
-const client = classroom("v1");
+export const directory = admin("directory_v1");
+export const calendarClient = calendar("v3");
 ```
 
 See the [bundle comparison](https://github.com/ponharu/googleapis-fetch/blob/main/docs/benchmarks.md#choose-a-bundle).

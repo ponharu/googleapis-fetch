@@ -43,6 +43,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       latencies: data.latencies,
       profiles: data.profiles,
       forwarding: data.forwarding,
+      startup: data.startup,
     };
     console.log(render(report));
     writeFileSync("report.json", JSON.stringify(report));
@@ -118,6 +119,7 @@ export function render(report) {
     "",
     "Latency shows the median ± median absolute deviation of round averages for synthetic requests in Node.js. Lower is better. Timing varies between runs and does not block merging.",
     "",
+    ...(report.startup === undefined ? [] : startupTable(report.startup)),
     ...(report.forwarding === undefined ? [] : forwardTable(report.forwarding)),
     ...profileTables(report.profiles),
     "### Service consumers (esbuild, minified browser ESM)",
@@ -137,6 +139,34 @@ export function render(report) {
     "",
     "[Methodology](https://github.com/ponharu/googleapis-fetch/blob/main/docs/benchmarks.md)",
   ].join("\n");
+}
+
+function startupTable(startup) {
+  function row(label, sample) {
+    const { importMs, constructUs, totalSeconds, files } = sample;
+    for (const value of [importMs, constructUs, totalSeconds, files])
+      assert.ok(Number.isFinite(value) && value > 0 && value < 1e9);
+    assert.ok(Number.isSafeInteger(files));
+    return `| ${label} | ${importMs.toFixed(2)} ms | ${constructUs.toFixed(2)} µs | ${totalSeconds.toFixed(2)} s | ${files} |`;
+  }
+  return [
+    "### Calendar startup and TypeScript",
+    "| ESM import | Import | First client | tsc total | Files |",
+    "| --- | ---: | ---: | ---: | ---: |",
+    row("Aggregate · main", startup.baseRoot),
+    row("Aggregate · PR", startup.headRoot),
+    startup.baseFocused === undefined
+      ? "| Calendar subpath · main | — | — | — | — |"
+      : row("Calendar subpath · main", startup.baseFocused),
+    row("Calendar subpath · PR", startup.headFocused),
+    row("Standalone · main", startup.baseStandalone),
+    row("Standalone · PR", startup.headStandalone),
+    row("googleapis", startup.officialRoot),
+    row("`@googleapis/calendar`", startup.officialCalendar),
+    "",
+    "Medians from six fresh Node processes and four measured tsc runs after one warm-up per import. Import excludes Node startup. First client excludes import and requests. tsc checks a single event-list consumer with skipLibCheck. Timings are informational.",
+    "",
+  ];
 }
 
 function forwardTable({ base, head }) {

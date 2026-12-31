@@ -27,6 +27,7 @@ function withInputs(context) {
       ...paths,
       "../../scripts/build.ts",
       "../../scripts/packages.ts",
+      "../../scripts/services.ts",
     ],
     { cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
   );

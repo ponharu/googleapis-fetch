@@ -2,6 +2,8 @@
 import { auth } from "../../auth/src/index.js";
 import type { ClientOptions } from "../../core/src/index.js";
 import { mergeOptions, mergeParams, toHeaders } from "../../core/src/params.js";
+import { admin_directory_v1, admin_reports_v1, admin_datatransfer_v1, VERSIONS as adminVersions } from "./admin.generated.js";
+import { createAdminFactory } from "./admin.factory.generated.js";
 import { calendar_v3, type calendar } from "../../calendar/src/index.js";
 import { chat_v1, type chat } from "../../chat/src/index.js";
 import { classroom_v1, type classroom } from "./classroom.generated.js";
@@ -17,6 +19,7 @@ import { sheets_v4, type sheets } from "../../sheets/src/index.js";
 import { slides_v1, type slides } from "../../slides/src/index.js";
 import { tasks_v1, type tasks } from "../../tasks/src/index.js";
 
+export { admin_directory_v1, admin_reports_v1, admin_datatransfer_v1 };
 export { calendar_v3 };
 export { chat_v1 };
 export { classroom_v1 };
@@ -33,6 +36,7 @@ export { slides_v1 };
 export { tasks_v1 };
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { OAuth2Client } from "../../auth/src/index.js";
 export { auth };
 export class GoogleApis {
@@ -42,6 +46,7 @@ export class GoogleApis {
 
   getSupportedAPIs(): Record<string, string[]> {
     return {
+      admin: ["directory_v1","reports_v1","datatransfer_v1"],
       calendar: ["v3"],
       chat: ["v1"],
       classroom: ["v1"],
@@ -66,6 +71,10 @@ export class GoogleApis {
   private configure<V extends string>(version: V, input: V | (ClientOptions & { version: V })) {
     const local = typeof input === "string" ? { version: input } : input;
     if (local.version !== version) throw new Error("Expected " + version);
+    return this.withDefaults(local);
+  }
+
+  private withDefaults(local: ClientOptions) {
     return () => {
       const defaults = this.defaults;
       const settings = mergeOptions(defaults, local);
@@ -79,6 +88,7 @@ export class GoogleApis {
     };
   }
 
+  readonly admin = createAdminFactory(adminVersions, options => this.withDefaults(options));
   readonly calendar: typeof calendar = (input) => new calendar_v3.Calendar(this.configure("v3", input));
   readonly chat: typeof chat = (input) => new chat_v1.Chat(this.configure("v1", input));
   readonly classroom: typeof classroom = (input) => new classroom_v1.Classroom(this.configure("v1", input));

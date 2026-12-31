@@ -41,6 +41,28 @@ export interface GoogleAuthOptions {
   keyFilename?: string;
 }
 
+/** Exactly one supported source of explicit credentials. */
+export type StrictGoogleAuthOptions = GoogleAuthOptions & {
+  clientOptions?: JWTOptions & { keyFile?: never };
+  keyFile?: never;
+  keyFilename?: never;
+} & (
+    | { apiKey: string; authClient?: never; credentials?: never }
+    | { authClient: OAuth2Client; apiKey?: never; credentials?: never }
+    | {
+        credentials:
+          | { type?: "service_account"; client_email: string; private_key: string }
+          | {
+              type: "authorized_user";
+              client_id: string;
+              client_secret: string;
+              refresh_token: string;
+            };
+        apiKey?: never;
+        authClient?: never;
+      }
+  );
+
 class ApiKeyClient extends OAuth2Client {
   constructor(
     private readonly apiKey: string,

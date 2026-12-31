@@ -42,7 +42,7 @@ Use the [package list](../README.md#choose-a-client) to match your service and v
 
 - For Drive, import `drive` from `@ponharu/googleapis-fetch-drive` and keep calling
   `drive({ version: "v3", auth }).files.list()`.
-- For Classroom, Drive Activity and OAuth2, install `googleapis-fetch`. Use `google` or
+- For Admin, Classroom, Drive Activity and OAuth2, install `googleapis-fetch`. Use `google` or
   import a single factory from a subpath such as `googleapis-fetch/classroom`.
 
 ## 2. Update imports in the files you want to migrate
@@ -83,6 +83,28 @@ const { data } = await fetchGoogle.sheets("v4").spreadsheets.values.get({
 const cell = data.values?.[0]?.[0];
 const text = typeof cell === "string" ? cell.trim() : undefined;
 ```
+
+### Admin SDK
+
+Keep the exact version string when changing the import. Each version has its own resources.
+The examples below assume an OAuth client with permissions for the selected operations.
+
+```ts
+import { google, type OAuth2Client } from "googleapis-fetch";
+
+export function adminClients(auth: OAuth2Client) {
+  return {
+    directory: google.admin({ version: "directory_v1", auth }),
+    reports: google.admin({ version: "reports_v1", auth }),
+    transfer: google.admin({ version: "datatransfer_v1", auth }),
+  };
+}
+```
+
+For a focused import, use `import { admin } from "googleapis-fetch/admin"` and call
+`admin({ version: "directory_v1", auth }).users.list({ customer: "my_customer" })`.
+This subpath includes all three Admin versions. Subpath factories only use the options
+you pass to them. Keep the root import if you rely on `google.options()`.
 
 ## 3. Check authentication and transport
 

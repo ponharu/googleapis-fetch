@@ -7,7 +7,7 @@ A lightweight, zero-dependency drop-in replacement for googleapis, built on Fetc
 Use the same Google API calls in Cloudflare Workers, Node.js, Bun and Deno.
 Full compatibility is a work in progress. Check [what changes](docs/compatibility.md#differences-to-check-before-switching) before migrating.
 
-[Quick start](#read-a-calendar) · [14 services](#choose-a-client) · [Migration](docs/migration.md) · [Examples](examples/README.md) · [Benchmarks](docs/benchmarks.md)
+[Quick start](#read-a-calendar) · [15 services](#choose-a-client) · [Migration](docs/migration.md) · [Examples](examples/README.md) · [Benchmarks](docs/benchmarks.md)
 
 ## Switch from googleapis
 
@@ -62,29 +62,47 @@ and service accounts.
 
 ## Choose a client
 
-- **Several services** — Install `googleapis-fetch` and use `google` for all 14 clients.
-- **One service** — Install its `@ponharu/` package. For Classroom, Drive Activity or OAuth2,
-  install `googleapis-fetch` and use the import path below, such as
-  `import { classroom } from "googleapis-fetch/classroom"`.
+- **Keep existing calls** — Use `google` from `googleapis-fetch` to access all 15 services
+  and share defaults through `google.options()`.
+- **Bundle selected services** — Import a factory from `googleapis-fetch/<service>`.
+  Pass options to the factory directly. These clients do not inherit `google.options()`.
+- **Install one service** — Use a standalone package from the table if available.
 
-The OAuth2 API provides user information and token metadata. Use `google.auth.OAuth2` to obtain credentials.
+```ts
+import { calendar, OAuth2Client } from "googleapis-fetch/calendar";
+import { drive } from "googleapis-fetch/drive";
 
-| Service        | Version | Package or import path                                              |
-| -------------- | ------- | ------------------------------------------------------------------- |
-| Calendar       | v3      | [`@ponharu/googleapis-fetch-calendar`](packages/calendar/README.md) |
-| Chat           | v1      | [`@ponharu/googleapis-fetch-chat`](packages/chat/README.md)         |
-| Classroom      | v1      | `googleapis-fetch/classroom`                                        |
-| Docs           | v1      | [`@ponharu/googleapis-fetch-docs`](packages/docs/README.md)         |
-| Drive          | v3      | [`@ponharu/googleapis-fetch-drive`](packages/drive/README.md)       |
-| Drive Activity | v2      | `googleapis-fetch/driveactivity`                                    |
-| Forms          | v1      | [`@ponharu/googleapis-fetch-forms`](packages/forms/README.md)       |
-| Gmail          | v1      | [`@ponharu/googleapis-fetch-gmail`](packages/gmail/README.md)       |
-| Meet           | v2      | [`@ponharu/googleapis-fetch-meet`](packages/meet/README.md)         |
-| OAuth2         | v2      | `googleapis-fetch/oauth2`                                           |
-| People         | v1      | [`@ponharu/googleapis-fetch-people`](packages/people/README.md)     |
-| Sheets         | v4      | [`@ponharu/googleapis-fetch-sheets`](packages/sheets/README.md)     |
-| Slides         | v1      | [`@ponharu/googleapis-fetch-slides`](packages/slides/README.md)     |
-| Tasks          | v1      | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
+export function clients(accessToken: string) {
+  const auth = new OAuth2Client();
+  auth.setCredentials({ access_token: accessToken });
+  return {
+    calendar: calendar({ version: "v3", auth }),
+    drive: drive({ version: "v3", auth }),
+  };
+}
+```
+
+| Service        | Version                                         | Import from                      | Standalone package                                                  |
+| -------------- | ----------------------------------------------- | -------------------------------- | ------------------------------------------------------------------- |
+| Admin          | `directory_v1`, `reports_v1`, `datatransfer_v1` | `googleapis-fetch/admin`         | —                                                                   |
+| Calendar       | `v3`                                            | `googleapis-fetch/calendar`      | [`@ponharu/googleapis-fetch-calendar`](packages/calendar/README.md) |
+| Chat           | `v1`                                            | `googleapis-fetch/chat`          | [`@ponharu/googleapis-fetch-chat`](packages/chat/README.md)         |
+| Classroom      | `v1`                                            | `googleapis-fetch/classroom`     | —                                                                   |
+| Docs           | `v1`                                            | `googleapis-fetch/docs`          | [`@ponharu/googleapis-fetch-docs`](packages/docs/README.md)         |
+| Drive          | `v3`                                            | `googleapis-fetch/drive`         | [`@ponharu/googleapis-fetch-drive`](packages/drive/README.md)       |
+| Drive Activity | `v2`                                            | `googleapis-fetch/driveactivity` | —                                                                   |
+| Forms          | `v1`                                            | `googleapis-fetch/forms`         | [`@ponharu/googleapis-fetch-forms`](packages/forms/README.md)       |
+| Gmail          | `v1`                                            | `googleapis-fetch/gmail`         | [`@ponharu/googleapis-fetch-gmail`](packages/gmail/README.md)       |
+| Meet           | `v2`                                            | `googleapis-fetch/meet`          | [`@ponharu/googleapis-fetch-meet`](packages/meet/README.md)         |
+| OAuth2         | `v2`                                            | `googleapis-fetch/oauth2`        | —                                                                   |
+| People         | `v1`                                            | `googleapis-fetch/people`        | [`@ponharu/googleapis-fetch-people`](packages/people/README.md)     |
+| Sheets         | `v4`                                            | `googleapis-fetch/sheets`        | [`@ponharu/googleapis-fetch-sheets`](packages/sheets/README.md)     |
+| Slides         | `v1`                                            | `googleapis-fetch/slides`        | [`@ponharu/googleapis-fetch-slides`](packages/slides/README.md)     |
+| Tasks          | `v1`                                            | `googleapis-fetch/tasks`         | [`@ponharu/googleapis-fetch-tasks`](packages/tasks/README.md)       |
+
+For [Admin SDK](docs/migration.md#admin-sdk), the version selects Directory, Reports or
+Data Transfer. The OAuth2 API provides user information and token metadata. Use
+`google.auth.OAuth2` to obtain credentials.
 
 ## Guides
 

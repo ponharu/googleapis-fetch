@@ -71,7 +71,9 @@ function context(path, examples, index) {
       declare const clientId: string, clientSecret: string, redirectUri: string, state: string,
         code: string, idToken: string, credentials: {client_email: string, private_key: string};`;
     if (index === 1) return inputs + examples[0];
-    if (index === 4) return inputs + "const client = new google.auth.OAuth2(clientId);";
+    if (examples[index].startsWith("import ")) return "";
+    if (examples[index].includes("await client.request"))
+      return inputs + "const client = new google.auth.OAuth2(clientId);";
     return inputs;
   }
   if (path === "docs/migration.md" && index === 1)

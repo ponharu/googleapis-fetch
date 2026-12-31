@@ -2,6 +2,7 @@
 import { createService, type ClientOptions, type Method, type StandardParameters } from "../../core/src/index.js";
 export type * from "../../core/src/common.js";
 export type * as Common from "../../core/src/common.js";
+export type { StrictGoogleAuthOptions } from "../../auth/src/index.js";
 export { auth, OAuth2Client } from "../../auth/src/index.js";
 
 const config = {
@@ -68,8 +69,11 @@ export namespace people_v1 {
   }
 
   export interface Params$Resource$Contactgroups$Batchget extends StandardParameters {
+    /** Optional. A field mask to restrict which fields on the group are returned. Defaults to `metadata`, `groupType`, `memberCount`, and `name` if not set or set to empty. Valid fields are: * clientData * groupType * memberCount * metadata * name */
     "groupFields"?: string;
+    /** Optional. Specifies the maximum number of members to return for each group. Defaults to 0 if not set, which will return zero members. */
     "maxMembers"?: number;
+    /** Required. The resource names of the contact groups to get. There is a maximum of 200 resource names. */
     "resourceNames"?: string[];
   }
 
@@ -78,29 +82,40 @@ export namespace people_v1 {
   }
 
   export interface Params$Resource$Contactgroups$Delete extends StandardParameters {
+    /** Optional. Set to true to also delete the contacts in the specified group. */
     "deleteContacts"?: boolean;
+    /** Required. The resource name of the contact group to delete. */
     "resourceName"?: string;
   }
 
   export interface Params$Resource$Contactgroups$Get extends StandardParameters {
+    /** Optional. A field mask to restrict which fields on the group are returned. Defaults to `metadata`, `groupType`, `memberCount`, and `name` if not set or set to empty. Valid fields are: * clientData * groupType * memberCount * metadata * name */
     "groupFields"?: string;
+    /** Optional. Specifies the maximum number of members to return. Defaults to 0 if not set, which will return zero members. */
     "maxMembers"?: number;
+    /** Required. The resource name of the contact group to get. */
     "resourceName"?: string;
   }
 
   export interface Params$Resource$Contactgroups$List extends StandardParameters {
+    /** Optional. A field mask to restrict which fields on the group are returned. Defaults to `metadata`, `groupType`, `memberCount`, and `name` if not set or set to empty. Valid fields are: * clientData * groupType * memberCount * metadata * name */
     "groupFields"?: string;
+    /** Optional. The maximum number of resources to return. Valid values are between 1 and 1000, inclusive. Defaults to 30 if not set or set to 0. */
     "pageSize"?: number;
+    /** Optional. The next_page_token value returned from a previous call to [ListContactGroups](/people/api/rest/v1/contactgroups/list). Requests the next page of resources. */
     "pageToken"?: string;
+    /** Optional. A sync token, returned by a previous call to `contactgroups.list`. Only resources changed since the sync token was created will be returned. */
     "syncToken"?: string;
   }
 
   export interface Params$Resource$Contactgroups$Update extends StandardParameters {
+    /** The resource name for the contact group, assigned by the server. An ASCII string, in the form of `contactGroups/{contact_group_id}`. */
     "resourceName"?: string;
     requestBody?: Schema$UpdateContactGroupRequest;
   }
 
   export interface Params$Resource$Contactgroups$Members$Modify extends StandardParameters {
+    /** Required. The resource name of the contact group to modify. */
     "resourceName"?: string;
     requestBody?: Schema$ModifyContactGroupMembersRequest;
   }
@@ -120,28 +135,38 @@ export namespace people_v1 {
   }
 
   export interface Params$Resource$Othercontacts$Copyothercontacttomycontactsgroup extends StandardParameters {
+    /** Required. The resource name of the "Other contact" to copy. */
     "resourceName"?: string;
     requestBody?: Schema$CopyOtherContactToMyContactsGroupRequest;
   }
 
   export interface Params$Resource$Othercontacts$List extends StandardParameters {
+    /** Optional. The number of "Other contacts" to include in the response. Valid values are between 1 and 1000, inclusive. Defaults to 100 if not set or set to 0. */
     "pageSize"?: number;
+    /** Optional. A page token, received from a previous response `next_page_token`. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `otherContacts.list` must match the first call that provided the page token. */
     "pageToken"?: string;
+    /** Required. A field mask to restrict which fields on each person are returned. Multiple fields can be specified by separating them with commas. What values are valid depend on what ReadSourceType is used. If READ_SOURCE_TYPE_CONTACT is used, valid values are: * emailAddresses * metadata * names * phoneNumbers * photos If READ_SOURCE_TYPE_PROFILE is used, valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "readMask"?: string;
+    /** Optional. Whether the response should return `next_sync_token` on the last page of results. It can be used to get incremental changes since the last request by setting it on the request `sync_token`. More details about sync behavior at `otherContacts.list`. */
     "requestSyncToken"?: boolean;
+    /** Optional. A mask of what source types to return. Defaults to READ_SOURCE_TYPE_CONTACT if not set. Possible values for this field are: * READ_SOURCE_TYPE_CONTACT * READ_SOURCE_TYPE_CONTACT,READ_SOURCE_TYPE_PROFILE Specifying READ_SOURCE_TYPE_PROFILE without specifying READ_SOURCE_TYPE_CONTACT is not permitted. */
     "sources"?: string[];
+    /** Optional. A sync token, received from a previous response `next_sync_token` Provide this to retrieve only the resources changed since the last request. When syncing, all other parameters provided to `otherContacts.list` must match the first call that provided the sync token. More details about sync behavior at `otherContacts.list`. */
     "syncToken"?: string;
   }
 
   export interface Params$Resource$Othercontacts$Search extends StandardParameters {
+    /** Optional. The number of results to return. Defaults to 10 if field is not set, or set to 0. Values greater than 30 will be capped to 30. */
     "pageSize"?: number;
+    /** Required. The plain-text query for the request. The query is used to match prefix phrases of the fields on a person. For example, a person with name "foo name" matches queries such as "f", "fo", "foo", "foo n", "nam", etc., but not "oo n". */
     "query"?: string;
+    /** Required. A field mask to restrict which fields on each person are returned. Multiple fields can be specified by separating them with commas. Valid values are: * emailAddresses * metadata * names * phoneNumbers */
     "readMask"?: string;
   }
 
   export interface Resource$Othercontacts {
     "copyOtherContactToMyContactsGroup": Method<Params$Resource$Othercontacts$Copyothercontacttomycontactsgroup, Schema$Person, "resourceName">;
-    "list": Method<Params$Resource$Othercontacts$List, Schema$ListOtherContactsResponse>;
+    "list": Method<Params$Resource$Othercontacts$List, Schema$ListOtherContactsResponse, never, false, { "sources"?: ("READ_SOURCE_TYPE_UNSPECIFIED" | "READ_SOURCE_TYPE_PROFILE" | "READ_SOURCE_TYPE_CONTACT" | "READ_SOURCE_TYPE_DOMAIN_CONTACT" | "READ_SOURCE_TYPE_OTHER_CONTACT")[] }>;
     "search": Method<Params$Resource$Othercontacts$Search, Schema$SearchResponse>;
   }
 
@@ -158,103 +183,148 @@ export namespace people_v1 {
   }
 
   export interface Params$Resource$People$Createcontact extends StandardParameters {
+    /** Required. A field mask to restrict which fields on each person are returned. Multiple fields can be specified by separating them with commas. Defaults to all fields if not set. Valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "personFields"?: string;
+    /** Optional. A mask of what source types to return. Defaults to READ_SOURCE_TYPE_CONTACT and READ_SOURCE_TYPE_PROFILE if not set. */
     "sources"?: string[];
     requestBody?: Schema$Person;
   }
 
   export interface Params$Resource$People$Deletecontact extends StandardParameters {
+    /** Required. The resource name of the contact to delete. */
     "resourceName"?: string;
   }
 
   export interface Params$Resource$People$Deletecontactphoto extends StandardParameters {
+    /** Optional. A field mask to restrict which fields on the person are returned. Multiple fields can be specified by separating them with commas. Defaults to empty if not set, which will skip the post mutate get. Valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "personFields"?: string;
+    /** Required. The resource name of the contact whose photo will be deleted. */
     "resourceName"?: string;
+    /** Optional. A mask of what source types to return. Defaults to READ_SOURCE_TYPE_CONTACT and READ_SOURCE_TYPE_PROFILE if not set. */
     "sources"?: string[];
   }
 
   export interface Params$Resource$People$Get extends StandardParameters {
+    /** Required. A field mask to restrict which fields on the person are returned. Multiple fields can be specified by separating them with commas. Valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "personFields"?: string;
+    /** Required. Comma-separated list of person fields to be included in the response. Each path should start with `person.`: for example, `person.names` or `person.photos`. */
     "requestMask.includeField"?: string;
+    /** Required. The resource name of the person to provide information about. - To get information about the authenticated user, specify `people/me`. - To get information about a google account, specify `people/{account_id}`. - To get information about a contact, specify the resource name that identifies the contact as returned by `people.connections.list`. */
     "resourceName"?: string;
+    /** Optional. A mask of what source types to return. Defaults to READ_SOURCE_TYPE_PROFILE and READ_SOURCE_TYPE_CONTACT if not set. */
     "sources"?: string[];
   }
 
   export interface Params$Resource$People$Getbatchget extends StandardParameters {
+    /** Required. A field mask to restrict which fields on each person are returned. Multiple fields can be specified by separating them with commas. Valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "personFields"?: string;
+    /** Required. Comma-separated list of person fields to be included in the response. Each path should start with `person.`: for example, `person.names` or `person.photos`. */
     "requestMask.includeField"?: string;
+    /** Required. The resource names of the people to provide information about. It's repeatable. The URL query parameter should be resourceNames=<name1>&resourceNames=<name2>&... - To get information about the authenticated user, specify `people/me`. - To get information about a google account, specify `people/{account_id}`. - To get information about a contact, specify the resource name that identifies the contact as returned by `people.connections.list`. There is a maximum of 200 resource names. */
     "resourceNames"?: string[];
+    /** Optional. A mask of what source types to return. Defaults to READ_SOURCE_TYPE_CONTACT and READ_SOURCE_TYPE_PROFILE if not set. */
     "sources"?: string[];
   }
 
   export interface Params$Resource$People$Listdirectorypeople extends StandardParameters {
+    /** Optional. Additional data to merge into the directory sources if they are connected through verified join keys such as email addresses or phone numbers. */
     "mergeSources"?: string[];
+    /** Optional. The number of people to include in the response. Valid values are between 1 and 1000, inclusive. Defaults to 100 if not set or set to 0. */
     "pageSize"?: number;
+    /** Optional. A page token, received from a previous response `next_page_token`. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `people.listDirectoryPeople` must match the first call that provided the page token. */
     "pageToken"?: string;
+    /** Required. A field mask to restrict which fields on each person are returned. Multiple fields can be specified by separating them with commas. Valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "readMask"?: string;
+    /** Optional. Whether the response should return `next_sync_token`. It can be used to get incremental changes since the last request by setting it on the request `sync_token`. More details about sync behavior at `people.listDirectoryPeople`. */
     "requestSyncToken"?: boolean;
+    /** Required. Directory sources to return. */
     "sources"?: string[];
+    /** Optional. A sync token, received from a previous response `next_sync_token` Provide this to retrieve only the resources changed since the last request. When syncing, all other parameters provided to `people.listDirectoryPeople` must match the first call that provided the sync token. More details about sync behavior at `people.listDirectoryPeople`. */
     "syncToken"?: string;
   }
 
   export interface Params$Resource$People$Searchcontacts extends StandardParameters {
+    /** Optional. The number of results to return. Defaults to 10 if field is not set, or set to 0. Values greater than 30 will be capped to 30. */
     "pageSize"?: number;
+    /** Required. The plain-text query for the request. The query is used to match prefix phrases of the fields on a person. For example, a person with name "foo name" matches queries such as "f", "fo", "foo", "foo n", "nam", etc., but not "oo n". */
     "query"?: string;
+    /** Required. A field mask to restrict which fields on each person are returned. Multiple fields can be specified by separating them with commas. Valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "readMask"?: string;
+    /** Optional. A mask of what source types to return. Defaults to READ_SOURCE_TYPE_CONTACT if not set. */
     "sources"?: string[];
   }
 
   export interface Params$Resource$People$Searchdirectorypeople extends StandardParameters {
+    /** Optional. Additional data to merge into the directory sources if they are connected through verified join keys such as email addresses or phone numbers. */
     "mergeSources"?: string[];
+    /** Optional. The number of people to include in the response. Valid values are between 1 and 500, inclusive. Defaults to 100 if not set or set to 0. */
     "pageSize"?: number;
+    /** Optional. A page token, received from a previous response `next_page_token`. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `SearchDirectoryPeople` must match the first call that provided the page token. */
     "pageToken"?: string;
+    /** Required. Prefix query that matches fields in the person. Does NOT use the read_mask for determining what fields to match. */
     "query"?: string;
+    /** Required. A field mask to restrict which fields on each person are returned. Multiple fields can be specified by separating them with commas. Valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "readMask"?: string;
+    /** Required. Directory sources to return. */
     "sources"?: string[];
   }
 
   export interface Params$Resource$People$Updatecontact extends StandardParameters {
+    /** Optional. A field mask to restrict which fields on each person are returned. Multiple fields can be specified by separating them with commas. Defaults to all fields if not set. Valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "personFields"?: string;
+    /** The resource name for the person, assigned by the server. An ASCII string in the form of `people/{person_id}`. */
     "resourceName"?: string;
+    /** Optional. A mask of what source types to return. Defaults to READ_SOURCE_TYPE_CONTACT and READ_SOURCE_TYPE_PROFILE if not set. */
     "sources"?: string[];
+    /** Required. A field mask to restrict which fields on the person are updated. Multiple fields can be specified by separating them with commas. All updated fields will be replaced. Valid values are: * addresses * biographies * birthdays * calendarUrls * clientData * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * relations * sipAddresses * urls * userDefined */
     "updatePersonFields"?: string;
     requestBody?: Schema$Person;
   }
 
   export interface Params$Resource$People$Updatecontactphoto extends StandardParameters {
+    /** Required. Person resource name */
     "resourceName"?: string;
     requestBody?: Schema$UpdateContactPhotoRequest;
   }
 
   export interface Params$Resource$People$Connections$List extends StandardParameters {
+    /** Optional. The number of connections to include in the response. Valid values are between 1 and 1000, inclusive. Defaults to 100 if not set or set to 0. */
     "pageSize"?: number;
+    /** Optional. A page token, received from a previous response `next_page_token`. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `people.connections.list` must match the first call that provided the page token. */
     "pageToken"?: string;
+    /** Required. A field mask to restrict which fields on each person are returned. Multiple fields can be specified by separating them with commas. Valid values are: * addresses * ageRanges * biographies * birthdays * calendarUrls * clientData * coverPhotos * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * metadata * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * photos * relations * sipAddresses * skills * urls * userDefined */
     "personFields"?: string;
+    /** Required. Comma-separated list of person fields to be included in the response. Each path should start with `person.`: for example, `person.names` or `person.photos`. */
     "requestMask.includeField"?: string;
+    /** Optional. Whether the response should return `next_sync_token` on the last page of results. It can be used to get incremental changes since the last request by setting it on the request `sync_token`. More details about sync behavior at `people.connections.list`. */
     "requestSyncToken"?: boolean;
+    /** Required. The resource name to return connections for. Only `people/me` is valid. */
     "resourceName"?: string;
+    /** Optional. The order in which the connections should be sorted. Defaults to `LAST_MODIFIED_ASCENDING`. */
     "sortOrder"?: string;
+    /** Optional. A mask of what source types to return. Defaults to READ_SOURCE_TYPE_CONTACT and READ_SOURCE_TYPE_PROFILE if not set. */
     "sources"?: string[];
+    /** Optional. A sync token, received from a previous response `next_sync_token` Provide this to retrieve only the resources changed since the last request. When syncing, all other parameters provided to `people.connections.list` must match the first call that provided the sync token. More details about sync behavior at `people.connections.list`. */
     "syncToken"?: string;
   }
 
   export interface Resource$People$Connections {
-    "list": Method<Params$Resource$People$Connections$List, Schema$ListConnectionsResponse, "resourceName">;
+    "list": Method<Params$Resource$People$Connections$List, Schema$ListConnectionsResponse, "resourceName", false, { "sortOrder"?: "LAST_MODIFIED_ASCENDING" | "LAST_MODIFIED_DESCENDING" | "FIRST_NAME_ASCENDING" | "LAST_NAME_ASCENDING"; "sources"?: ("READ_SOURCE_TYPE_UNSPECIFIED" | "READ_SOURCE_TYPE_PROFILE" | "READ_SOURCE_TYPE_CONTACT" | "READ_SOURCE_TYPE_DOMAIN_CONTACT" | "READ_SOURCE_TYPE_OTHER_CONTACT")[] }>;
   }
 
   export interface Resource$People {
     "batchCreateContacts": Method<Params$Resource$People$Batchcreatecontacts, Schema$BatchCreateContactsResponse>;
     "batchDeleteContacts": Method<Params$Resource$People$Batchdeletecontacts, Schema$Empty>;
     "batchUpdateContacts": Method<Params$Resource$People$Batchupdatecontacts, Schema$BatchUpdateContactsResponse>;
-    "createContact": Method<Params$Resource$People$Createcontact, Schema$Person>;
+    "createContact": Method<Params$Resource$People$Createcontact, Schema$Person, never, false, { "sources"?: ("READ_SOURCE_TYPE_UNSPECIFIED" | "READ_SOURCE_TYPE_PROFILE" | "READ_SOURCE_TYPE_CONTACT" | "READ_SOURCE_TYPE_DOMAIN_CONTACT" | "READ_SOURCE_TYPE_OTHER_CONTACT")[] }>;
     "deleteContact": Method<Params$Resource$People$Deletecontact, Schema$Empty, "resourceName">;
-    "deleteContactPhoto": Method<Params$Resource$People$Deletecontactphoto, Schema$DeleteContactPhotoResponse, "resourceName">;
-    "get": Method<Params$Resource$People$Get, Schema$Person, "resourceName">;
-    "getBatchGet": Method<Params$Resource$People$Getbatchget, Schema$GetPeopleResponse>;
-    "listDirectoryPeople": Method<Params$Resource$People$Listdirectorypeople, Schema$ListDirectoryPeopleResponse>;
-    "searchContacts": Method<Params$Resource$People$Searchcontacts, Schema$SearchResponse>;
-    "searchDirectoryPeople": Method<Params$Resource$People$Searchdirectorypeople, Schema$SearchDirectoryPeopleResponse>;
-    "updateContact": Method<Params$Resource$People$Updatecontact, Schema$Person, "resourceName">;
+    "deleteContactPhoto": Method<Params$Resource$People$Deletecontactphoto, Schema$DeleteContactPhotoResponse, "resourceName", false, { "sources"?: ("READ_SOURCE_TYPE_UNSPECIFIED" | "READ_SOURCE_TYPE_PROFILE" | "READ_SOURCE_TYPE_CONTACT" | "READ_SOURCE_TYPE_DOMAIN_CONTACT" | "READ_SOURCE_TYPE_OTHER_CONTACT")[] }>;
+    "get": Method<Params$Resource$People$Get, Schema$Person, "resourceName", false, { "sources"?: ("READ_SOURCE_TYPE_UNSPECIFIED" | "READ_SOURCE_TYPE_PROFILE" | "READ_SOURCE_TYPE_CONTACT" | "READ_SOURCE_TYPE_DOMAIN_CONTACT" | "READ_SOURCE_TYPE_OTHER_CONTACT")[] }>;
+    "getBatchGet": Method<Params$Resource$People$Getbatchget, Schema$GetPeopleResponse, never, false, { "sources"?: ("READ_SOURCE_TYPE_UNSPECIFIED" | "READ_SOURCE_TYPE_PROFILE" | "READ_SOURCE_TYPE_CONTACT" | "READ_SOURCE_TYPE_DOMAIN_CONTACT" | "READ_SOURCE_TYPE_OTHER_CONTACT")[] }>;
+    "listDirectoryPeople": Method<Params$Resource$People$Listdirectorypeople, Schema$ListDirectoryPeopleResponse, never, false, { "mergeSources"?: ("DIRECTORY_MERGE_SOURCE_TYPE_UNSPECIFIED" | "DIRECTORY_MERGE_SOURCE_TYPE_CONTACT")[]; "sources"?: ("DIRECTORY_SOURCE_TYPE_UNSPECIFIED" | "DIRECTORY_SOURCE_TYPE_DOMAIN_CONTACT" | "DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE")[] }>;
+    "searchContacts": Method<Params$Resource$People$Searchcontacts, Schema$SearchResponse, never, false, { "sources"?: ("READ_SOURCE_TYPE_UNSPECIFIED" | "READ_SOURCE_TYPE_PROFILE" | "READ_SOURCE_TYPE_CONTACT" | "READ_SOURCE_TYPE_DOMAIN_CONTACT" | "READ_SOURCE_TYPE_OTHER_CONTACT")[] }>;
+    "searchDirectoryPeople": Method<Params$Resource$People$Searchdirectorypeople, Schema$SearchDirectoryPeopleResponse, never, false, { "mergeSources"?: ("DIRECTORY_MERGE_SOURCE_TYPE_UNSPECIFIED" | "DIRECTORY_MERGE_SOURCE_TYPE_CONTACT")[]; "sources"?: ("DIRECTORY_SOURCE_TYPE_UNSPECIFIED" | "DIRECTORY_SOURCE_TYPE_DOMAIN_CONTACT" | "DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE")[] }>;
+    "updateContact": Method<Params$Resource$People$Updatecontact, Schema$Person, "resourceName", false, { "sources"?: ("READ_SOURCE_TYPE_UNSPECIFIED" | "READ_SOURCE_TYPE_PROFILE" | "READ_SOURCE_TYPE_CONTACT" | "READ_SOURCE_TYPE_DOMAIN_CONTACT" | "READ_SOURCE_TYPE_OTHER_CONTACT")[] }>;
     "updateContactPhoto": Method<Params$Resource$People$Updatecontactphoto, Schema$UpdateContactPhotoResponse, "resourceName">;
     "connections": Resource$People$Connections;
   }

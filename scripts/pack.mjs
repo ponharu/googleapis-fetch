@@ -10,6 +10,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { build } from "esbuild";
+import { registry } from "./services.ts";
 import { serviceBundle } from "./measure.mjs";
 import { focusedServices, serviceConsumers } from "./service-consumers.mjs";
 
@@ -85,9 +87,9 @@ try {
     const service = JSON.parse(readFileSync(join("discovery/generated", file), "utf8"));
     const { name, version } = service;
     calls.push(
-      `const ${name}: StrictClient<ReturnType<typeof google.${name}>> = google.${name}("${version}");`,
+      `const ${name}_${version} = google.${name}("${version}"); const check_${name}_${version}: StrictClient<typeof ${name}_${version}> = ${name}_${version};`,
     );
-    checkRequired(calls, name, service);
+    checkRequired(calls, `check_${name}_${version}`, service);
   }
   writeFileSync(join(cwd, "required.ts"), calls.join("\n"));
   writeFileSync(join(cwd, "entry.ts"), namespace.join("\n"));
@@ -149,14 +151,21 @@ async function checkServices() {
   assert.ok(code.includes("oauth2.googleapis.com/token"));
   assert.ok(!code.includes("JWT requires"));
   assert.ok(!code.includes("Automatic credential discovery"));
-  for (const { service, version, client } of focusedServices) {
-    const namespace = service + "_" + version;
-    source.push(`
-      import { ${service}, auth as ${service}Auth, ${namespace} } from "googleapis-fetch/${service}";
-      const ${service}Client: ${namespace}.${client} = ${service}({ version: "${version}", auth: new google.auth.OAuth2() });
-      if (${service}Auth !== google.auth || !(google.${service}("${version}") instanceof ${namespace}.${client}))
-        throw Error("Different constructors for ${service}");
-    `);
+  for (const { name, versions } of registry) {
+    const client = name[0].toUpperCase() + name.slice(1);
+    source.push(`import * as ${name} from "googleapis-fetch/${name}";
+      if (${name}.auth !== google.auth || ${name}.OAuth2Client !== OAuth2Client)
+        throw Error("Different auth constructors for ${name}");`);
+    for (const version of versions) {
+      const namespace = name + "_" + version;
+      source.push(`
+        const test_${namespace}: ${name}.${namespace}.${client} = ${name}.${name}({version:"${version}",auth:new OAuth2Client()});
+        if (!(google.${name}("${version}") instanceof ${name}.${namespace}.${client}) ||
+            !(test_${namespace} instanceof ${name}.VERSIONS.${version}))
+          throw Error("Different constructors for ${namespace}");
+      `);
+    }
+    await checkFocusedBundle(name, versions[0]);
   }
   for (const file of ["services.ts", "services.cts"])
     writeFileSync(join(cwd, file), source.join("\n"));
@@ -201,4 +210,30 @@ function checkRequired(calls, path, resource) {
   for (const [key, child] of Object.entries(resource.resources ?? {})) {
     checkRequired(calls, path + "." + key, child);
   }
+}
+
+async function checkFocusedBundle(service, version) {
+  const result = await build({
+    stdin: {
+      resolveDir: cwd,
+      contents: `import { ${service}, OAuth2Client } from "googleapis-fetch/${service}";
+export const client = ${service}({version:"${version}", auth:new OAuth2Client()});`,
+    },
+    bundle: true,
+    write: false,
+    metafile: true,
+    minify: true,
+    format: "esm",
+    platform: "browser",
+    target: "es2022",
+  });
+  const files = Object.keys(Object.values(result.metafile.outputs)[0].inputs);
+  const retained = registry.filter(({ name }) =>
+    files.some((file) => file.endsWith("/dist/" + name + ".js")),
+  );
+  assert.deepEqual(
+    retained.map(({ name }) => name),
+    [service],
+  );
+  assert.ok(!result.outputFiles[0].text.includes("JWT requires"), service);
 }
